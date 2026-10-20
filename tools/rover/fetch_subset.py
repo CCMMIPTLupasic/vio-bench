@@ -10,6 +10,8 @@ Usage:
   python3 tools/rover/fetch_subset.py list  <seq>             # show members / sizes / decision
   python3 tools/rover/fetch_subset.py fetch <seq> [--stereo auto|yes|no] [--max-gb 5]
   python3 tools/rover/fetch_subset.py calib                   # calibration.zip -> data/rover/raw_calib/
+  python3 tools/rover/fetch_subset.py aux   <seq>             # vn100/imu.txt (AHRS with filtered orientation) and
+                                                              # realsense_D435i/imu/imu.txt -> data/rover/<seq>/aux/
 Run sequentially, in background, e.g.
   for s in garden_small_2024-05-29_1 campus_small_2024-02-19 park_2023-07-31; do
       python3 tools/rover/fetch_subset.py fetch $s; done
@@ -60,7 +62,7 @@ class Source:
 
 def make_source(seq, which):
     if which == "hf":
-        name = HF_NAMES[seq]
+        name = HF_NAMES.get(seq, seq)   # other sequences: pass the HuggingFace name itself
         r = subprocess.run(["curl", "-sSfL", "https://huggingface.co/api/datasets/iis-esslingen/ROVER/tree/main?limit=1000"],
                            capture_output=True, text=True, check=True)
         files = sorted((f["path"], f["size"]) for f in json.loads(r.stdout) if f["path"].startswith(name + ".zip.part-"))
@@ -291,9 +293,25 @@ def cmd_fetch(seq, stereo, max_gb, list_only=False, source="hf", max_seconds=Non
     print("DONE", seq)
 
 
+AUX = {"vn100/imu.txt": "vn100_imu.txt", "realsense_D435i/imu/imu.txt": "d435i_imu.txt"}
+
+
+def cmd_aux(seq, source="hf"):
+    """Fetch the small extra IMU text files (a few MB each) of a sequence, one Range request per member."""
+    d = os.path.join(ROOT, seq, "aux"); os.makedirs(d, exist_ok=True)
+    src = make_source(seq, source)
+    _, ents = read_central_directory(src)
+    for e in ents:
+        out = next((v for k, v in AUX.items() if e["name"].endswith("/" + k)), None)
+        if out is None: continue
+        buf = src.read(e["off"], e["off"] + 30 + 1024 + e["csize"] + SLACK)
+        open(os.path.join(d, out), "wb").write(decode_member(buf, 0, e))
+        print(f"{e['name']} -> {d}/{out} ({e['usize'] / 1e6:.1f} MB)")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "fetch", "calib"])
+    ap.add_argument("cmd", choices=["list", "fetch", "calib", "aux"])
     ap.add_argument("seq", nargs="?")
     ap.add_argument("--stereo", default="auto", choices=["auto", "yes", "no"])
     ap.add_argument("--source", default="hf", choices=["hf", "fdm"])
@@ -301,4 +319,5 @@ if __name__ == "__main__":
     ap.add_argument("--max-gb", type=float, default=5.0)
     a = ap.parse_args()
     if a.cmd == "calib": cmd_calib()
+    elif a.cmd == "aux": cmd_aux(a.seq, a.source)
     else: cmd_fetch(a.seq, a.stereo, a.max_gb, list_only=(a.cmd == "list"), source=a.source, max_seconds=a.max_seconds)
