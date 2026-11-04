@@ -64,3 +64,20 @@ def rectified(calib, size=(640, 480), hfov_deg=100.0):
     w, h = size
     fx = (w / 2.0) / np.tan(np.deg2rad(hfov_deg) / 2.0)
     return dict(width=w, height=h, fx=float(fx), fy=float(fx), cx=(w - 1) / 2.0, cy=(h - 1) / 2.0, hfov_deg=hfov_deg)
+
+
+def stereo_rectified(calib, size=(640, 480), hfov_deg=100.0):
+    """Common rectified pinhole frame for the T265 pair (Bouguet-style, both cameras share K and axes, baseline on +x).
+    R0/R1: rectification rotations (p_rect = R p_cam, the R argument of cv2.fisheye.initUndistortRectifyMap);
+    the right camera sits at [+baseline, 0, 0] in the rect frame (p_rect_right = p_rect_left - [b, 0, 0])."""
+    T_c1_c0 = np.asarray(calib["cam1"]["T_cam_imu"], float) @ np.asarray(calib["cam0"]["T_imu_cam"], float)  # p_c1 = T p_c0
+    R, t = T_c1_c0[:3, :3], T_c1_c0[:3, 3]
+    c1 = -R.T @ t                                       # right camera centre in the left camera frame
+    x = c1 / np.linalg.norm(c1)
+    z_avg = np.array([0.0, 0.0, 1.0]) + R.T @ np.array([0.0, 0.0, 1.0])
+    y = np.cross(z_avg, x); y /= np.linalg.norm(y)
+    z = np.cross(x, y)
+    R0 = np.stack([x, y, z])
+    R1 = R0 @ R.T
+    T_imu_rect = np.asarray(calib["cam0"]["T_imu_cam"], float) @ np.block([[R0.T, np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]])
+    return dict(rectified(calib, size, hfov_deg), R0=R0, R1=R1, baseline=float(np.linalg.norm(c1)), T_imu_rect=T_imu_rect)

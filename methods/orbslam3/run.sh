@@ -2,7 +2,7 @@
 # Run ORB-SLAM3 (EuRoC/ASL example executables) on data/<dataset>/<seq>/asl and write
 # results/orbslam3_<mode>/<dataset>/<seq>/traj_tum.txt  (TUM, t in seconds, IMU/body-frame pose)
 #
-# usage: run_orbslam3 <dataset> <seq> <mono_inertial|stereo_inertial> <settings.yaml> [--runs N] [--loop-closing] [--max-frames N]
+# usage: run_orbslam3 <dataset> <seq> <mono_inertial|stereo_inertial|stereo> <settings.yaml> [--runs N] [--loop-closing] [--max-frames N]
 #   settings.yaml: path, or a file name in /workspace/config (then /opt/vio-config)
 #   --loop-closing : enable loop closing (default OFF -> `loopClosing: 0` forced into the settings copy)
 #   --max-frames N : only use the first N camera frames (smoke tests; trims the timestamps file)
@@ -25,13 +25,14 @@ ROOT=${ORB_SLAM3_ROOT:-/opt/ORB_SLAM3}
 case $MODE in
   mono_inertial)   EXE=$ROOT/Examples/Monocular-Inertial/mono_inertial_euroc;;
   stereo_inertial) EXE=$ROOT/Examples/Stereo-Inertial/stereo_inertial_euroc;;
-  *) echo "mode must be mono_inertial|stereo_inertial"; exit 1;;
+  stereo)          EXE=$ROOT/Examples/Stereo/stereo_euroc;;            # no IMU (FinnForest has none): pose = left camera
+  *) echo "mode must be mono_inertial|stereo_inertial|stereo"; exit 1;;
 esac
 
 DATA=/workspace/data/$DATASET/$SEQ/asl
 OUT=/workspace/results/orbslam3_$MODE/$DATASET/$SEQ
 [ -f "$DATA/mav0/cam0/data.csv" ] || { echo "missing $DATA/mav0/cam0/data.csv"; exit 1; }
-[ -f "$DATA/mav0/imu0/data.csv" ] || { echo "missing imu0/data.csv"; exit 1; }
+[ "$MODE" = stereo ] || [ -f "$DATA/mav0/imu0/data.csv" ] || { echo "missing imu0/data.csv"; exit 1; }
 if   [ -f "$SETTINGS" ]; then :
 elif [ -f "/workspace/config/$SETTINGS" ]; then SETTINGS=/workspace/config/$SETTINGS
 elif [ -f "/opt/vio-config/$SETTINGS" ]; then SETTINGS=/opt/vio-config/$SETTINGS

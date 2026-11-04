@@ -60,6 +60,7 @@ def main():
     a = ap.parse_args()
     sd = os.path.join(ROOT, a.seq); raw = os.path.join(sd, "raw")
     dec = json.load(open(os.path.join(raw, "decision.json")))
+    os.makedirs(os.path.join(raw, "cam_left"), exist_ok=True)   # append-mode fetch (right camera only) brings no left frames
     if not os.path.exists(os.path.join(raw, "FETCH_DONE")):
         assert a.allow_incomplete, "fetch not finished (use --allow-incomplete for a prefix)"
         dec["max_seconds"] = dec.get("max_seconds") or -1; dec["interrupted"] = True
@@ -111,6 +112,25 @@ def main():
             lines.append(f"{ns},{ns}.png"); kept_ns.append(ns)
         else:
             n_drop += 1
+    # --- right camera (fetched with --stereo yes): cam1/data/<left ns>.png, matched to the left stamp within 2 ms;
+    # left frames without a right partner are dropped from cam0/data.csv (stereo examples read both by the cam0 stamp)
+    n_right = None
+    rdir = os.path.join(raw, "cam_right")
+    if os.path.isdir(rdir):
+        ravail = {stamp_ns(f): f for f in os.listdir(rdir) if f.endswith(".png")}
+        rk = np.array(sorted(ravail), dtype=np.int64)
+        os.makedirs(os.path.join(asl, "cam1", "data"), exist_ok=True)
+        both = []
+        for ns in kept_ns:
+            j = int(np.searchsorted(rk, ns))
+            c = min((c for c in (j - 1, j) if 0 <= c < len(rk)), key=lambda c: abs(int(rk[c]) - int(ns)), default=None)
+            if c is not None and abs(int(rk[c]) - int(ns)) < 2_000_000:
+                os.replace(os.path.join(rdir, ravail[int(rk[c])]), os.path.join(asl, "cam1", "data", f"{ns}.png"))
+                both.append(ns)
+        n_right = len(both)
+        kept_ns = both
+        lines = ["#timestamp [ns],filename"] + [f"{ns},{ns}.png" for ns in both]
+        open(os.path.join(asl, "cam1", "data.csv"), "w").write("\n".join(lines) + "\n")
     open(os.path.join(asl, "cam0", "data.csv"), "w").write("\n".join(lines) + "\n")
     kept_ns = np.array(kept_ns)
     with open(os.path.join(asl, "imu0", "data.csv"), "w") as f:
@@ -132,6 +152,7 @@ def main():
     t0 = lambda x: float(x / 1e9)
     man = dict(seq=a.seq, mode=dec["mode"], decision=dec, partial_prefix=partial,
                cam0=dict(frames=n_moved, dropped_after_imu_end=n_drop, png_bytes=png_bytes, **cam_stats),
+               cam1=dict(frames_matched=n_right),
                imu0=dict(rows_raw=int(len(tns)), rows_written=int(len(t_imu)), raw=imu_raw_stats, written=imu_stats,
                          acc_norm_mean=float(np.linalg.norm(acc, axis=1).mean()),
                          gyro_mean=gyr[:500].mean(0).tolist()),

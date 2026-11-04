@@ -11,8 +11,12 @@ What it does (idempotent):
   2. patches `X.type()` -> `X.scalar_type()` in the AT_DISPATCH macros of src/*.cu and in lietorch's
      DISPATCH_GROUP_AND_FLOATING_TYPES calls; lietorch's dispatch.h used `::detail::scalar_type(DeprecatedTypeProperties)`,
      which recent torch removed, so the macro now takes the ScalarType directly,
-  3. optionally (--eigen_dir) points the Eigen include to another directory.
-Usage: python patch_build.py --root DBA-Fusion --arch 7.5 [--eigen_dir /usr/include/eigen3]
+  3. optionally (--eigen_dir) points the Eigen include to another directory,
+  4. optionally (--stereo_baseline B) replaces the stereo baseline that DROID hardcodes as 0.1 m (droid_kernels.cu,
+     geom/projective_ops.py) by B metres; the droid_backends wheel then gets the local version +dbafusion.stereoB,
+  5. visual-only fix (dbaf_frontend.py, read at runtime): the window roll-up after 65 keyframes subtracts from
+     video.cur_ii/cur_jj, which only the IMU graph sets, so dbaf.visual_only=1 crashed at frame ~400 (None -= int).
+Usage: python patch_build.py --root DBA-Fusion --arch 7.5 [--eigen_dir /usr/include/eigen3] [--stereo_baseline 0.063482]
 """
 import argparse
 import os
@@ -62,14 +66,40 @@ def patch_dispatch(path):
     return n != s
 
 
+def patch_rollup(root):
+    f = os.path.join(root, "dbaf/dbaf_frontend.py")
+    t = open(f).read()
+    if "if self.video.cur_ii is not None:" in t:
+        return False
+    n = re.sub(r"\n(\s+)self\.video\.cur_ii  -= roll\n\s+self\.video\.cur_jj  -= roll\n",
+               r"\n\1if self.video.cur_ii is not None:\n\1    self.video.cur_ii  -= roll\n\1    self.video.cur_jj  -= roll\n", t)
+    assert n != t, "dbaf_frontend.py: rollup pattern not found"
+    open(f, "w").write(n)
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", required=True)
     ap.add_argument("--arch", required=True, help="compute capability, e.g. 7.5 (T4), 8.9 (L4), 8.0 (A100)")
     ap.add_argument("--eigen_dir", default=None)
+    ap.add_argument("--stereo_baseline", type=float, default=None)
     a = ap.parse_args()
     g = gencode(a.arch)
-    for name, body in (("setup_droid_backends.py", DROID), ("setup_lietorch.py", LIETORCH)):
+    droid = DROID
+    if a.stereo_baseline:
+        b = f"{a.stereo_baseline:.6f}"
+        droid = DROID.replace("version='0.0.0+dbafusion'", f"version='0.0.0+dbafusion.stereo{b[2:]}'")
+        for path, pat, new_s in (("src/droid_kernels.cu", r"tij\[0\] =  -[0-9.]+;", f"tij[0] =  -{b};"),
+                                 ("dbaf/geom/projective_ops.py", r"\[-[0-9.]+, 0\.0, 0\.0", f"[-{b}, 0.0, 0.0")):
+            f = os.path.join(a.root, path)
+            t = open(f).read()
+            n, k = re.subn(pat, new_s.replace("\\", "\\\\"), t)   # any earlier baseline (upstream 0.1 or a previous patch)
+            assert k, f"{path}: stereo baseline pattern not found"
+            open(f, "w").write(n)
+        print(f"stereo baseline {b} m patched into droid_kernels.cu and projective_ops.py")
+    print("visual-only rollup fix:", "patched" if patch_rollup(a.root) else "already patched")
+    for name, body in (("setup_droid_backends.py", droid), ("setup_lietorch.py", LIETORCH)):
         with open(os.path.join(a.root, name), "w") as f:
             f.write(TEMPLATE.format(eigen=a.eigen_dir, gencode=g, body=body))
     lt = "thirdparty/lietorch/lietorch"

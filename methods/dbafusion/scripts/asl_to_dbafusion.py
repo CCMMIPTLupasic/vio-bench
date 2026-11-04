@@ -81,7 +81,12 @@ def _read_csv_rows(path: str, ncols_min: int):
 def read_imu_csv(path: str, gyro_unit: str = "rad_s") -> np.ndarray:
     """EuRoC imu0/data.csv -> Nx7 [t_s, gyro(deg/s)x3, acc x3] (DBA-Fusion convention)."""
     rows = _read_csv_rows(path, 7)
-    arr = np.array([[float(x) for x in r[:7]] for r in rows], dtype=np.float64)
+    def num(x):
+        try:
+            return float(x)
+        except ValueError:                           # empty field (some M3ED conversions): dropped as non-finite below
+            return float("nan")
+    arr = np.array([[num(x) for x in r[:7]] for r in rows], dtype=np.float64)
     if arr.shape[0] < 10:
         raise ValueError(f"IMU file {path} has too few samples")
     arr = arr[np.all(np.isfinite(arr), axis=1)]
@@ -188,8 +193,9 @@ def preprocess_image(img_bgr: np.ndarray, maps, clahe=None):
     return img, (h0, w0, h1, w1)
 
 
-def image_stream(cam_dir: str, cam_t, names, idx, cfg: dict):
-    """Yield (t_s, tensor[1,3,H,W] uint8, intrinsics tensor[4]) like upstream image_stream()."""
+def image_stream(cam_dir: str, cam_t, names, idx, cfg: dict, cam1_dir: str | None = None):
+    """Yield (t_s, tensor[1,3,H,W] uint8, intrinsics tensor[4]) like upstream image_stream().
+    With cam1_dir (stereo, both already rectified to the same pinhole, same file names): tensor[2,3,H,W] = (left, right)."""
     import cv2
     import torch
     K, maps = make_undistort_maps(cfg)
@@ -203,7 +209,13 @@ def image_stream(cam_dir: str, cam_t, names, idx, cfg: dict):
         intr = torch.as_tensor([fx, fy, cx, cy], dtype=torch.float64)
         intr[0::2] *= (w1 / w0)
         intr[1::2] *= (h1 / h0)
-        yield float(cam_t[i]), torch.as_tensor(img).permute(2, 0, 1)[None].contiguous(), intr
+        out = torch.as_tensor(img).permute(2, 0, 1)[None]
+        if cam1_dir:
+            img1 = cv2.imread(os.path.join(cam1_dir, names[i]), cv2.IMREAD_COLOR)
+            if img1 is None:
+                raise FileNotFoundError(os.path.join(cam1_dir, names[i]))
+            out = torch.cat([out, torch.as_tensor(preprocess_image(img1, maps, clahe)[0]).permute(2, 0, 1)[None]])
+        yield float(cam_t[i]), out.contiguous(), intr
 
 # ---------------------------------------------------------------- ground truth
 

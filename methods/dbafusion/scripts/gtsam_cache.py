@@ -19,10 +19,14 @@ def _files():
     pkg = os.path.dirname(spec.origin)
     site = os.path.dirname(pkg)
     out = []
-    for root in (pkg,):
+    roots = [pkg]
+    us = importlib.util.find_spec("gtsam_unstable")             # built with GTSAM_UNSTABLE_BUILD_PYTHON (MASt3R-Fusion)
+    if us is not None:
+        roots.append(os.path.dirname(us.origin))
+    for root in roots:
         for dp, _, fs in os.walk(root):
             out += [os.path.join(dp, f) for f in fs]
-    for pat in ("gtsam-*", "gtsam_*"):                       # dist-info / egg-info / egg
+    for pat in ("gtsam-*", "gtsam_*", "gtsam_unstable-*"):                       # dist-info / egg-info / egg
         for p in glob.glob(os.path.join(site, pat)):
             if os.path.isdir(p):
                 for dp, _, fs in os.walk(p):

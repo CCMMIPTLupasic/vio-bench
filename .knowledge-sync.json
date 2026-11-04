@@ -1,0 +1,6 @@
+{
+  "project": "vio-bench",
+  "repository": "git@github.com:yahigz/project-knowledge.git",
+  "graph_path": "graphs/vio-bench/kg",
+  "command": "kg-sync --project vio-bench"
+}

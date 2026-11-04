@@ -5,3 +5,7 @@ results/
 *.zip
 __pycache__/
 .ipynb_checkpoints/
+
+# Shared graph is versioned in yahigz/project-knowledge.
+/kg/
+.DS_Store

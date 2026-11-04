@@ -12,6 +12,8 @@ Usage:
   python3 tools/rover/fetch_subset.py calib                   # calibration.zip -> data/rover/raw_calib/
   python3 tools/rover/fetch_subset.py aux   <seq>             # vn100/imu.txt (AHRS with filtered orientation) and
                                                               # realsense_D435i/imu/imu.txt -> data/rover/<seq>/aux/
+  python3 tools/rover/fetch_subset.py depth <seq> [--max-seconds N]  # realsense_D435i/depth/<t>_raw.png (uint16 mm,
+                                                              # registered to the D435i color camera) -> data/rover/<seq>/d435i_depth/
 Run sequentially, in background, e.g.
   for s in garden_small_2024-05-29_1 campus_small_2024-02-19 park_2023-07-31; do
       python3 tools/rover/fetch_subset.py fetch $s; done
@@ -167,6 +169,8 @@ def contiguous(g):
 
 
 def out_path(seqdir, e):
+    if "out" in e:
+        return e["out"]
     n = e["name"]
     if "/realsense_T265/cam_left/" in "/" + n:
         return os.path.join(seqdir, "raw", "cam_left", os.path.basename(n))
@@ -309,9 +313,31 @@ def cmd_aux(seq, source="hf"):
         print(f"{e['name']} -> {d}/{out} ({e['usize'] / 1e6:.1f} MB)")
 
 
+def cmd_depth(seq, source="hf", max_seconds=None):
+    """Fetch the D435i depth PNGs (~2-3 GB per sequence) into data/rover/<seq>/d435i_depth/ (resumable)."""
+    src = make_source(seq, source)
+    seqdir = os.path.join(ROOT, seq)
+    d = os.path.join(seqdir, "d435i_depth"); os.makedirs(os.path.join(seqdir, "raw"), exist_ok=True)
+    size, ents = read_central_directory(src)
+    g = sorted([e for e in ents if "/realsense_D435i/depth/" in "/" + e["name"] and e["name"].endswith(".png")], key=lambda e: e["off"])
+    if max_seconds:
+        g = g[:int(max_seconds * 30)]
+    for e in g:
+        e["out"] = os.path.join(d, os.path.basename(e["name"]))
+    need = sum(e["csize"] for e in g)
+    free = shutil.disk_usage(seqdir).free
+    assert free > need * 1.2 + 2e9, f"not enough disk: free {free/1e9:.1f} GB, need {need/1e9:.1f} GB"
+    print(f"{len(g)} depth frames, {need/1e9:.2f} GB -> {d}", flush=True)
+    pp = os.path.join(seqdir, "raw", "progress.json")
+    prog = json.load(open(pp)) if os.path.exists(pp) else {}
+    fetch_group(src, seqdir, g, "d435i_depth", prog, size)
+    open(os.path.join(d, "FETCH_DONE"), "w").write(time.ctime())
+    print("DONE", seq)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "fetch", "calib", "aux"])
+    ap.add_argument("cmd", choices=["list", "fetch", "calib", "aux", "depth"])
     ap.add_argument("seq", nargs="?")
     ap.add_argument("--stereo", default="auto", choices=["auto", "yes", "no"])
     ap.add_argument("--source", default="hf", choices=["hf", "fdm"])
@@ -320,4 +346,5 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd == "calib": cmd_calib()
     elif a.cmd == "aux": cmd_aux(a.seq, a.source)
+    elif a.cmd == "depth": cmd_depth(a.seq, a.source, a.max_seconds)
     else: cmd_fetch(a.seq, a.stereo, a.max_gb, list_only=(a.cmd == "list"), source=a.source, max_seconds=a.max_seconds)
