@@ -1,0 +1,224 @@
+diff --git a/methods/leapvo/leap_stereo.py b/methods/leapvo/leap_stereo.py
+index 061c38b..415b11e 100644
+--- a/methods/leapvo/leap_stereo.py
++++ b/methods/leapvo/leap_stereo.py
+@@ -314,6 +314,10 @@ def main():
+                     help='Bound on CPU depth maps retained by tracked-depth observations')
+     ap.add_argument('--track-depth-huber-sigma', type=float, default=3.,
+                     help='Robust threshold in assumed depth-noise standard deviations')
++    ap.add_argument('--final-track-depth-snapshot', action='store_true',
++                    help='Write latest tracked-depth NPZ and JSON at normal completion. History mode keeps live output.')
++    ap.add_argument('--reuse-track-depth-observations', action='store_true',
++                    help='Reuse samples and pair mask for identical tracked pixels and immutable registered depth maps.')
+     ap.add_argument('--dump-track-depth', action='store_true',
+                     help='Save per-prediction depth observation snapshots; latest snapshot is always saved in tracked mode')
+     ap.add_argument('--rgbd-gyro-max-gap-ms', type=float, default=20.)
+@@ -390,8 +394,8 @@ def main():
+             ap.error('Tracked depth requires positive cache size and robust threshold')
+         if a.dump_ba_every:
+             ap.error('Legacy BA audit/replay does not model tracked-depth factors; use --dump-track-depth')
+-    elif a.dump_track_depth:
+-        ap.error('--dump-track-depth requires --rgbd-depth-observations tracked')
++    elif a.dump_track_depth or a.final_track_depth_snapshot or a.reuse_track_depth_observations:
++        ap.error('Tracked-depth diagnostics and reuse require --rgbd-depth-observations tracked')
+     if a.track_gyro_config:
+         if (a.mode != 'rgbd' or a.track_filter != 'common' or a.tracker not in ('cotracker3','cached')
+                 or a.rgbd_depth_observations != 'tracked' or a.dump_ba_every):
+@@ -608,7 +612,8 @@ def main():
+         slam.tracked_depth = TrackedDepth(tracked_depth_map,
+             cache_frames=a.track_depth_cache_frames, huber_sigma=a.track_depth_huber_sigma,
+             max_precision=a.depth_max_precision, timestamps=t,
+-            out=a.out, dump_history=a.dump_track_depth)
++            out=a.out, dump_history=a.dump_track_depth,
++            final_snapshot=a.final_track_depth_snapshot, reuse_observations=a.reuse_track_depth_observations)
+     if track_gyro is not None:
+         from gyro_tracks import GyroTrackFilter
+         slam.gyro_track_filter = GyroTrackFilter(track_gyro,t,[fx,fy,cx,cy],(H,Wd),
+@@ -884,6 +889,8 @@ def main():
+                             edges=torch.cat(edges).numpy() if edges else np.zeros((0, 7), np.float32),
+                             frame_file=np.array([r[1] for r in rows[:slam.n]]), raw_index=np.arange(slam.n) * a.stride,
+                             t=np.asarray(t[:slam.n]), fx=fx, baseline=np.nan if Bm is None else Bm, M=M, stride=a.stride)
++    if a.final_track_depth_snapshot and not a.dump_track_depth:
++        slam.tracked_depth.flush_snapshot()
+     wall = time.time() - T0
+     if slam.joint_imu is not None:
+         slam.joint_imu.save(slam.tlist)
+@@ -900,6 +907,8 @@ def main():
+                    depth_uncertainty=(dict(assumed=True,**rgbd.identity) if rgbd is not None else None),
+                    rgbd_preflight=rgbd_preflight,
+                    depth_observations=a.rgbd_depth_observations,
++                   final_track_depth_snapshot=a.final_track_depth_snapshot,
++                   reuse_track_depth_observations=a.reuse_track_depth_observations,
+                    tracked_depth=(slam.tracked_depth.summary if hasattr(slam, 'tracked_depth') else None),
+                    track_gyro=(dict(config=track_gyro_payload,summary=slam.gyro_track_filter.summary,
+                        use='derived observation weights only; no pose seed/IMU BA factor') if track_gyro is not None else None),
+diff --git a/methods/leapvo/temporal_depth.py b/methods/leapvo/temporal_depth.py
+index 478b43d..bee0683 100644
+--- a/methods/leapvo/temporal_depth.py
++++ b/methods/leapvo/temporal_depth.py
+@@ -71,7 +71,8 @@ def geometry(poses,patches,intrinsics,ii,jj,kk):
+ class TrackedDepth:
+     """Bounded CPU map cache and latest auditable per-observation depth snapshot."""
+     def __init__(self,loader,*,cache_frames=32,huber_sigma=3.,max_precision=1e6,
+-                 timestamps=None,out=None,dump_history=False):
++                 timestamps=None,out=None,dump_history=False,final_snapshot=False,
++                 reuse_observations=False):
+         if (cache_frames<1 or not np.isfinite(huber_sigma) or huber_sigma<=0
+                 or not np.isfinite(max_precision) or not 0<max_precision<=np.finfo(np.float32).max/100):
+             raise ValueError('Positive cache size and robust threshold required')
+@@ -81,6 +82,9 @@ class TrackedDepth:
+         self.cache=OrderedDict();self.out=Path(out) if out else None
+         self.dump_history=dump_history;self.summary=dict(ba_calls=0,peak_cached_maps=0,peak_cached_bytes=0)
+         self.latest=None
++        self.final_snapshot = final_snapshot
++        self.reuse_observations = reuse_observations
++        self._last_observations = None
+
+     def _map(self,frame):
+         frame=int(frame)
+@@ -102,16 +106,29 @@ class TrackedDepth:
+             rho[ids],precision[ids],valid[ids]=sample_maps(*self._map(f),xy[ids])
+         return rho,precision,valid
+
+-    def rows(self,poses,patches,intrinsics,targets,visual_weights,ii,jj,kk,*,frame,birth_weights=None):
+-        import torch
+-        cpu=lambda x:x.detach().cpu().numpy()
+-        src,dst,point=map(cpu,(ii,jj,kk));xy=cpu(targets[0]);active=(cpu(visual_weights[0,...,0])>0).any(-1)
++    def _observations(self, point, dst, xy):
++        # The registered maps are immutable within a run. Cache one exact edge list.
++        if self._last_observations is not None:
++            old_point, old_dst, old_xy, values = self._last_observations
++            if (np.array_equal(point, old_point) and np.array_equal(dst, old_dst)
++                    and np.array_equal(xy, old_xy)):
++                return values
+         measurement,precision,available=self.sample(dst,xy)
+         precision=np.minimum(precision,self.max_precision)
+         # One recorded sample per point/time pair, even if BA contains repeated edges.
+         keys=np.stack([point,dst],axis=1)
+         _,last=np.unique(keys[::-1],axis=0,return_index=True)
+         unique=np.zeros(len(point),bool);unique[len(point)-1-last]=True
++        values = measurement, precision, available, unique
++        if self.reuse_observations:
++            self._last_observations = point.copy(), dst.copy(), xy.copy(), values
++        return values
++
++    def rows(self,poses,patches,intrinsics,targets,visual_weights,ii,jj,kk,*,frame,birth_weights=None):
++        import torch
++        cpu=lambda x:x.detach().cpu().numpy()
++        src,dst,point=map(cpu,(ii,jj,kk));xy=cpu(targets[0]);active=(cpu(visual_weights[0,...,0])>0).any(-1)
++        measurement, precision, available, unique = self._observations(point, dst, xy)
+         pred,Ji,Jj,Jz,projectable=geometry(poses,patches,intrinsics,ii,jj,kk)
+         accepted=available&active&unique&(src!=dst)&cpu(projectable)
+         target=torch.as_tensor(measurement,device=pred.device,dtype=pred.dtype)
+@@ -141,12 +158,22 @@ class TrackedDepth:
+             self_or_duplicate=int(((src==dst)|~unique).sum()),
+             robust_downweighted=int((accepted&(cpu(robust)<1)).sum()))
+         if self.out:
+-            self.out.mkdir(parents=True,exist_ok=True)
+-            self._save(self.out/'track_depth_latest.npz')
+-            if self.dump_history:self._save(self.out/'track_depth'/f'frame_{int(frame):06d}.npz')
+-            (self.out/'track_depth_summary.json').write_text(json.dumps(self.summary,indent=2)+'\n')
++            if self.final_snapshot and not self.dump_history:
++                # CPU tensor views can change before the caller flushes the last BA.
++                for key in ('source_frame', 'target_frame', 'point_id', 'xy'):
++                    self.latest[key] = self.latest[key].copy()
++            else:
++                self.flush_snapshot()
++                if self.dump_history:
++                    self._save(self.out/'track_depth'/f'frame_{int(frame):06d}.npz')
+         return residual[None,:,None,None],Ji[None,:,None,:],Jj[None,:,None,:],Jz[None,:,None,:],effective[None,:,None,None]
+
++    def flush_snapshot(self):
++        if self.out is None or self.latest is None:
++            return
++        self._save(self.out / 'track_depth_latest.npz')
++        (self.out / 'track_depth_summary.json').write_text(json.dumps(self.summary, indent=2) + '\n')
++
+     def _save(self,path):
+         path.parent.mkdir(parents=True,exist_ok=True)
+         tmp=path.with_suffix('.tmp')
+diff --git a/methods/leapvo/test_temporal_depth.py b/methods/leapvo/test_temporal_depth.py
+index 5d50865..30fa129 100644
+--- a/methods/leapvo/test_temporal_depth.py
++++ b/methods/leapvo/test_temporal_depth.py
+@@ -138,6 +138,80 @@ class FactorTests(unittest.TestCase):
+         missing=TrackedDepth(lambda f:(np.zeros((5,5)),np.zeros((5,5))))
+         self.assertEqual(float(self.rows(missing,[0],[1])[-1].sum()),0.)
+
++    def test_final_snapshot_preserves_rows_and_last_observation(self):
++        def load(frame):
++            return np.full((5, 5), .5), np.full((5, 5), 100.)
++        with tempfile.TemporaryDirectory() as root:
++            root = Path(root)
++            live = TrackedDepth(load, out=root / 'live', timestamps=[0., .1, .2])
++            final = TrackedDepth(load, out=root / 'final', timestamps=[0., .1, .2],
++                                 final_snapshot=True)
++            final.flush_snapshot()
++            self.assertFalse(final.out.exists())
++            for target in (1, 2):
++                a = self.rows(live, [0, 0], [target, target])
++                b = self.rows(final, [0, 0], [target, target])
++                for left, right in zip(a, b):
++                    self.assertTrue(torch.equal(left, right))
++                self.assertFalse(final.out.exists())
++            # Reused CPU input buffers can change after the last BA call.
++            xy = torch.tensor([[[2., 2.]]], dtype=self.dtype)
++            args = (self.poses, self.patch, self.intrinsics, xy,
++                    torch.ones((1, 1, 2, 1)), torch.tensor([0]), torch.tensor([2]), torch.tensor([0]))
++            live.rows(*args, frame=2)
++            final.rows(*args, frame=2)
++            xy.fill_(0)
++            args[-2].fill_(0)
++            final.flush_snapshot()
++            for name in ('track_depth_latest.npz', 'track_depth_summary.json'):
++                self.assertEqual((live.out / name).read_bytes(), (final.out / name).read_bytes())
++
++    def test_history_keeps_intermediate_output_with_final_snapshot(self):
++        with tempfile.TemporaryDirectory() as out:
++            obj = TrackedDepth(lambda f: (np.ones((5, 5)), np.ones((5, 5))),
++                               out=out, final_snapshot=True, dump_history=True)
++            self.rows(obj, [0], [1])
++            self.assertTrue((Path(out) / 'track_depth/frame_000002.npz').exists())
++            self.assertTrue((Path(out) / 'track_depth_latest.npz').exists())
++
++    def test_cached_samples_require_same_ids_and_pixels_but_refresh_pose_weights(self):
++        class CountingDepth(TrackedDepth):
++            calls = 0
++            def sample(self, frames, xy):
++                self.calls += 1
++                return super().sample(frames, xy)
++
++        def load(frame):
++            return np.arange(1., 26.).reshape(5, 5) * .05, np.full((5, 5), 100.)
++
++        base = TrackedDepth(load)
++        obj = CountingDepth(load, reuse_observations=True)
++        ids = torch.tensor([1, 2])
++        points = torch.tensor([0, 0])
++        xy = torch.tensor([[[1., 2.], [2., 2.]]])
++        weights = torch.ones((1, 2, 2, 1))
++        def compare():
++            def rows(depth):
++                return depth.rows(self.poses, self.patch, self.intrinsics, xy, weights,
++                                  torch.tensor([0, 0]), ids, points, frame=2)
++            for a, b in zip(rows(base), rows(obj)):
++                self.assertTrue(torch.equal(a, b))
++            for key in base.latest:
++                np.testing.assert_array_equal(base.latest[key], obj.latest[key])
++        compare()
++        self.poses[0, 1, 2, 3] -= .1
++        weights[0, 1] = 0.
++        compare()
++        self.assertEqual(obj.calls, 1)
++        xy[0, 0, 0] = 3.
++        compare()
++        ids[1] = 1
++        compare()
++        self.patch = self.patch.repeat(1, 2, 1, 1, 1)
++        points[1] = 1
++        compare()
++        self.assertEqual(obj.calls, 4)
++
+     def fixture(self,obj):
+         # One source depth shared by two target poses; visual rows are zero to
+         # isolate the actual added metric factors in the production BA hook.
