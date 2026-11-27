@@ -12,6 +12,15 @@ def make(source,out,case_path):
     autotune = os.environ.get('VIO_ONLINE_CUDNN_AUTOTUNE', '1')
     if fast not in ('0', '1', 'auto') or autotune not in ('0', '1'):
         raise ValueError('Invalid online runtime option')
+    geometry = os.environ.get('VIO_ONLINE_DEPTH_GEOMETRY', 'auto')
+    if geometry not in ('auto', 'raw'):
+        raise ValueError('VIO_ONLINE_DEPTH_GEOMETRY must be auto or raw')
+    if geometry == 'auto':
+        anchor = '        from rgbd_inputs import RGBDSequence, selected_rows'
+        if s.count(anchor) != 1:
+            raise ValueError('Unrecognized registered-depth loader in base source')
+        s = s.replace(anchor, '        from rgbd_inputs import selected_rows\n'
+                      '        from online_depth import OnlineDepthSequence as RGBDSequence')
     supports_fast = all(x in s for x in ('--final-track-depth-snapshot', '--reuse-track-depth-observations'))
     if fast == '1' and not supports_fast:
         raise ValueError('Apply the tracked-depth runtime patch to the base source first')
@@ -69,7 +78,7 @@ def make(source,out,case_path):
     s=s.replace('f"{a.out}/traj_tum.txt"','f"{a.out}/final_revised_diagnostic_only.txt"')
     out=Path(out);out.write_text(s)
     return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),generated_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
-        fast_tracked_depth=fast_depth, cudnn_autotune=autotune=='1',
+        depth_geometry=geometry, fast_tracked_depth=fast_depth, cudnn_autotune=autotune=='1',
         changes=['lazy current-frame depth validation','synchronous current-frame loading, no prefetch','append-only as-emitted visual+gyro outputs','final revised trajectory diagnostic only'],estimator_residuals_unchanged=True)
 
 
