@@ -12,6 +12,19 @@ def make(source,out,case_path):
     autotune = os.environ.get('VIO_ONLINE_CUDNN_AUTOTUNE', '1')
     if fast not in ('0', '1', 'auto') or autotune not in ('0', '1'):
         raise ValueError('Invalid online runtime option')
+    chunk = int(os.environ.get('VIO_ONLINE_FNET_CHUNK', '0'))
+    layout = os.environ.get('VIO_ONLINE_FNET_CHANNELS_LAST', '0')
+    warmup = int(os.environ.get('VIO_ONLINE_VRAM_WARMUP_FRAMES', '0'))
+    if chunk < 0 or warmup < 0 or layout not in ('0', '1'):
+        raise ValueError('Invalid encoder or VRAM profiling option')
+    if chunk or layout == '1':
+        anchor = '    network_core = getattr(slam.network, "model", slam.network)'
+        if s.count(anchor) != 1:
+            raise ValueError('Unrecognized tracker construction in base source')
+        s = s.replace(anchor, anchor + "\n    if a.tracker != 'cotracker3':"
+                      "\n        raise ValueError('Encoder options require CoTracker3')"
+                      "\n    from vram_runtime import configure_encoder"
+                      f"\n    configure_encoder(network_core, {chunk}, {layout == '1'})")
     geometry = os.environ.get('VIO_ONLINE_DEPTH_GEOMETRY', 'auto')
     if geometry not in ('auto', 'raw'):
         raise ValueError('VIO_ONLINE_DEPTH_GEOMETRY must be auto or raw')
@@ -74,10 +87,30 @@ def make(source,out,case_path):
                    peak_reserved_mib=torch.cuda.max_memory_reserved()/2**20,cudnn_benchmark=torch.backends.cudnn.benchmark),
               open(f"{a.out}/stage_memory.json","w"),indent=2)
 ''')
+    if warmup:
+        anchor = '    for k in range(processing_count):'
+        if s.count(anchor) != 1:
+            raise ValueError('Unrecognized frame loop in base source')
+        s = s.replace(anchor, f"""    from vram_runtime import PhasePeaks
+    phases = PhasePeaks(torch.cuda)
+    if processing_count <= {warmup}:
+        raise ValueError('Need at least one frame after VRAM warmup')
+{anchor}
+        if k == {warmup}:
+            torch.cuda.synchronize()
+            phases.start_warm()""")
+        # The allocator reset splits the two phases. Preserve whole-run maxima
+        # for existing consumers of both stage_memory.json and run_stats.json.
+        s = s.replace('peak_allocated_mib=torch.cuda.max_memory_allocated()',
+                      'phases=phases.report(),peak_allocated_mib=phases.max_allocated()')
+        s = s.replace('peak_reserved_mib=torch.cuda.max_memory_reserved()',
+                      'peak_reserved_mib=phases.max_reserved()')
+        s = s.replace('max_mem_gb=torch.cuda.max_memory_allocated()', 'max_mem_gb=phases.max_allocated()')
     # The original final trajectory is retained only as a clearly separate diagnostic.
     s=s.replace('f"{a.out}/traj_tum.txt"','f"{a.out}/final_revised_diagnostic_only.txt"')
     out=Path(out);out.write_text(s)
     return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),generated_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
+        fnet_chunk=chunk, fnet_channels_last=layout=='1', vram_warmup_frames=warmup,
         depth_geometry=geometry, fast_tracked_depth=fast_depth, cudnn_autotune=autotune=='1',
         changes=['lazy current-frame depth validation','synchronous current-frame loading, no prefetch','append-only as-emitted visual+gyro outputs','final revised trajectory diagnostic only'],estimator_residuals_unchanged=True)
 
