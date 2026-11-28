@@ -25,6 +25,21 @@ def make(source,out,case_path):
                       "\n        raise ValueError('Encoder options require CoTracker3')"
                       "\n    from vram_runtime import configure_encoder"
                       f"\n    configure_encoder(network_core, {chunk}, {layout == '1'})")
+    resolution = os.environ.get('VIO_ONLINE_CT3_RESOLUTION', 'native')
+    if resolution != 'native':
+        from vram_runtime import RESOLUTIONS
+        if resolution not in RESOLUTIONS:
+            raise ValueError('Unsupported VIO_ONLINE_CT3_RESOLUTION: ' + resolution)
+        identity = '        frontend_identity = install_tracker(LV, a, torch)'
+        core = '    network_core = getattr(slam.network, "model", slam.network)'
+        if s.count(identity) != 1 or s.count(core) != 1:
+            raise ValueError('Unrecognized CoTracker or track-cache setup in base source')
+        s = s.replace(identity, identity + f"\n        frontend_identity['ct3_resolution_wh'] = {resolution!r}")
+        s = s.replace(core, core + "\n    if a.tracker == 'cotracker3':"
+                      "\n        from vram_runtime import configure_resolution"
+                      f"\n        configure_resolution(slam.network, {resolution!r})"
+                      "\n    elif a.tracker != 'cached':"
+                      "\n        raise ValueError('CT3 resolution requires live or cached CoTracker3')")
     geometry = os.environ.get('VIO_ONLINE_DEPTH_GEOMETRY', 'auto')
     if geometry not in ('auto', 'raw'):
         raise ValueError('VIO_ONLINE_DEPTH_GEOMETRY must be auto or raw')
@@ -110,7 +125,7 @@ def make(source,out,case_path):
     s=s.replace('f"{a.out}/traj_tum.txt"','f"{a.out}/final_revised_diagnostic_only.txt"')
     out=Path(out);out.write_text(s)
     return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),generated_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
-        fnet_chunk=chunk, fnet_channels_last=layout=='1', vram_warmup_frames=warmup,
+        ct3_resolution_wh=resolution, fnet_chunk=chunk, fnet_channels_last=layout=='1', vram_warmup_frames=warmup,
         depth_geometry=geometry, fast_tracked_depth=fast_depth, cudnn_autotune=autotune=='1',
         changes=['lazy current-frame depth validation','synchronous current-frame loading, no prefetch','append-only as-emitted visual+gyro outputs','final revised trajectory diagnostic only'],estimator_residuals_unchanged=True)
 

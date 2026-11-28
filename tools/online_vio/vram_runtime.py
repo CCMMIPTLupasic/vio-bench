@@ -3,6 +3,18 @@ from functools import partial
 from inspect import signature
 
 
+# CLI labels use width x height. CoTracker uses (height, width) internally.
+RESOLUTIONS = {'384x288': (288, 384), '320x240': (240, 320)}
+
+
+def configure_resolution(predictor, resolution):
+    shape = RESOLUTIONS[resolution]
+    if not hasattr(predictor, 'interp_shape') or not hasattr(predictor.model, 'model_resolution'):
+        raise ValueError('Unsupported CoTracker predictor resolution interface')
+    predictor.interp_shape = shape
+    predictor.model.model_resolution = shape
+
+
 def configure_encoder(core, chunk_size, channels_last):
     if chunk_size:
         if 'fmaps_chunk_size' not in signature(core.forward).parameters:

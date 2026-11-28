@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from vram_bench import compare_tracks, prepare_args
-from vram_runtime import configure_encoder, PhasePeaks
+from vram_runtime import configure_encoder, configure_resolution, PhasePeaks
 
 
 class TinyTracker(torch.nn.Module):
@@ -35,6 +35,14 @@ class EncoderTests(unittest.TestCase):
         torch.testing.assert_close(actual, expected)
         self.assertEqual(model.batches, [4, 4, 3])
         self.assertTrue(model.fnet.weight.is_contiguous(memory_format=torch.channels_last))
+
+    def test_resolution_changes_predictor_and_motion_normalization(self):
+        from types import SimpleNamespace
+        core = SimpleNamespace(model_resolution=(384, 512))
+        predictor = SimpleNamespace(interp_shape=(384, 512), model=core)
+        configure_resolution(predictor, '384x288')
+        self.assertEqual(predictor.interp_shape, (288, 384))
+        self.assertEqual(core.model_resolution, (288, 384))
 
     def test_unsupported_tracker(self):
         with self.assertRaisesRegex(ValueError, 'fmaps_chunk_size'):
@@ -85,6 +93,14 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(result['common_visible'], 1)
             self.assertEqual(result['visibility_flips'], 1)
             self.assertAlmostEqual(result['p95_shift_px'], np.sqrt(8))
+            for folder in (ref, alt):
+                np.savez(folder/'frame_10.npz', queries=np.zeros((1, 1, 3)),
+                         tracks=np.zeros((1, 2, 1, 2)), visibility=np.ones((1, 2, 1)))
+            segment = compare_tracks(ref, alt, (10, 12))
+            self.assertEqual(segment['reference_visible'], 1)
+            self.assertEqual(segment['reference_visibility_retained'], 1.0)
+            self.assertEqual(segment['prediction_frames'], 1)
+            self.assertEqual(result['reference_visibility_retained'], .5)
             (alt/'frame_00.npz').unlink()
             with self.assertRaisesRegex(ValueError, 'frame'):
                 compare_tracks(ref, alt)
