@@ -6,22 +6,40 @@ import sys
 from pathlib import Path
 
 
-def enable_native_lk(runner, source, out, filename, policy):
-    if policy not in ('all', 'missing-birth'):
-        raise ValueError('Unknown native LK depth policy')
+def write_depth_module(source, module, gate):
     original = source.with_name('temporal_depth.py')
     depth = original.read_text()
     anchor = '        accepted=available&active&unique&(src!=dst)&cpu(projectable)'
     if depth.count(anchor) != 1:
         raise ValueError('Unrecognized tracked-depth acceptance mask in ' + str(original))
+    depth = depth.replace(anchor, anchor + '\n' + gate)
+    compile(depth, str(module), 'exec')
+    module.write_text(depth)
+    return hashlib.sha256(depth.encode()).hexdigest()
+
+
+def drop_missing_birth(runner, source, out):
+    original_import = '        from temporal_depth import TrackedDepth'
+    if runner.count(original_import) != 1:
+        raise ValueError('Unrecognized tracked-depth import in runner')
+    gate = """        with_birth = cpu(birth_weights) > 0 if birth_weights is not None else False
+        eligible = accepted & with_birth
+        skipped = int(accepted.sum() - eligible.sum())
+        self.summary['missing_birth_rows_dropped'] = self.summary.get('missing_birth_rows_dropped', 0) + skipped
+        accepted = eligible"""
+    module = out.with_name('temporal_depth_birth_only.py')
+    digest = write_depth_module(source, module, gate)
+    return runner.replace(original_import, '        from temporal_depth_birth_only import TrackedDepth'), digest
+
+
+def enable_native_lk(runner, source, out, filename, policy):
+    if policy not in ('all', 'missing-birth'):
+        raise ValueError('Unknown native LK depth policy')
     gate = '        accepted = self.native_lk.filter_rows(src, dst, point, xy, accepted)'
     if policy == 'missing-birth':
         gate = """        with_birth = cpu(birth_weights) > 0 if birth_weights is not None else np.zeros_like(accepted)
         accepted = (accepted & with_birth) | self.native_lk.filter_rows(src, dst, point, xy, accepted & ~with_birth)"""
-    depth = depth.replace(anchor, anchor + '\n' + gate)
-    module = out.with_name('temporal_depth_native_lk.py')
-    compile(depth, str(module), 'exec')
-    module.write_text(depth)
+    depth_hash = write_depth_module(source, out.with_name('temporal_depth_native_lk.py'), gate)
     hooks = {
         '        from temporal_depth import TrackedDepth':
             '        from temporal_depth_native_lk import TrackedDepth',
@@ -41,7 +59,7 @@ def enable_native_lk(runner, source, out, filename, policy):
             raise ValueError('Unrecognized native LK runner hook: ' + old)
         runner = runner.replace(old, new)
     return runner, dict(h5=filename, policy=policy, max_disagreement_px=1.,
-                        depth_module_sha256=hashlib.sha256(depth.encode()).hexdigest())
+                        depth_module_sha256=depth_hash)
 
 
 def make(source,out,case_path):
@@ -163,7 +181,14 @@ def make(source,out,case_path):
     s=s.replace('f"{a.out}/traj_tum.txt"','f"{a.out}/final_revised_diagnostic_only.txt"')
     out=Path(out)
     native_h5 = os.environ.get('VIO_ONLINE_NATIVE_LK_H5')
+    drop = os.environ.get('VIO_ONLINE_DROP_MISSING_BIRTH', '0')
+    if drop not in ('0', '1') or (drop == '1' and native_h5):
+        raise ValueError('Drop-missing-birth requires 0 or 1 and is independent of native LK')
+    drop = drop == '1'
     lk_config = None
+    drop_hash = None
+    if drop:
+        s, drop_hash = drop_missing_birth(s, source, out)
     if native_h5:
         s, lk_config = enable_native_lk(s, source, out, native_h5,
                                         os.environ.get('VIO_ONLINE_LK_POLICY', 'all'))
@@ -171,7 +196,8 @@ def make(source,out,case_path):
     return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),generated_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
         ct3_resolution_wh=resolution, fnet_chunk=chunk, fnet_channels_last=layout=='1', vram_warmup_frames=warmup,
         depth_geometry=geometry, fast_tracked_depth=fast_depth, cudnn_autotune=autotune=='1',
-        changes=['lazy current-frame depth validation','synchronous current-frame loading, no prefetch','append-only as-emitted visual+gyro outputs','final revised trajectory diagnostic only'],estimator_residuals_unchanged=lk_config is None,native_lk=lk_config)
+        changes=['lazy current-frame depth validation','synchronous current-frame loading, no prefetch','append-only as-emitted visual+gyro outputs','final revised trajectory diagnostic only'],estimator_residuals_unchanged=not drop and lk_config is None,native_lk=lk_config,
+        drop_missing_birth=drop, birth_only_module_sha256=drop_hash)
 
 
 if __name__=='__main__':print(json.dumps(make(*sys.argv[1:]),indent=2))
