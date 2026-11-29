@@ -6,6 +6,44 @@ import sys
 from pathlib import Path
 
 
+def enable_native_lk(runner, source, out, filename, policy):
+    if policy not in ('all', 'missing-birth'):
+        raise ValueError('Unknown native LK depth policy')
+    original = source.with_name('temporal_depth.py')
+    depth = original.read_text()
+    anchor = '        accepted=available&active&unique&(src!=dst)&cpu(projectable)'
+    if depth.count(anchor) != 1:
+        raise ValueError('Unrecognized tracked-depth acceptance mask in ' + str(original))
+    gate = '        accepted = self.native_lk.filter_rows(src, dst, point, xy, accepted)'
+    if policy == 'missing-birth':
+        gate = """        with_birth = cpu(birth_weights) > 0 if birth_weights is not None else np.zeros_like(accepted)
+        accepted = (accepted & with_birth) | self.native_lk.filter_rows(src, dst, point, xy, accepted & ~with_birth)"""
+    depth = depth.replace(anchor, anchor + '\n' + gate)
+    module = out.with_name('temporal_depth_native_lk.py')
+    compile(depth, str(module), 'exec')
+    module.write_text(depth)
+    hooks = {
+        '        from temporal_depth import TrackedDepth':
+            '        from temporal_depth_native_lk import TrackedDepth',
+        '    from observer import Observer': f"""    from native_lk import attach
+    from online_depth import M3ED
+    if (a.select != 'superpoint' or a.tracker != 'cotracker3' or rgbd is None
+            or rgbd.identity['manifest_sha256'] != M3ED or a.rgbd_depth_observations != 'tracked'):
+        raise ValueError('Native LK requires the M3ED tracked-depth SP/CT3 case')
+    native_lk = attach(slam, {filename!r}, [int(r[0]) for r in rows], I)
+    from observer import Observer""",
+        '        L, invd, prior_gate = load(k)':
+            '        L, invd, prior_gate = load(k)\n        native_lk.advance(k, L)',
+        '    pool.shutdown()': '    native_lk.close()\n    pool.shutdown()',
+    }
+    for old, new in hooks.items():
+        if runner.count(old) != 1:
+            raise ValueError('Unrecognized native LK runner hook: ' + old)
+        runner = runner.replace(old, new)
+    return runner, dict(h5=filename, policy=policy, max_disagreement_px=1.,
+                        depth_module_sha256=hashlib.sha256(depth.encode()).hexdigest())
+
+
 def make(source,out,case_path):
     source=Path(source);s=source.read_text()
     fast = os.environ.get('VIO_ONLINE_FAST_DEPTH', 'auto')
@@ -123,11 +161,17 @@ def make(source,out,case_path):
         s = s.replace('max_mem_gb=torch.cuda.max_memory_allocated()', 'max_mem_gb=phases.max_allocated()')
     # The original final trajectory is retained only as a clearly separate diagnostic.
     s=s.replace('f"{a.out}/traj_tum.txt"','f"{a.out}/final_revised_diagnostic_only.txt"')
-    out=Path(out);out.write_text(s)
+    out=Path(out)
+    native_h5 = os.environ.get('VIO_ONLINE_NATIVE_LK_H5')
+    lk_config = None
+    if native_h5:
+        s, lk_config = enable_native_lk(s, source, out, native_h5,
+                                        os.environ.get('VIO_ONLINE_LK_POLICY', 'all'))
+    out.write_text(s)
     return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),generated_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
         ct3_resolution_wh=resolution, fnet_chunk=chunk, fnet_channels_last=layout=='1', vram_warmup_frames=warmup,
         depth_geometry=geometry, fast_tracked_depth=fast_depth, cudnn_autotune=autotune=='1',
-        changes=['lazy current-frame depth validation','synchronous current-frame loading, no prefetch','append-only as-emitted visual+gyro outputs','final revised trajectory diagnostic only'],estimator_residuals_unchanged=True)
+        changes=['lazy current-frame depth validation','synchronous current-frame loading, no prefetch','append-only as-emitted visual+gyro outputs','final revised trajectory diagnostic only'],estimator_residuals_unchanged=lk_config is None,native_lk=lk_config)
 
 
 if __name__=='__main__':print(json.dumps(make(*sys.argv[1:]),indent=2))
