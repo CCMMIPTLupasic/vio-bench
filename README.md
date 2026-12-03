@@ -1,5 +1,8 @@
 # vio-bench: VIO methods across the filter / optimization / learned lineage
 
+Исследование масштаба visual + gyro-heading, результаты на пяти датасетах и диагностика регрессии TerraSentia доступны в [tools/scale_anchor/README.md](tools/scale_anchor/README.md).
+
+
 ## Quick start
 ```bash
 # 0. one-time setup (user): ClearML credentials, GitHub token for Colab, Colab GPU runtime + secrets -> docs/ACCESS_SETUP.md

@@ -1,0 +1,49 @@
+{
+  "record": "ts_2022_09_06_12h37m11s_four_rows",
+  "prepared_dataset": "61aff796051746f6a7c618e121908414",
+  "raw_source": "https://uofi.box.com/shared/static/ln3584pumoc35z09xtnn0gc3gua715sy.bag",
+  "verification": "Every PNG byte string equals the corresponding prepared dataset-state SHA-256; both sides use the identical integer-nanosecond selected-frame grid.",
+  "time_range_ns": [
+    1662485832120408008,
+    1662486191933856008
+  ],
+  "selected_image_count": 3598,
+  "recording_span_s": 359.81344800000005,
+  "images": {
+    "left": {
+      "verified_pngs": 3598,
+      "total_source_bytes": 1056474832,
+      "sorted_filename_and_sha256_digest": "e4904aeafbc37c2febd0d610ead568f8450f25254e03376c1644c6f0b4c3098b"
+    },
+    "right": {
+      "verified_pngs": 3598,
+      "total_source_bytes": 1053864317,
+      "sorted_filename_and_sha256_digest": "a4dab087b39dbc8b01a81f747155329266c2fd036d7b63a732ce48a9fe3698a7"
+    }
+  },
+  "nominal_rate_hz": 10,
+  "gyro_samples": 71964,
+  "gyro_coverage_s": [
+    1662485832.1370664,
+    1662486192.0807765
+  ],
+  "gyro_max_gap_s": 0.017605304718017578,
+  "gyro_first_camera_gap_s": 0.016658306121826172,
+  "gyro_sha256": "fcc5b07dc4107dba5eb83c5fbc86fa98eb68c011cc9bd251a6c4bc4f3fe69770",
+  "raw_archived_imu_sha256": "50ee6972cf809874a7b255fca977810cd5a5bb73e2eb7f2301b90a83d0c93c02",
+  "reference": "GPS East, North, assumed z=0; antenna lever (0.06, -0.01, -0.37) metres in left camera, unverified.",
+  "trajectory_scoring": {
+    "ct3": {
+      "emitted": 3558,
+      "duration_s": 355.74837613105774,
+      "common_GPS": 1773,
+      "baseline_se3_m": 11.851493963315509
+    },
+    "lk": {
+      "emitted": 1289,
+      "duration_s": 128.8055112361908,
+      "common_GPS": 644,
+      "baseline_se3_m": 3.4879662994314145
+    }
+  }
+}

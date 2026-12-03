@@ -1,0 +1,9 @@
+!results/
+!results/**
+.venv/
+.ruff_cache/
+__pycache__/
+*.pyc
+work/
+!m3ed-scale-replay.zip
+!foundation-source.zip

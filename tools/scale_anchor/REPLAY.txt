@@ -1,0 +1,22 @@
+Полный M3ED Tree Tunnel, SuperPoint + нативный LK + BA + gyro-heading
+Задача ClearML 82cacb2bc8484bfa86eca0eb06ffe7fd. В heading/ лежат три её исходных артефакта. Для повторной оценки нужны Python и NumPy. Все команды выполняются в распакованном каталоге.
+
+Стерео 240 точек, окно 1,8 с раз в 9 с, с учётом времени CPU:
+python anchor_replay.py heading/traj_tum.txt stereo-240-every9s.csv corrected.tum --center-reference --charge-cpu --matched heading/matched_position_eval.txt
+Ожидается 1191 метка GT, 13 обновлений, 10,351381 → 4,455423 м.
+
+Стерео 120 точек, окно 1,8 с раз в 3,6 с:
+python anchor_replay.py heading/traj_tum.txt stereo-120-every3p6s.csv fast-update.tum --center-reference --charge-cpu --matched heading/matched_position_eval.txt
+Ожидается 28 обновлений, APE 4,215129 м.
+
+Архив FoundationVIO раз в 9 с, модельная задержка 1,8 с:
+python anchor_replay.py heading/traj_tum.txt foundation-archive.csv foundation.tum --stride 5 --lag 1.8 --center-reference --matched heading/matched_position_eval.txt
+Ожидается 13 обновлений, APE 5,6963 м.
+
+Стерео каждые 1,8 с и FoundationVIO раз в 9 с:
+python anchor_replay.py heading/traj_tum.txt foundation-archive.csv mixed.tum --stereo stereo-600-every1p8s.csv --stride 5 --lag 1.8 --center-reference --charge-cpu --matched heading/matched_position_eval.txt
+Ожидается 60 обновлений, APE 5,9967 м.
+
+--center-reference усредняет только позиции, по которым измеряем длину собственного окна, и ждёт нужные соседние наблюдения. --charge-cpu прибавляет измеренное время обработки стерео к моменту получения последнего кадра. Масштаб применяется только к последующим шагам. Оценка использует одни и те же метки GT, одно глобальное SE(3) и фиксированный масштаб 1.
+
+stereo-*.csv привязаны к конкретной записи. В foundation-archive.csv метрическая длина взята из opt_rel_trans итогового графа. Задержка его выдачи в архиве неизвестна.

@@ -1,0 +1,52 @@
+{
+  "frames": 4339,
+  "selected_frames": 4380,
+  "coverage": 0.9906392694063927,
+  "n_gt_matched": 758,
+  "matched_fraction_in_span": 1.0,
+  "ape_se3_rmse_m": 0.37990652887613324,
+  "ape_se3_median_m": 0.27571435694750784,
+  "max_interpolation_gap_s": 0.3,
+  "metric_alignment": "SE3, no GT scale",
+  "sim3": {
+    "APE_Sim3_m": 0.3788489078059208,
+    "scale": 1.003555510791474,
+    "n": 758,
+    "protocol": "Ordinary positive Sim3 on same matched estimatedGTpoint; evaluation only"
+  },
+  "speed": {
+    "1s": {
+      "rel_med": 0.06375665331949179,
+      "rel_p90": 0.1788465908450009,
+      "ratio_med": 1.0088447488060086,
+      "n": 429,
+      "span_s": 432.0
+    },
+    "3s": {
+      "rel_med": 0.02238841523499554,
+      "rel_p90": 0.06366372847087975,
+      "ratio_med": 1.0028407479848611,
+      "n": 142,
+      "span_s": 429.0
+    }
+  },
+  "shape": {
+    "ape_shape_rmse_m": 0.378956329683584,
+    "ape_shape_median_m": 0.27642486124260457,
+    "ape_shape_max_m": 0.9871562977941799,
+    "scale_fitted_using_gt": 1.003347431804297,
+    "alignment": "positive scale + rigid alignment, metric camera\u2192GT lever inside fit",
+    "metric_scale_recovered_by_method": false,
+    "n_gt_total": 769,
+    "n_gt_in_output_span": 758,
+    "n_gt_matched": 758,
+    "matched_fraction_in_output_span": 1.0,
+    "matched_duration_s": 433.2326934337616,
+    "max_interpolation_gap_s": 0.30000099999999996,
+    "lever_camera_m": [
+      -0.06103493874907173,
+      -0.17912816078012367,
+      -0.40296912596863527
+    ]
+  }
+}

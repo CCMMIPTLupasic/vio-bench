@@ -1,0 +1,24 @@
+{
+  "causal": true,
+  "as_emitted": true,
+  "history_rewritten": false,
+  "full_route_optimization": false,
+  "future_camera_or_imu_used": false,
+  "accelerometer_used": false,
+  "frames": 3591,
+  "emitted_frames": 3558,
+  "first_emission_sensor_time_s": 1662485836.1854799,
+  "declared_startup_s": 4.0,
+  "gyro_bias_source": "first4s_stationary",
+  "gyro_bias_rad_s": [
+    0.002478709737767125,
+    0.0003466321041748305,
+    0.0009257385137938017
+  ],
+  "active_gyro_buffer_peak": 150,
+  "heading_axis": "recorded chassis base_link +Z through TF",
+  "max_backlog_s": 835.6758219806943,
+  "last_backlog_s": 835.6758219806943,
+  "processing_wall_s": 1195.4897538750665,
+  "output_semantics": "append-only current poses; startup interval omitted, no retrospective correction"
+}

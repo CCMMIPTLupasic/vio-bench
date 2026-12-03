@@ -1,0 +1,59 @@
+{
+  "source": "ClearML dataset 922bddffbf2b4367931547d7145e1d0f, asl/mav0; CIFASIS sequence03.bag provided additional exposures",
+  "input_sha256": {
+    "calibration03.yaml": "8be61f8f2f530a4bc59088e1f915fc93a9343c363b09c3810b097aeedc6e9307",
+    "archived_intrinsics.yaml": "4203850bd5fedb528d4366374144379a6a5b9a2f88774137e890c46f29c48450",
+    "archived_cam0_data.csv": "715e6486f3497a16f8c619dbcf0c4568a90462188ff81a12614f765f3d7c5be5",
+    "archived_depth_manifest.json": "4f8db575e61f21add1f8ab107bbcfc36273d07492d1b0f680b92c98907159a6a"
+  },
+  "opencv": "5.1.0",
+  "pairs": 1030,
+  "legacy_left_png_hash_matches": 1030,
+  "geometry": {
+    "explicit_baseline_m": 0.11871864788772934,
+    "archived_baseline_m": 0.11898332734439594,
+    "left_rotation_adjustment_deg": 0.7309779687443582,
+    "old_vs_explicit_relative_rotation_deg": 0.28696984303270767,
+    "rectified_baseline_xyz_m": [
+      0.11871864788772932,
+      1.8211208365967457e-20,
+      0.0
+    ],
+    "nominal_disparity_bias_px": 0.0
+  },
+  "gyro": {
+    "samples": 28470,
+    "first_unix_s": 1514557404.405,
+    "last_unix_s": 1514557604.9919941,
+    "method": "project ASL IMU timestamps and angular velocities in rad/s"
+  },
+  "epipolar_audit": {
+    "pairs_sampled": 17,
+    "common_mutual_ratio_matches": 4274,
+    "filter": "mutual SIFT ratio 0.7, both geometries disparity (0,100) and |dy| < 10 px",
+    "archived": {
+      "median_abs_dy_px": 0.7451315551175668,
+      "p90_abs_dy_px": 1.335428514752948
+    },
+    "explicit": {
+      "median_abs_dy_px": 0.29539679648422634,
+      "p90_abs_dy_px": 0.8605383946657698
+    }
+  },
+  "independent_rebuild": {
+    "rectified_pngs_byte_identical": 2060,
+    "gyro_csv_byte_identical": true,
+    "intrinsics_yaml_numerically_identical": true
+  },
+  "raw_imu_vs_project_asl": {
+    "official_raw_samples": 28470,
+    "project_asl_samples": 28470,
+    "max_time_difference_s": 0.0,
+    "max_rectified_rate_difference_rad_s": 1.000000082740371e-09,
+    "raw_duplicate_timestamps": 265,
+    "source": "CIFASIS sequence03/imu.log and sequence03 gyro_offset, with the published equidistant timestamps"
+  },
+  "source_camera_crc32_matches": 2060,
+  "public_release": "https://robot.cifasis-conicet.gov.ar/index.php/P%C3%A1gina_principal",
+  "gyro_conversion_source": "https://github.com/CIFASIS/dataset-processing/blob/69e6393dc28c215aec6b78f0521b397415b2d5cb/create_bagfile.py"
+}

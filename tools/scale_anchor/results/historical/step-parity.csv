@@ -1,0 +1,7 @@
+file,start_step_parity,moving_steps,median_step_ratio_to_gt
+visual-emitted.tum,0,438,0.4621802595914767
+visual-emitted.tum,1,437,1.4688140341366034
+final-revised.tum,0,438,0.9654117729489076
+final-revised.tum,1,437,0.9627652332999018
+traj_tum.txt,0,438,0.4621802596144865
+traj_tum.txt,1,437,1.4688140341578861

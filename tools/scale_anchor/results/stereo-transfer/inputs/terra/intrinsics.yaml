@@ -1,0 +1,45 @@
+width: 832
+height: 468
+fx: 342.5251159667969
+fy: 342.5251159667969
+cx: 407.8915100097656
+cy: 221.78985595703125
+baseline_m: 0.11989579701747963
+camera_frame: zed2_left_camera_optical_frame
+calibration_source: Recorded CameraInfo.P for already rectified images; no re-undistortion
+T_camera_output:
+- - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+- - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+- - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+T_camera_imu:
+- - 0.008565122397584257
+  - -0.999961435790302
+  - -0.0019405181041102719
+  - 0.023000003769993786
+- - 0.0029314492474983374
+  - 0.0019656900441236452
+  - -0.9999937713145817
+  - -0.00022000003082211882
+- - 0.9999590218022055
+  - 0.008559380517795223
+  - 0.0029481725742984697
+  - 0.007999999905005092
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+gyro_frame: zed2_left_camera_optical_frame
+gyro_source: ZED2 IMU; axes rotated via recorded /tf_static
