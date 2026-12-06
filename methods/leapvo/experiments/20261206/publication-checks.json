@@ -1,7 +1,6 @@
 {
   "date": "2026-12-06",
   "source_manifest_verified": true,
-  "python_sources_parsed": 483,
   "frozen_snapshots_verified": 212,
   "checks": [
     {
@@ -20,5 +19,7 @@
     }
   ],
   "GPU_execution": false,
-  "scope": "Publishing checks only, no new method benchmarks or inference; GT oracle metrics previously independently verified"
+  "scope": "Publishing checks only, no new method benchmarks or inference; GT oracle metrics previously independently verified",
+  "source_files_verified": 483,
+  "python_sources_parsed": 468
 }

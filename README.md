@@ -87,3 +87,7 @@ All tasks run with `MPLBACKEND=Agg`. Data layout and result paths: see `CONTRACT
 | `pixi run test-eval` | self-test: perturbs GT (drift + noise + offset frame) and runs `eval` into `results/summary/selftest/` |
 
 Trajectory format: TUM `t tx ty tz qx qy qz qw`, `t` in seconds, same clock as GT.
+
+## Эксперименты с глубиной и масштабом, декабрь 2026
+
+[Код вариантов visual + gyro-heading, снимки прогонов и результаты M3ED/TerraSentia](methods/leapvo/experiments/20261206/README.md). Индекс отделяет полные cached-прогоны, CPU-replay и GT-диагностику.
