@@ -1,0 +1,13 @@
+"""Preregister CPU probe and source/coverage ablations before execution."""
+import json,yaml
+from pathlib import Path
+R=Path(__file__).resolve().parents[2];D=R/'results/m3ed-sparse-stereo-20261205'
+grant=json.loads((D/'grant.json').read_text());variants=[('cpu','probe')]+[(v,m) for v in ('native','common_sgbm','common_sparse','sparse_fill') for m in ('smoke','full')]
+texts=[]
+for v,m in variants:
+ name=f'sparse-stereo-m3ed-{v.replace("_","-")}-{m}-20261205'
+ fields=dict(status='planned',review='draft',author='codex',date='2026-12-05',config=dict(where='Existing sshgpu CPU4threads / RTX5060Ti16GB; leap env, original compiledBA',code='tools/m3ed_sparse_stereo; frozen control entry and raw matcher sourceSHA in per-job setup',data='M3EDtree_tunnel prepared123.12s/1027frames; fixed originalSPCT3cache',method=v,mode=m,cam='Prepared rectified left/right grayscale; SPCT3left; rawright used only for sparse depth',imu='Saved raw gyro live heading,first4s bias; accelerometerOFF; CPUprobe uses noIMU in matching',depth='SGBM vs directZNCC+reversecycle<=1px; common support or sparse fill; sigma_d=.5px,+1.5px fixed',inputs='Originalcamera/depthmanifestandcacheidentity remainstrict; nofutureimages or BApose/depth in matcher',eval='Full:oneglobalSE3scale1,oncommon1191GTifoutputsupportmatches; CPU:separatequalityGTtriangulation,notLiDAR',runtime='Count live sparse matching inside child wall/perframe timings; SPCT3cached/excluded; own/device GPU,torchalloc/reserved,RAM',limits='Operator2hcap to'+grant['deadline_UTC']+',2700s/GPUjob,serialourGPU,no paidresources',authorization='User05Dec работай тогда after geometric-prior review; existingGPU grants persist'),tests=['hyp/m3ed-sparse-right-observations-improve-metric-support-20261205'],uses=['arch/m3ed-persistent-sparse-stereo-priors-20261205'],raw=[dict(kind='setup',uri='proj://results/m3ed-sparse-stereo-20261205/cpu-setup.json' if v=='cpu' else f'proj://results/m3ed-sparse-stereo-20261205/prepared.json'),dict(kind='grant',uri='proj://results/m3ed-sparse-stereo-20261205/grant.json')])
+ if v!='cpu':fields.update(parent='exp/mechanism-m3ed-native-full-20261205',diff=dict(depth_sampler=v,paired_control='Frozen SPCT3/gyro-heading; birth/target inverse-depth source only; common variants share inputmask+precision'))
+ text='---\n'+yaml.safe_dump(fields,sort_keys=False,allow_unicode=True)+'---\nPreregistered. CPUprobe and smoke precede fulls; noGTfedmethod; noNN or newtracker inference.\n';assert len(text.encode())<=3000,(name,len(text.encode()));p=R/'kg/nodes/exp'/f'{name}.md';assert not p.exists();texts.append((p,text))
+for p,text in texts:p.write_text(text)
+print('Registered9attempts beforelaunch')

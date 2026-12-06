@@ -1,0 +1,13 @@
+"""Preregister two weak birth-completion priors on M3ED and Terra."""
+import json,yaml
+from pathlib import Path
+R=Path(__file__).resolve().parents[2];D=R/'results/depth-research-5h-20261204'
+grant=json.loads((D/'plan.json').read_text())
+for case in ('m3ed','terrasentia'):
+ for policy in ('mono_raw','mono_stereo'):
+  for mode in ('smoke','full'):
+   node=dict(review='draft',author='codex',date='2026-12-04',status='planned',parent=f'exp/depth5h-{case}-all-full-20261204',config=dict(where='Existing sshgpu RTX5060Ti,torch2.8cu128,private driver shim/tmpfs',data=case+(' complete prepared sequence' if mode=='full' else ' first12s'),cam='Same immutable SPCT3 queries/tracks; same corrected stereo maps; current leftRGB for freshUniDepth only',imu='Live past-only gyroheading; accelerometerOFF',model='UniDepthV2vits14,code8d8cfe4c7ee15297099983607febf0d4f32eb3d6,HF038c238f06c87b6c2f5b3749fd51fbf442b1f218,publishedK',method=policy+' fills missing BIRTH depth only; original all-policy target depth stereo-only; original valid stereo priors untouched',noise='Heuristic relative sigma floor25%, plus logMAD when aligned; confidence smallest50% per-image predicted error, not calibratedvariance',alignment='raw neural metric units' if policy=='mono_raw' else 'Current stereo support gridstride8,min30; robustmedian log ratio; logMAD<.25; reject scale outside.5..2; no BA/GT poses',depth_range='0.2m to unchanged original casezmax; no dense-map archive; perframe completion statistics',eval='Full-route commonGT,oneglobalSE3scale1; Terra planarGPS limitation; n1; compare all-depthcontrol. No tuning on GT',code='tools/depth_research_5h/{birth_completion,prepare_completion}.py; generated SHA and checkpointSHA in completion-prepared.json',runtime_scope='Fresh neuraldepth plus cachedBA and gyro; excludes SPCT3 inference; wall/record,p50/p95,allocated/reserved,device/ownGPU,RAM',limits='2700s/job, user5h absolute '+grant['deadline_UTC']+' reserve15min; serial existingGPU,no paidresources',clearml='Perjob depth-research5h task; metrics JSONartifact retained if scalar quota rejects'),raw=[dict(kind='setup',uri='proj://tools/depth_research_5h/register_completion.py'),dict(kind='grant',uri='proj://results/depth-research-5h-20261204/plan.json')])
+   path=R/'kg/nodes/exp'/f'depth5h-{case}-{policy.replace("_","-")}-{mode}-20261204.md';assert not path.exists()
+   text='---\n'+yaml.safe_dump(node,sort_keys=False,allow_unicode=True)+'---\nRegistered beforeGPU. Stereo alignment derives metric units from independent same-frame stereo, never from current BA scale.\n';assert len(text.encode())<=3000
+   path.write_text(text)
+print('Registered8 smoke/full completion jobs')

@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-06",
+  "source_manifest_verified": true,
+  "python_sources_parsed": 483,
+  "frozen_snapshots_verified": 212,
+  "checks": [
+    {
+      "command": "python methods/leapvo/experiments/20261206/check_archive.py",
+      "status": "passed"
+    },
+    {
+      "command": "python tools/m3ed_sparse_stereo/test_contracts.py",
+      "status": "passed",
+      "coverage": "Known stereo translation, reverse consistency, common masks and weights, missing-depth recovery and blank rejection"
+    },
+    {
+      "command": "PYTHONPATH=methods/leapvo python -m unittest test_registered_depth test_depth_policy test_depth_calibration",
+      "status": "passed",
+      "tests": 8
+    }
+  ],
+  "GPU_execution": false,
+  "scope": "Publishing checks only, no new method benchmarks or inference; GT oracle metrics previously independently verified"
+}

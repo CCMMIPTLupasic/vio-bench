@@ -1,0 +1,339 @@
+{
+  "results": [
+    {
+      "source": "first_proposal",
+      "variant": "baseline",
+      "APE_m": 3.7060172798726745,
+      "Sim3_m": 3.6920970542210787,
+      "global_GT_scale": 0.9987737906509628,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 1.0,
+      "gain_max": 1.0,
+      "gain_median": 1.0,
+      "RMSE_reduction_percent": -2.4424906541753444e-13,
+      "MSE_reduction_percent": -4.884981308350689e-13
+    },
+    {
+      "source": "first_proposal",
+      "variant": "native_step",
+      "APE_m": 3.4100174763436657,
+      "Sim3_m": 3.348566411560362,
+      "global_GT_scale": 1.0024715577458836,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.15502600533302416,
+      "gain_max": 130.9532610690495,
+      "gain_median": 1.8851644646547028,
+      "RMSE_reduction_percent": 7.987005487982235,
+      "MSE_reduction_percent": 15.336088409313886
+    },
+    {
+      "source": "first_proposal",
+      "variant": "chord_1s",
+      "APE_m": 3.2614823671388673,
+      "Sim3_m": 3.2555710648505034,
+      "global_GT_scale": 1.0007514457649958,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.3893372353699545,
+      "gain_max": 10.954507407125522,
+      "gain_median": 1.0002102368297496,
+      "RMSE_reduction_percent": 11.994949811703847,
+      "MSE_reduction_percent": 22.551111413554757
+    },
+    {
+      "source": "first_proposal",
+      "variant": "chord_3s",
+      "APE_m": 3.2529938785579877,
+      "Sim3_m": 3.249483925319406,
+      "global_GT_scale": 1.0005782894160347,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.9235308810433887,
+      "gain_max": 3.514741974305274,
+      "gain_median": 0.9976731796026217,
+      "RMSE_reduction_percent": 12.223995926166953,
+      "MSE_reduction_percent": 22.95373108830444
+    },
+    {
+      "source": "first_proposal",
+      "variant": "chord_9s",
+      "APE_m": 3.2608423022018136,
+      "Sim3_m": 3.2561994068185585,
+      "global_GT_scale": 1.0006659061183192,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.9499423732207719,
+      "gain_max": 3.514741974305274,
+      "gain_median": 0.9958682975075395,
+      "RMSE_reduction_percent": 12.012220776427352,
+      "MSE_reduction_percent": 22.581507073038377
+    },
+    {
+      "source": "raw",
+      "variant": "baseline",
+      "APE_m": 22.18376453188193,
+      "Sim3_m": 3.5683490277090253,
+      "global_GT_scale": 1.0914210271079667,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 1.0,
+      "gain_max": 1.0,
+      "gain_median": 1.0,
+      "RMSE_reduction_percent": -8.659739592076221e-13,
+      "MSE_reduction_percent": -1.7319479184152442e-12
+    },
+    {
+      "source": "raw",
+      "variant": "native_step",
+      "APE_m": 3.41001747654977,
+      "Sim3_m": 3.3485664117792933,
+      "global_GT_scale": 1.002471557745703,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.16952582305706335,
+      "gain_max": 130.9532610690495,
+      "gain_median": 2.061486708937216,
+      "RMSE_reduction_percent": 84.62831918519053,
+      "MSE_reduction_percent": 97.63711428927618
+    },
+    {
+      "source": "raw",
+      "variant": "chord_1s",
+      "APE_m": 3.2612791779811827,
+      "Sim3_m": 3.255312620507363,
+      "global_GT_scale": 1.0007549254972945,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.42575253438490135,
+      "gain_max": 11.97909762736116,
+      "gain_median": 1.0929007417957617,
+      "RMSE_reduction_percent": 85.29880186343402,
+      "MSE_reduction_percent": 97.83874773349429
+    },
+    {
+      "source": "raw",
+      "variant": "chord_3s",
+      "APE_m": 3.252699753026092,
+      "Sim3_m": 3.248730721739875,
+      "global_GT_scale": 1.0006149187627216,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 1.0099101019352117,
+      "gain_max": 3.843481519668652,
+      "gain_median": 1.0909870402776383,
+      "RMSE_reduction_percent": 85.33747620539596,
+      "MSE_reduction_percent": 97.8501039597267
+    },
+    {
+      "source": "raw",
+      "variant": "chord_9s",
+      "APE_m": 3.260688515436776,
+      "Sim3_m": 3.254441384643712,
+      "global_GT_scale": 1.0007723983266723,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 1.03879190037534,
+      "gain_max": 3.843481519668652,
+      "gain_median": 1.089013344868616,
+      "RMSE_reduction_percent": 85.30146445275044,
+      "MSE_reduction_percent": 97.8395305276624
+    },
+    {
+      "source": "dynamic",
+      "variant": "baseline",
+      "APE_m": 3.9620100813812957,
+      "Sim3_m": 3.8057128510746483,
+      "global_GT_scale": 1.0042332472581486,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 1.0,
+      "gain_max": 1.0,
+      "gain_median": 1.0,
+      "RMSE_reduction_percent": 6.883382752675971e-13,
+      "MSE_reduction_percent": 1.3766765505351941e-12
+    },
+    {
+      "source": "dynamic",
+      "variant": "native_step",
+      "APE_m": 3.410017476772426,
+      "Sim3_m": 3.34856641200388,
+      "global_GT_scale": 1.002471557745746,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.15552589417130766,
+      "gain_max": 130.9532610690495,
+      "gain_median": 1.8912432244761122,
+      "RMSE_reduction_percent": 13.932135286653512,
+      "MSE_reduction_percent": 25.92322663685087
+    },
+    {
+      "source": "dynamic",
+      "variant": "chord_1s",
+      "APE_m": 3.2618992785766565,
+      "Sim3_m": 3.2559867795024413,
+      "global_GT_scale": 1.0007515699432086,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.3905926565686937,
+      "gain_max": 10.989828485020936,
+      "gain_median": 1.0080774484387938,
+      "RMSE_reduction_percent": 17.67059619799297,
+      "MSE_reduction_percent": 32.2186926960607
+    },
+    {
+      "source": "dynamic",
+      "variant": "chord_3s",
+      "APE_m": 3.2539318916717295,
+      "Sim3_m": 3.250405718961335,
+      "global_GT_scale": 1.0005797077437326,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.9265088293403494,
+      "gain_max": 3.526075858349244,
+      "gain_median": 1.0053648073808352,
+      "RMSE_reduction_percent": 17.871690762147875,
+      "MSE_reduction_percent": 32.549408217317335
+    },
+    {
+      "source": "dynamic",
+      "variant": "chord_9s",
+      "APE_m": 3.261268956006681,
+      "Sim3_m": 3.2569797556735165,
+      "global_GT_scale": 1.0006400821902868,
+      "GT_used": 1191,
+      "GT_total": 1230,
+      "gain_min": 0.9530054860321977,
+      "gain_max": 3.526075858349244,
+      "gain_median": 1.0014952520551499,
+      "RMSE_reduction_percent": 17.68650535917702,
+      "MSE_reduction_percent": 32.244886000152064
+    }
+  ],
+  "scope": "Offline GT length oracle. Same1191GT, oneSE3,scale1; native directions preserved including split boundaries. No new frontend/inference; n1. GTchord-window correction is not a strict APE lower bound; no position resets.",
+  "GT_used": 1191,
+  "GT_total": 1230,
+  "checks": [
+    {
+      "source": "first_proposal",
+      "variant": "baseline",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "first_proposal",
+      "variant": "native_step",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "first_proposal",
+      "variant": "chord_1s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "first_proposal",
+      "variant": "chord_3s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "first_proposal",
+      "variant": "chord_9s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "raw",
+      "variant": "baseline",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "raw",
+      "variant": "native_step",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "raw",
+      "variant": "chord_1s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "raw",
+      "variant": "chord_3s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "raw",
+      "variant": "chord_9s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "dynamic",
+      "variant": "baseline",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "dynamic",
+      "variant": "native_step",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "dynamic",
+      "variant": "chord_1s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "dynamic",
+      "variant": "chord_3s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    },
+    {
+      "source": "dynamic",
+      "variant": "chord_9s",
+      "direction_preserved": true,
+      "no_extrapolation": true,
+      "no_GT_position_resets": true,
+      "baseline_APE_reproduced": true
+    }
+  ]
+}

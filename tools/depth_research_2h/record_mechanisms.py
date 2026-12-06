@@ -1,0 +1,14 @@
+"""Draft implementation findings from completed runs; no new experiment."""
+import json,yaml
+from pathlib import Path
+R=Path(__file__).resolve().parents[2];D=R/'results/depth-research-2h-20261205';a=json.loads((D/'mechanism-evidence.json').read_text())
+base=dict(review='draft',author='codex',date='2026-12-05',status='tentative')
+raw=[dict(kind='implementation-audit',uri='proj://results/depth-research-2h-20261205/mechanism-evidence.json'),dict(kind='report',uri='proj://results/baseline-suite-20261127/report.html')]
+items={
+ 'm3ed-and-terra-help-at-different-stages-20261205':dict(base,claim='M3ED sparse-stereo gain changes only future emitted heading increments afterBA; rawheading and quaternions remain identical. Terra weakUniDepth birth completion changes initialrho AND persistent dprior_/dprior_w_ insideBA, while targetdepth remains native. Pure initialization effect is not isolated.',evidence=[dict(id='exp/depth5h-m3ed-live-all-full-20261204',rel='supports'),dict(id='exp/depth5h-m3ed-live-late-full-20261204',rel='supports'),dict(id='exp/depth5h-terrasentia-mono-raw-full-20261204',rel='supports')],raw=raw),
+ 'terrasentia-neural-birth-relative-precision-20261205':dict(base,claim=f'Under implemented Terra noise assumptions sigma_d={a["Terra"]["sigma_disp_px"]:.1f}px,fB={a["Terra"]["stereo_fb"]:.6f},neural sigma_rho=.25rho: neural/native precision ratio at5m={a["Terra"]["weight_ratios"]["5"]:.6f},at12m={a["Terra"]["weight_ratios"]["12"]:.6f}. Native priors unchanged,NN fills missingbirth only. These are assumed weights, not empirically calibrated confidence.',evidence=[dict(id='exp/depth5h-terrasentia-mono-raw-full-20261204',rel='supports'),dict(id='exp/depth2h-terrasentia-mono-raw-seed1-retry-full-20261205',rel='supports')],raw=raw),
+ 'm3ed-raw-range-before-calibration-effective-depth-cap-20261205':dict(base,claim=f'M3ED rawZ<{a["m3ed_range_gate"]["raw_Z_limit_m"]:.6f}m is gated before rho_corrected=rho_raw+1.5/fB. Therefore returned calibratedZ<{a["m3ed_range_gate"]["corrected_Z_upper_bound_m"]:.6f}m. Saved final snapshot maximum{a["m3ed_range_gate"]["snapshot_max_observed_Z_m"]:.6f}m is compatible. This is a mapping bound, not physical sensor range; APE impact of changing gate order untested.',evidence=[dict(id='exp/depth5h-m3ed-all-full-20261204',rel='context'),dict(id='exp/depth2h-m3ed-missing-birth-reasons-20261205',rel='context')],raw=raw+[dict(kind='source',uri='proj://results/depth-scale-trials-20261203/gpu/online_depth.py')])}
+for name,node in items.items():
+ text='---\n'+yaml.safe_dump(node,allow_unicode=True,sort_keys=False)+'---\nRead-only source/artifact analysis. No new GPU runs; author interpretation and untested causal contributions remain draft.\n';assert len(text.encode())<=3000
+ (R/'kg/nodes/finding'/f'{name}.md').write_text(text)
+print('Recorded three draft mechanism findings')

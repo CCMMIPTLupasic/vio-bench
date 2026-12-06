@@ -1,0 +1,7 @@
+import yaml
+from pathlib import Path
+R=Path(__file__).resolve().parents[2]
+for case in ('m3ed','terrasentia','rosario','park','garden'):
+ s=dict(review='draft',author='codex',date='2026-12-05',status='planned',config=dict(where='sshgpu host CPUonly,one BLAS/OpenCVthread,CUDA_VISIBLE_DEVICES empty',data=case+'12uniformframes over existing full camera index; sameSPqueries/native opticalZ',method='Missingbirth firstfailure decomposition: invalidrawZ,near,far,3x3support,mixededge,calibratedgeometry,accepted. Assert partition reproduces original provider mask.',imu='None',model='None; noNN/GPUinference',eval='Query counts perreason,whole-image acceptance; noGT,noAPE,nochanges to original masks',code='tools/depth_research_2h/missing_reasons.py, original pinned OnlineDepthSequence/RGBDSequence/registered_depth',limits='CPU120s/job, useradditional2h hard2026-12-05T07:26:04UTC; no paidresources',clearml='Perdataset params,source,frames.json,result.json'),raw=[dict(kind='source',uri='proj://tools/depth_research_2h/missing_reasons.py')])
+ dest=R/'kg/nodes/exp'/f'depth2h-{case}-missing-birth-reasons-20261205.md';assert not dest.exists();text='---\n'+yaml.safe_dump(s,allow_unicode=True,sort_keys=False)+'---\nRegistered beforeCPU; diagnostic selection fixed withoutGT. No experiment alters live GPU trajectory runs.\n';assert len(text.encode())<=3000;dest.write_text(text)
+print('Registered five CPU input-gate diagnostics')
