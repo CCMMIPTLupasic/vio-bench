@@ -17,10 +17,28 @@ PROFILES = {
     'chunk4': (0, 4, 0, 'native'),
     'chunk2': (0, 2, 0, 'native'),
     'chunk2-lk25': (0, 2, 0, 'native'),
+    'chunk2-lk25-joint': (0, 2, 0, 'native'),
     'chunk4-layout': (0, 4, 1, 'native'),
     'chunk4-384x288': (0, 4, 0, '384x288'),
     'chunk4-320x240': (0, 4, 0, '320x240'),
 }
+NATIVE_LK_PROFILES = {'chunk2-lk25', 'chunk2-lk25-joint'}
+
+
+def profile_environment(name, warmup, native_lk_h5, depth_policy):
+    tune, chunk, layout, resolution = PROFILES[name]
+    env = dict(os.environ, OMP_NUM_THREADS='4', OPENBLAS_NUM_THREADS='4',
+               VIO_ONLINE_CT3_RESOLUTION=resolution, VIO_ONLINE_CUDNN_AUTOTUNE=str(tune),
+               VIO_ONLINE_FNET_CHUNK=str(chunk), VIO_ONLINE_FNET_CHANNELS_LAST=str(layout),
+               VIO_ONLINE_VRAM_WARMUP_FRAMES=str(warmup), VIO_ONLINE_LK_GATE_VISUAL='0',
+               VIO_ONLINE_LK_POLICY=depth_policy)
+    env.pop('VIO_ONLINE_NATIVE_LK_H5', None)
+    if name in NATIVE_LK_PROFILES:
+        if native_lk_h5 is None:
+            raise ValueError('Native LK profile requires HDF5 input')
+        env['VIO_ONLINE_NATIVE_LK_H5'] = str(native_lk_h5.resolve())
+        env['VIO_ONLINE_LK_GATE_VISUAL'] = str(int(name == 'chunk2-lk25-joint'))
+    return env
 
 
 def prepare_args(command, runner, out, frames, tracks):
@@ -93,7 +111,7 @@ def main():
     parser.add_argument('--frames', type=int, default=80)
     parser.add_argument('--warmup', type=int, default=40)
     parser.add_argument('--profiles', nargs='+', choices=PROFILES, default=['baseline', 'no-tune', 'chunk4'])
-    parser.add_argument('--native-lk-h5', type=Path, help='Original car_forest_tree_tunnel_data.h5 for chunk2-lk25')
+    parser.add_argument('--native-lk-h5', type=Path, help='Original car_forest_tree_tunnel_data.h5 for LK profiles')
     parser.add_argument('--lk-depth-policy', choices=('all', 'missing-birth'), default='all',
                         help='Which repeated depth factors require LK confirmation')
     parser.add_argument('--tracks', action='store_true', help='Write raw measurement caches for quality comparison')
@@ -107,11 +125,11 @@ def main():
         parser.error('Use unique profiles and at least two for track comparisons')
     if args.track_window_range and (not args.tracks or not 0 <= args.track_window_range[0] <= args.track_window_range[1]):
         parser.error('--track-window-range requires --tracks and ordered nonnegative IDs')
-    if 'chunk2-lk25' in args.profiles:
+    if NATIVE_LK_PROFILES.intersection(args.profiles):
         if args.case != 'm3ed' or args.native_lk_h5 is None or not args.native_lk_h5.is_file():
-            parser.error('chunk2-lk25 requires --case m3ed and a readable --native-lk-h5')
+            parser.error('Native LK profiles require --case m3ed and a readable --native-lk-h5')
     elif args.native_lk_h5 or args.lk_depth_policy != 'all':
-        parser.error('Native LK options require --profiles chunk2-lk25')
+        parser.error('Native LK options require a chunk2-lk25 or chunk2-lk25-joint profile')
     reference = args.profiles[0]
     archive, out = args.archive.resolve(), args.out.resolve()
     plan = json.loads((archive/'source-plan.json').read_text())
@@ -127,14 +145,7 @@ def main():
         folder = out/name
         folder.mkdir()
         runner = folder/'leap_online.py'
-        tune, chunk, layout, resolution = PROFILES[name]
-        env = dict(os.environ, OMP_NUM_THREADS='4', OPENBLAS_NUM_THREADS='4',
-                   VIO_ONLINE_CT3_RESOLUTION=resolution, VIO_ONLINE_CUDNN_AUTOTUNE=str(tune), VIO_ONLINE_FNET_CHUNK=str(chunk),
-                   VIO_ONLINE_FNET_CHANNELS_LAST=str(layout), VIO_ONLINE_VRAM_WARMUP_FRAMES=str(args.warmup))
-        env.pop('VIO_ONLINE_NATIVE_LK_H5', None)
-        if name == 'chunk2-lk25':
-            env['VIO_ONLINE_NATIVE_LK_H5'] = str(args.native_lk_h5.resolve())
-            env['VIO_ONLINE_LK_POLICY'] = args.lk_depth_policy
+        env = profile_environment(name, args.warmup, args.native_lk_h5, args.lk_depth_policy)
         paths = [HERE, base.parent, base.parents[2], plan['deps']]
         env['PYTHONPATH'] = os.pathsep.join([*(str(p) for p in paths), env.get('PYTHONPATH', '')])
         build = subprocess.check_output([sys.executable, str(HERE/'make_source.py'), str(base),
@@ -163,9 +174,11 @@ def main():
                                 peak_reserved_mib=mem['peak_reserved_mib'], phases=mem['phases'],
                                 warm_p95_ms=1000*float(np.percentile(
                                     [e['frame_compute_s'] for e in events[args.warmup:]], 95)))
-            if name == 'chunk2-lk25':
+            if name in NATIVE_LK_PROFILES:
                 depth = json.loads((vo/'track_depth_summary.json').read_text())
                 result[name]['lk_ba_row_counts'] = depth['native_lk_ba_row_counts']
+                if name == 'chunk2-lk25-joint':
+                    result[name]['lk_visual_row_counts'] = depth['native_lk_visual_row_counts']
             if args.tracks and name != reference and result[reference]['status'] == 'done':
                 control = out/reference/'vo/track_cache'
                 result[name]['track_reference'] = reference

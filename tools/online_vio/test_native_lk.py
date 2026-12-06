@@ -72,3 +72,60 @@ class NativeLKTest(unittest.TestCase):
     def test_timestamp_match_required(self):
         with self.assertRaises(ValueError):
             NativeLK(self.path, [0, 120000001], self.intr)
+
+    def prepare_visual_gate(self):
+        xy = np.array([[40, 40], [60, 40], [50, 44]], np.float32)
+        self.gate.advance(0, self.images[0])
+        self.gate.register(0, xy, [True, True, False])
+        self.gate.advance(1, self.images[3])
+
+    def test_joint_gate_rejects_bad_association_even_with_tiny_positive_weight(self):
+        import torch
+        self.prepare_visual_gate()
+        original = torch.tensor([[[.5, .9], [1e-8, 1e-8], [.2, .3]]], dtype=torch.float64)
+        before = original.clone()
+        output = self.gate.filter_visual_weights(
+            original, torch.zeros(3, dtype=torch.long), torch.ones(3, dtype=torch.long),
+            torch.arange(3), torch.tensor([[[43., 40.], [63., 42.], [53., 44.]]]))
+        torch.testing.assert_close(output, torch.tensor([[[.5, .9], [0., 0.], [0., 0.]]], dtype=torch.float64), rtol=0, atol=0)
+        torch.testing.assert_close(original, before, rtol=0, atol=0)
+        self.assertEqual(self.gate.stats['agreed'], 0)
+        self.assertEqual(self.gate.visual_stats['agreed'], 1)
+        self.assertEqual(self.gate.visual_stats['disagreed'], 1)
+        self.assertEqual(self.gate.visual_stats['unavailable'], 1)
+
+    def test_joint_gate_preserves_partial_axis_weights_and_zeros_nonfinite_rows(self):
+        import torch
+        self.prepare_visual_gate()
+        weights = torch.tensor([[[.5, 0.], [float('nan'), .9], [float('inf'), .3]]])
+        output = self.gate.filter_visual_weights(
+            weights, torch.zeros(3, dtype=torch.long), torch.ones(3, dtype=torch.long),
+            torch.arange(3), torch.tensor([[[43., 40.], [63., 40.], [53., 44.]]]))
+        torch.testing.assert_close(output, torch.tensor([[[.5, 0.], [0., 0.], [0., 0.]]]), rtol=0, atol=0)
+        self.assertTrue(torch.isfinite(output).all())
+
+    def test_joint_gate_rejects_future_target(self):
+        import torch
+        self.prepare_visual_gate()
+        with self.assertRaisesRegex(ValueError, 'timeline'):
+            self.gate.filter_visual_weights(torch.ones(1, 1, 2), torch.tensor([0]),
+                torch.tensor([2]), torch.tensor([0]), torch.tensor([[[46., 40.]]]))
+
+    def test_joint_gate_prefix_is_unchanged_when_later_frames_arrive(self):
+        import torch
+        self.prepare_visual_gate()
+        args = (torch.ones(1, 1, 2), torch.tensor([0]), torch.tensor([1]),
+                torch.tensor([0]), torch.tensor([[[43., 40.]]]))
+        first = self.gate.filter_visual_weights(*args)
+        self.gate.advance(2, self.images[6])
+        second = self.gate.filter_visual_weights(*args)
+        torch.testing.assert_close(first, second, rtol=0, atol=0)
+
+    def test_nonfinite_target_fails_before_zero_weight_can_multiply_nan(self):
+        import torch
+        self.prepare_visual_gate()
+        for value in (float('nan'), float('inf')):
+            targets = torch.tensor([[[value, 40.]]])
+            with self.assertRaisesRegex(ValueError, 'Nonfinite BA targets'):
+                self.gate.filter_visual_weights(torch.zeros(1, 1, 2),
+                    torch.tensor([0]), torch.tensor([1]), torch.tensor([0]), targets)

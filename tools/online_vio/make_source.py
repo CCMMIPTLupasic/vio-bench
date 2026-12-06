@@ -1,4 +1,5 @@
 """Generate opt-in causal observer hook; preserve the visual residual model."""
+import ast
 import hashlib
 import json
 import os
@@ -32,13 +33,63 @@ def drop_missing_birth(runner, source, out):
     return runner.replace(original_import, '        from temporal_depth_birth_only import TrackedDepth'), digest
 
 
-def enable_native_lk(runner, source, out, filename, policy):
+def gate_visual_ba(source):
+    """Insert the common gate before visual weighting in the one BA closure."""
+    tree = ast.parse(source)
+    candidates = [node for node in ast.walk(tree)
+                  if isinstance(node, ast.FunctionDef) and node.name == 'BA']
+    if len(candidates) != 1:
+        raise ValueError('Expected exactly one recognizable BA function')
+    function = candidates[0]
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    factory = parents[function]
+    if (not isinstance(factory, ast.FunctionDef) or factory.name != 'make_ba'
+            or 'slam' not in {arg.arg for arg in factory.args.args}):
+        raise ValueError('Expected BA inside make_ba with a slam closure')
+    if any(isinstance(node, ast.Attribute) and node.attr == 'filter_visual_weights'
+           for node in ast.walk(function)):
+        raise ValueError('BA visual gate is already present')
+    required = {'poses', 'patches', 'intrinsics', 'targets', 'weights', 'ii', 'jj', 'kk'}
+    if not required.issubset({arg.arg for arg in function.args.args}):
+        raise ValueError('Unrecognized BA argument contract')
+    body = function.body
+    if isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+        body = body[1:]
+    if not body:
+        raise ValueError('Empty BA function')
+    insertion = body[0].lineno - 1
+    # Preserve the original tensor retained for the production BA auditor.
+    for index, statement in enumerate(body):
+        if (isinstance(statement, ast.Assign)
+                and len(statement.targets) == 1
+                and isinstance(statement.targets[0], ast.Name)
+                and statement.targets[0].id == 'input_weights'
+                and isinstance(statement.value, ast.Name)
+                and statement.value.id == 'weights'):
+            if any(isinstance(n, ast.Name) and n.id == 'weights'
+                   for earlier in body[:index] for n in ast.walk(earlier)):
+                raise ValueError('BA uses weights before its raw-input audit copy')
+            insertion = statement.end_lineno
+            break
+    indent = ' ' * (function.col_offset + 4)
+    hook = (indent + 'weights = slam.tracked_depth.native_lk.filter_visual_weights(\n'
+            + indent + '    weights, ii, jj, kk, targets)\n')
+    lines = source.splitlines(keepends=True)
+    lines.insert(insertion, hook)
+    result = ''.join(lines)
+    compile(result, '<joint-native-lk>', 'exec')
+    return result
+
+
+def enable_native_lk(runner, source, out, filename, policy, *, gate_visual=False):
     if policy not in ('all', 'missing-birth'):
         raise ValueError('Unknown native LK depth policy')
     gate = '        accepted = self.native_lk.filter_rows(src, dst, point, xy, accepted)'
     if policy == 'missing-birth':
         gate = """        with_birth = cpu(birth_weights) > 0 if birth_weights is not None else np.zeros_like(accepted)
         accepted = (accepted & with_birth) | self.native_lk.filter_rows(src, dst, point, xy, accepted & ~with_birth)"""
+    if gate_visual:
+        runner = gate_visual_ba(runner)
     depth_hash = write_depth_module(source, out.with_name('temporal_depth_native_lk.py'), gate)
     hooks = {
         '        from temporal_depth import TrackedDepth':
@@ -48,7 +99,7 @@ def enable_native_lk(runner, source, out, filename, policy):
     if (a.select != 'superpoint' or a.tracker != 'cotracker3' or rgbd is None
             or rgbd.identity['manifest_sha256'] != M3ED or a.rgbd_depth_observations != 'tracked'):
         raise ValueError('Native LK requires the M3ED tracked-depth SP/CT3 case')
-    native_lk = attach(slam, {filename!r}, [int(r[0]) for r in rows], I)
+    native_lk = attach(slam, {filename!r}, [int(r[0]) for r in rows], I, gate_visual={gate_visual!r})
     from observer import Observer""",
         '        L, invd, prior_gate = load(k)':
             '        L, invd, prior_gate = load(k)\n        native_lk.advance(k, L)',
@@ -58,11 +109,16 @@ def enable_native_lk(runner, source, out, filename, policy):
         if runner.count(old) != 1:
             raise ValueError('Unrecognized native LK runner hook: ' + old)
         runner = runner.replace(old, new)
-    return runner, dict(h5=filename, policy=policy, max_disagreement_px=1.,
+    return runner, dict(h5=filename, policy=policy, gate_visual=gate_visual, max_disagreement_px=1.,
                         depth_module_sha256=depth_hash)
 
 
 def make(source,out,case_path):
+    native_h5 = os.environ.get('VIO_ONLINE_NATIVE_LK_H5')
+    gate_visual = os.environ.get('VIO_ONLINE_LK_GATE_VISUAL', '0')
+    if gate_visual not in ('0', '1') or (gate_visual == '1' and not native_h5):
+        raise ValueError('VIO_ONLINE_LK_GATE_VISUAL requires 0 or 1 and native LK HDF5 input')
+    gate_visual = gate_visual == '1'
     source=Path(source);s=source.read_text()
     fast = os.environ.get('VIO_ONLINE_FAST_DEPTH', 'auto')
     autotune = os.environ.get('VIO_ONLINE_CUDNN_AUTOTUNE', '1')
@@ -180,7 +236,6 @@ def make(source,out,case_path):
     # The original final trajectory is retained only as a clearly separate diagnostic.
     s=s.replace('f"{a.out}/traj_tum.txt"','f"{a.out}/final_revised_diagnostic_only.txt"')
     out=Path(out)
-    native_h5 = os.environ.get('VIO_ONLINE_NATIVE_LK_H5')
     drop = os.environ.get('VIO_ONLINE_DROP_MISSING_BIRTH', '0')
     if drop not in ('0', '1') or (drop == '1' and native_h5):
         raise ValueError('Drop-missing-birth requires 0 or 1 and is independent of native LK')
@@ -191,7 +246,8 @@ def make(source,out,case_path):
         s, drop_hash = drop_missing_birth(s, source, out)
     if native_h5:
         s, lk_config = enable_native_lk(s, source, out, native_h5,
-                                        os.environ.get('VIO_ONLINE_LK_POLICY', 'all'))
+                                        os.environ.get('VIO_ONLINE_LK_POLICY', 'all'),
+                                        gate_visual=gate_visual)
     out.write_text(s)
     return dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),generated_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
         ct3_resolution_wh=resolution, fnet_chunk=chunk, fnet_channels_last=layout=='1', vram_warmup_frames=warmup,

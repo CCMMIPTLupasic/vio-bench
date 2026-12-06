@@ -1,6 +1,7 @@
 data/
 results/
 .pixi/
+.venv/
 *.bag
 *.zip
 __pycache__/

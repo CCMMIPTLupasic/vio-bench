@@ -41,6 +41,7 @@ class NativeLK:
         self.image = lru_cache(maxsize=64)(self._image)
         self.endpoints = OrderedDict()
         self.stats = dict(agreed=0, disagreed=0, unavailable=0, native_pair_calls=0)
+        self.visual_stats = dict(agreed=0, disagreed=0, unavailable=0, calls=0)
 
     def close(self):
         self.image.cache_clear()
@@ -113,7 +114,8 @@ class NativeLK:
                 self.endpoints.popitem(last=False)
         return points
 
-    def filter_rows(self, src, dst, point, xy, candidate):
+    def filter_rows(self, src, dst, point, xy, candidate, *, statistics=None):
+        statistics = self.stats if statistics is None else statistics
         accepted = candidate.copy()
         rows = np.flatnonzero(candidate)
         if not len(rows):
@@ -135,13 +137,41 @@ class NativeLK:
             available = np.isfinite(lk).all(axis=1)
             agree = available & (np.linalg.norm(xy[group] - lk, axis=1) <= 1.)
             accepted[group] = agree
-            self.stats['agreed'] += int(agree.sum())
-            self.stats['disagreed'] += int((available & ~agree).sum())
-            self.stats['unavailable'] += int((~available).sum())
+            statistics['agreed'] += int(agree.sum())
+            statistics['disagreed'] += int((available & ~agree).sum())
+            statistics['unavailable'] += int((~available).sum())
         return accepted
 
 
-def attach(slam, filename, graph_stamps, intrinsics):
+    def filter_visual_weights(self, weights, ii, jj, kk, targets):
+        """Reject associations before visual BA; depth sees the same zero rows.
+
+        Do not rescale accepted confidences or mutate the caller's audit tensor.
+        A rejected nonfinite value must become zero, rather than zero times NaN.
+        """
+        import torch
+        if (weights.ndim != 3 or weights.shape[0] != 1 or weights.shape[-1] != 2
+                or targets.shape != weights.shape
+                or any(index.ndim != 1 or len(index) != weights.shape[1]
+                       for index in (ii, jj, kk))):
+            raise ValueError('Expected batch-one Nx2 visual weights and matching BA edges')
+        cpu = lambda x: x.detach().cpu().numpy()
+        w = cpu(weights.float())[0]
+        xy = cpu(targets.float())[0]
+        # BA forms residuals before multiplying them by weights. A zero weight
+        # cannot neutralize NaN coordinates (0 * NaN is still NaN).
+        if not np.isfinite(xy).all():
+            raise ValueError('Nonfinite BA targets cannot be excluded by zero weights')
+        active = (np.isfinite(w).all(1) & (w >= 0).all(1)
+                  & (w > 0).any(1))
+        accepted = self.filter_rows(cpu(ii), cpu(jj), cpu(kk), xy, active,
+                                    statistics=self.visual_stats)
+        self.visual_stats['calls'] += 1
+        mask = torch.as_tensor(accepted, device=weights.device)[None, :, None]
+        return torch.where(mask, weights, torch.zeros_like(weights))
+
+
+def attach(slam, filename, graph_stamps, intrinsics, *, gate_visual=False):
     gate = NativeLK(filename, graph_stamps, intrinsics)
     generate_patches = slam.generate_patches
 
@@ -156,4 +186,6 @@ def attach(slam, filename, graph_stamps, intrinsics):
     slam.generate_patches = generate_with_lk_seeds
     slam.tracked_depth.native_lk = gate
     slam.tracked_depth.summary['native_lk_ba_row_counts'] = gate.stats
+    if gate_visual:
+        slam.tracked_depth.summary['native_lk_visual_row_counts'] = gate.visual_stats
     return gate

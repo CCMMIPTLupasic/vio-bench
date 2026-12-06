@@ -1,10 +1,13 @@
 import tempfile
 import unittest
+import os
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
 
+import vram_bench
 from vram_bench import compare_tracks, prepare_args
 from vram_runtime import configure_encoder, configure_resolution, PhasePeaks
 
@@ -73,6 +76,23 @@ class EncoderTests(unittest.TestCase):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_joint_and_control_profiles_isolate_inherited_gate_settings(self):
+        inherited = {'VIO_ONLINE_LK_GATE_VISUAL': '1',
+                     'VIO_ONLINE_NATIVE_LK_H5': '/wrong.h5',
+                     'VIO_ONLINE_LK_POLICY': 'missing-birth'}
+        with patch.dict(os.environ, inherited):
+            control = vram_bench.profile_environment('chunk2', 40, None, 'all')
+            depth = vram_bench.profile_environment('chunk2-lk25', 40, Path('/native.h5'), 'all')
+            joint = vram_bench.profile_environment('chunk2-lk25-joint', 40, Path('/native.h5'), 'all')
+        self.assertNotIn('VIO_ONLINE_NATIVE_LK_H5', control)
+        self.assertEqual(control['VIO_ONLINE_LK_GATE_VISUAL'], '0')
+        self.assertEqual(depth['VIO_ONLINE_LK_GATE_VISUAL'], '0')
+        self.assertEqual(joint['VIO_ONLINE_LK_GATE_VISUAL'], '1')
+        self.assertEqual(joint['VIO_ONLINE_NATIVE_LK_H5'], '/native.h5')
+        self.assertEqual(joint['VIO_ONLINE_LK_POLICY'], 'all')
+        depth['VIO_ONLINE_LK_GATE_VISUAL'] = '1'
+        self.assertEqual(depth, joint)
+
     def test_archive_command_is_retargeted(self):
         cmd = ['python', '-u', '/archive/old.py', '--tracker', 'cotracker3',
                '--select', 'superpoint', '--out', '/old', '--max-frames', '40']
