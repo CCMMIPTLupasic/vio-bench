@@ -1,0 +1,31 @@
+{
+  "source_files_verified": 13,
+  "frozen_baseline_verified": true,
+  "fits": 198,
+  "nonconverged": {
+    "scene": "edge",
+    "seed": 22,
+    "method": "joint",
+    "nfev": 90
+  },
+  "selection_rules_verified": true,
+  "real_depth_model_test_score_gains": [
+    [
+      301,
+      0.11991795905953673
+    ],
+    [
+      501,
+      1.6248318020433725
+    ]
+  ],
+  "PDF_pages": 6,
+  "PDF_text_in_bounds": true,
+  "fresh_query_prefix_refits": 32,
+  "fresh_query_selected": 3,
+  "fresh_query_improved": 1,
+  "real_visual_confirmation_counterexample": true,
+  "conditional_cached_data": true,
+  "GPU_jobs": 0,
+  "full_route_APE": false
+}

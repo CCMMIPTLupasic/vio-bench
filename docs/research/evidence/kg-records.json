@@ -1,0 +1,296 @@
+{
+  "snapshot_date": "2026-12-09",
+  "scope": "Selected KG metadata and claims. metadata_author is not proof of user authorship. Draft is not human approval.",
+  "records": [
+    {
+      "id": "decision/online-vio-hard-requirement-20261127",
+      "date": "2026-11-27",
+      "status": "accepted",
+      "review": "draft",
+      "metadata_author": "higz",
+      "claim": {
+        "User requires ONLINE odometry": "causal per-frame outputs, no whole-route batch solve or retrospective pose rewrite used as online accuracy. Assess latency/backlog and real-time separately."
+      },
+      "source_SHA256": "6389e6432f19d1c2fb8ad38449f64f873f108754d604d31acdf96c92f6e1629d"
+    },
+    {
+      "id": "decision/sensor-provenance-in-reports",
+      "date": "2026-11-09",
+      "status": "accepted",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "User 09 Nov requires camera and IMU model names and actual per-method sensor signals carried from kg setups into reports, separating installed, recorded, prepared and consumed streams.",
+      "source_SHA256": "8d6fcd36b1dc540c4214468cf822d85ddc137c6c3cdb4ac95ac69dba05290610"
+    },
+    {
+      "id": "decision/synchronized-video-time-plots",
+      "date": "2026-11-22",
+      "status": "proposed",
+      "review": "draft",
+      "metadata_author": "higz",
+      "claim": "Пользователь просит показывать видео поездки рядом с временными графиками, с общей временной привязкой и перемоткой. Сохранять mapping исходных кадров; явно подписывать систему координат и отсутствие GT.",
+      "source_SHA256": "a166a4a1383f2d5848979485148b9a3093bad3e534d9fda298cc4b01da8ef081"
+    },
+    {
+      "id": "finding/joint-bias-transfer-interim-20261208",
+      "date": "2026-12-08",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Partial transfer,n1,globalSE3scale1: rosario: visual/fixed/estimate APE 1.545672/1.545502/1.545605m; estimate vs fixed +0.01%; same1009poses/980GT; park: visual/fixed/estimate APE 1.865966/1.585394/1.929802m; estimate vs fixed +21.72%; same4339poses/758GT. No established estimated-bias benefit.",
+      "source_SHA256": "45c225b26ea6f204b62d7cfde02be53d691fc887b2cbc9a76953a4f3a6e68cd0"
+    },
+    {
+      "id": "finding/leapvo-stereo-prior-simple-gates-no-win",
+      "date": "2026-11-06",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "При неизменных CT/SP треках ни LR<=1px, ни d>=4px, ни Huber1px stereo-prior не улучшили переносимо масштаб скорости. M3ED APE all2.406 м, LR8.077, d4 8.403, Huber28.702 м. На Rosario улучшения APE d4/random около1%, speed bias остаётся13.6–14.4%, n=1.",
+      "source_SHA256": "55f1a5c9e56ff2f569e332cc1f347c7feb425e5f1bea0e3dd0e9d4ec28931175"
+    },
+    {
+      "id": "finding/m3ed-exact-live-late-tight-gyro-bias-paired-20261208",
+      "date": "2026-12-08",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "M3ED n1 Exactlive_late/fullinitialization, originalSchur+nativeAHRS currentwindowbias: same993poses/1191GT/gains, APE visual2.6573, headingreplay3.7692, fixed2.7088, estimated2.6757m; estimatedheading-1.4026deg. NoGTinmethod.",
+      "source_SHA256": "17b748ac1aea040fe516594c1b8d0fa365050366e594109202c0e726ef09d128"
+    },
+    {
+      "id": "finding/m3ed-tight-short-window-bias-weak-observability-20261208",
+      "date": "2026-12-08",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "M3ED3saved1.32s rawSPCT3/stereowindows, nativeGTSAMAHRS+sharedPose3,nominalnoise,n1: posteriorgyroYsigma0.002856..0.002870rad/s versusprior0.003. Changedbiasmean alone is not convergenceproof.",
+      "source_SHA256": "97af89b99631b4a9c1e9856f1882948ab86772571e32ef5390bf94ac85aa7bef"
+    },
+    {
+      "id": "finding/park-yaw-translation-improves-old-heading-20261209",
+      "date": "2026-12-09",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Park n1 actualfullruns: yaw_translation APE 0.394321m vs oldheading 0.473183m (-16.67%) and freshfullconstraint 0.645470m. Same4339poses/758GT, globalSE3scale1; CPUrescore agrees. Onlygyro-induced correctionsubspace changed; bias fixed, noGT tuning.",
+      "source_SHA256": "4e780089dec92ed015bc688358b9fb75b50e8c5050e10df7de1b0cd2d82c8cb7"
+    },
+    {
+      "id": "finding/terrasentia-neural-birth-factorial-controlled-result-20261205",
+      "date": "2026-12-05",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Terra 1773sameGPS,globalSE3scale1,native/init/prior/both: s0:0.7539,0.7612,0.6511,0.6473; s1:0.7456,0.7575,0.6496,0.6507. PersistentNNprior retains gain; directinit alone doesnot. SameNNpackets; archivedcontrols reproduced. One route,not linear physicaldrift attribution.",
+      "source_SHA256": "3cdd454ad7a77defb635e5fdff0a5e96cf4e15cc27cec5fe0d6393eba002f608"
+    },
+    {
+      "id": "finding/terrasentia-weak-neural-birth-improves-20261205",
+      "date": "2026-12-05",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Terra,n1,1773sameGPS,oneSE3scale1: weak UniDepthV2 birth-only hole completion 0.753913->0.647262m; stereo-aligned completion0.724358m. M3ED raw completion22.279m vscontrol22.184m, no transfer gain. Not a calibrated metric depth model.",
+      "source_SHA256": "ad63db7865a1646a2e010a3a0b8933f1d32bf1b042067a734c7068581e21d05a"
+    },
+    {
+      "id": "finding/yaw-translation-transfer-garden-20261209",
+      "date": "2026-12-09",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "garden n1: yaw_translation 0.436008m vs visual 0.507454, oldheading 0.507635, fullconstraint 0.546397; 3881poses/1040GT, ownSE3scale1. Delta vsvisual -14.08%, vsoldheading -14.11%. Fixedbias, noGT tuning.",
+      "source_SHA256": "5b07f5984e8fe6b6f14c06272fea6f4c4a261441c85b1b3e6be5efde90618f21"
+    },
+    {
+      "id": "finding/yaw-translation-transfer-m3ed-20261209",
+      "date": "2026-12-09",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "m3ed n1: yaw_translation 3.815815m vs visual 2.657296, oldheading 3.769167, fullconstraint 3.981059; 993poses/1191GT, ownSE3scale1. Delta vsvisual +43.60%, vsoldheading +1.24%. Fixedbias, noGT tuning. Same savedcausalstereo-gains.",
+      "source_SHA256": "e710f295504a8ce847a11f225e887f70544d5aa05b29b07fb2c302ad48aa5a8a"
+    },
+    {
+      "id": "finding/yaw-translation-transfer-rosario-20261209",
+      "date": "2026-12-09",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "rosario n1: yaw_translation 3.037321m vs visual 1.545672, oldheading 2.882200, fullconstraint 3.030578; 1009poses/980GT, ownSE3scale1. Delta vsvisual +96.50%, vsoldheading +5.38%. Fixedbias, noGT tuning.",
+      "source_SHA256": "2d608603a1f61818fa7515d75d28d0486a56355478a1d87d0b6a4d47abd8df51"
+    },
+    {
+      "id": "finding/yaw-translation-transfer-terrasentia-20261209",
+      "date": "2026-12-09",
+      "status": "tentative",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "terrasentia n1: yaw_translation 12.239779m vs visual 10.095409, oldheading 9.883130, fullconstraint 11.387568; 3558poses/1773GT, ownSE3scale1. Delta vsvisual +21.24%, vsoldheading +23.85%. Fixedbias, noGT tuning. GPSz0assumed proxy, not measured3DGT.",
+      "source_SHA256": "c910b2122948b85a864688f3e20e154f6a0dc7e9617b3ba30adb1f1ed24e2ab0"
+    },
+    {
+      "id": "hyp/cotracker-sp-consistent-observations",
+      "date": "2026-11-06",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Основной вклад в лучшую геометрию CT3/SP на текущих данных даёт более согласованный фронтенд CT3 (координаты+видимость); SP дополнительно улучшает исходные опоры. Прямой 2D GT отсутствует; detector effect смешан с числом валидных запросов и распределением глубин. На Rosario matched-query/common-gate shape LEAP0.954->CT0.359м, SP0.262м; механизм ещё не доказан.",
+      "source_SHA256": "39891b047d6307974f7fd81995c87d4348ffc46aa4a69613b24c5c15a9a9fa9a"
+    },
+    {
+      "id": "hyp/d435i-depth-fixes-init",
+      "date": "2026-10-26",
+      "status": "supported",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "Метрическая глубина D435i как измерение в disps_sens убирает срыв DBA-Fusion на park; достаточно первых 30 с",
+      "source_SHA256": "8317cb98bacc1e1084229704ebeedc1a32be9017b0156cdcd302e2151670ee7a"
+    },
+    {
+      "id": "hyp/ff-init-fixes-scale",
+      "date": "2026-10-26",
+      "status": "refuted",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "Позы feed-forward сети (VGGT) + IMU дают верный масштаб на старте без ускорений",
+      "source_SHA256": "74b8120c9cc4d89832893785125c7b4f16684ad7c36c0d5e64331362d6061795"
+    },
+    {
+      "id": "hyp/fl-anchors-cut-heading-drift",
+      "date": "2026-10-26",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "Гироскоп + далёкие ориентиры (опорный кадр или EKF с 1/Z и смещением гиро) дают дрейф курса за 5 мин ≤ 1/3 от gyro-only",
+      "source_SHA256": "caf2f3de1c30e1ba2437a4f966c490e86b4aa9eaba209ae4dbb6cfadc60fdac9"
+    },
+    {
+      "id": "hyp/fl-gate-survives-occlusion",
+      "date": "2026-10-26",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "При перекрытии травой 50% верхней половины кадра покадровый гейт на реальном потоке держит точность ≥0.8 и полноту ≥0.6",
+      "source_SHA256": "84638b2a391b8d2f798766cb7ce218d02f7aa84a905f14927a27650cbba98e4f"
+    },
+    {
+      "id": "hyp/fl-grass-vetoes",
+      "date": "2026-10-27",
+      "status": "supported",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "Простые проверки без стерео (τ по шуму, короткая база, горизонт по гравитации, фотометрия после дерота) поднимают точность гейта против стереоглубины на FieldSAFE при потере полноты не больше чем вдвое",
+      "source_SHA256": "84e381af94b603a20f0856edb1fd54603cb9cf4bc17ea7e44143282eb8b24401"
+    },
+    {
+      "id": "hyp/fl-midband-speed",
+      "date": "2026-10-28",
+      "status": "supported",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "Скорость робота в траве можно оценить по потоку ячеек на средней дистанции (≈8–40 м) с метрической дальностью из стерео, с ошибкой ≲10% против RTK; ближняя трава и дальнее скорость не несут",
+      "source_SHA256": "68df589eacc3bc5202f698a3c1e3f55d957c54764751fcd3bc38cd883f719abd"
+    },
+    {
+      "id": "hyp/fl-rotidf-compass",
+      "date": "2026-10-26",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "rotIDF по верхней полосе кадра против опорного снимка даёт курс с дрейфом ≤ 1/2 от gyro-only без сегментации и треков",
+      "source_SHA256": "83b7e5a004e30f272d93e824451114bf19671ab361ca33b6692bc3083c0b8d29"
+    },
+    {
+      "id": "hyp/fl-slope-beats-correlation",
+      "date": "2026-10-26",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "Правило «1/Z + остаток» по окну находит далёкие (Z>40 м) области на реальных кадрах с точностью ≥0.8; наивное ρ(поток, v) хуже минимум на 20 п. п.",
+      "source_SHA256": "c0c1293dea7d06671f506f41025cd9702fc26773bc2cc313042a498c744a38cc"
+    },
+    {
+      "id": "hyp/late-depth-self-consistency-locks-terra-scale",
+      "date": "2026-12-04",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Terra late-depth remains poor because current-map residual/source-depth gates block independent metric corrections during within-row scale contraction. Remove these self-gates only in a paired control; retain independent stereo reliability.",
+      "source_SHA256": "728fe0fcfa182034cc4d2574a8bd851d66c7691947a043df157a11c6e57db2f8"
+    },
+    {
+      "id": "hyp/leapvo-ct3-temporal-mamba2",
+      "date": "2026-11-08",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "A distilled temporal-only Mamba2 student may improve CT3+SP VO latency while preserving track accuracy and stereo metric scale. T12 is short; bidirectional projection work exceeds attention, so native block timing is the first gate.",
+      "source_SHA256": "7f15a90d2a94ae5f48c3b3fd53b27bd9b444df545d0b7c2179782bda966b480e"
+    },
+    {
+      "id": "hyp/leapvo-depth-prior-reliability-scale",
+      "date": "2026-11-06",
+      "status": "refuted",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "При одинаковых CoTracker3/SP треках проверка лево-правой стереосогласованности только для весов depth-prior уменьшит смещение скорости; равный случайный контроль отделит качество приоров от их количества.",
+      "source_SHA256": "d2ecbe0ffd561f4729b64b0637e27557ec50cb6a91ffd3450856999a7a0a8ff1"
+    },
+    {
+      "id": "hyp/leapvo-information-track-selection",
+      "date": "2026-11-06",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "При фиксированных пуле кандидатов, трекере и бюджете BA отбор статичных видимых треков по условному приросту нормированной Schur-информации может улучшить VO против spatial/quality и случайного контроля. Учитывать совместно перенос/поворот; преимущество не измерено.",
+      "source_SHA256": "95555093170d08049a50c26823aaeac3b5c5bde9075edb3947a43628fc7cdfc0"
+    },
+    {
+      "id": "hyp/leapvo-sky-foliage-factors",
+      "date": "2026-11-05",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Небо и слабая/нежёсткая текстура листьев могут давать ненадёжные факторы LEAP-VO. Сначала проверить прохождение масок, остатки, реальные эффективные веса и вклад отдельно в rotation/translation; удаление дальних точек может ухудшить поворот.",
+      "source_SHA256": "3adcbbcbdddfa4d9836d77f24514ef1883a3a4bbead2d2a7ef564b7881b13cfd"
+    },
+    {
+      "id": "hyp/m3ed-sparse-right-observations-improve-metric-support-20261205",
+      "date": "2026-12-05",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Replacing SGBM depth with checked sparse stereo measurements at fixed SP/CT3 point/frame support can improve M3ED metric accuracy; persistent physical tracks may add further benefit. Test source, coverage, factor representation and tracking separately.",
+      "source_SHA256": "dd87b0ddae2ed781d49cb5a819ddba2da3e3ec139e9de21f7e631e359de107fb"
+    },
+    {
+      "id": "hyp/metric3d-replaces-d435i",
+      "date": "2026-10-26",
+      "status": "refuted",
+      "review": "draft",
+      "metadata_author": "claude",
+      "claim": "Глубина Metric3D по кадрам T265 может заменить D435i как метрический априор",
+      "source_SHA256": "ff59d44db5490d4a45152947950b987ea545abe9af6f670319d163b66c77b25f"
+    },
+    {
+      "id": "hyp/temporal-depth-correlated-information-overweights-m3ed",
+      "date": "2026-12-04",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "codex",
+      "claim": "Repeated target-depth observations of one landmark are correlated; capping their combined information at one observation,or birth-only depth,may reduce M3ED scale bias without losing Terra metric observability.",
+      "source_SHA256": "065d1381d800746afd697c020b7a4ff92ed9de8815d1cd395bd81b8a16dfb2f4"
+    },
+    {
+      "id": "hyp/terrasentia-gyro-depth-track-consistency",
+      "date": "2026-11-14",
+      "status": "open",
+      "review": "draft",
+      "metadata_author": "higz",
+      "claim": "Bias-aware camera gyro rotation plus registered depth may improve CT3 outlier weighting by fitting a shared metric translation before BA; retain raw tracks and uncertainty-aware visual fallback. Untested on TerraSentia.",
+      "source_SHA256": "6de9635dd9065464b735552a464987fe620cff04c97342816f35613175303436"
+    }
+  ]
+}

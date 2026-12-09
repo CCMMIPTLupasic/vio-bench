@@ -1,0 +1,17 @@
+{
+  "source_files_verified": 13,
+  "primary_fits": 204,
+  "sensitivity_fits": 96,
+  "synthetic_fits": 6,
+  "unconverged_primary": [
+    "w171_12_spatial2",
+    "w971_12_spatial0"
+  ],
+  "independent_rotation_max_error_deg": 2.9868289092016553e-10,
+  "PDF_pages": 5,
+  "PDF_text_in_bounds": true,
+  "HTML_self_contained_figures": 3,
+  "GPU_runs": 0,
+  "full_route_APE_recomputed": false,
+  "source_points_not_independent_of_original_seed": true
+}

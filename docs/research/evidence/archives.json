@@ -1,0 +1,29 @@
+{
+  "note": "Project source archives kept outside Git. Names/hashes are locators, not public download links.",
+  "archives": [
+    {
+      "name": "vio-bias-hypotheses-20261209-sources.zip",
+      "bytes": 6978063,
+      "sha256": "fd4d5b01683af71de0c623285a15ef503988d1e02c798617342e0d053bfdcd61",
+      "public_url": null
+    },
+    {
+      "name": "vio-bias-refinement-20261209-sources.zip",
+      "bytes": 5618944,
+      "sha256": "74d45feae8ad6f0330f6d0d97bd054b12d1da12f3a63cffbebd23aad26a59d56",
+      "public_url": null
+    },
+    {
+      "name": "vio-transfer-cpu-20261209-sources.zip",
+      "bytes": 26954101,
+      "sha256": "c732d25d76fcb1ba0d7af681cc2b435728765e59e3b1287ae148eda16c7fc954",
+      "public_url": null
+    },
+    {
+      "name": "vio-new-inputs-20261209-sources.zip",
+      "bytes": 136872471,
+      "sha256": "a21a1a130c59ae2f1e2fddd3a3bd6f259ee51383c411398f9c6bf55844e969ea",
+      "public_url": null
+    }
+  ]
+}

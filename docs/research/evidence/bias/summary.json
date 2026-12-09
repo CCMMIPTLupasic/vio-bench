@@ -1,0 +1,78 @@
+{
+  "visual": {
+    "rotation_end_deg": 1.4391975335233673,
+    "heldout_pixel_rmse": 21.263302569832,
+    "heldout_sampson_median_px": 0.7440837609214644
+  },
+  "fixed": {
+    "rotation_end_deg": 0.13695328789846484,
+    "heldout_pixel_rmse": 21.213903427373893,
+    "heldout_sampson_median_px": 0.5160709425238053
+  },
+  "baseline": {
+    "rotation_end_deg": 0.5137900783508741,
+    "heldout_pixel_rmse": 21.404729342977106,
+    "heldout_sampson_median_px": 0.5558152658417441
+  },
+  "continued": {
+    "rotation_end_deg": 0.5138485182130719,
+    "heldout_pixel_rmse": 21.40481171534647,
+    "heldout_sampson_median_px": 0.5558755743603443
+  },
+  "history": {
+    "rotation_end_deg": 0.38336028917956544,
+    "heldout_pixel_rmse": 21.48500770524702,
+    "heldout_sampson_median_px": 0.47644224726183704
+  },
+  "information_gate": {
+    "rotation_end_deg": 0.5138083905476627,
+    "heldout_pixel_rmse": 21.43385899033819,
+    "heldout_sampson_median_px": 0.5899456770810423
+  },
+  "history_rotation_improved_windows": 6,
+  "history_sampson_improved_windows": 6,
+  "history_raw_pixel_improved_windows": 4,
+  "primary_fits": 204,
+  "nonconverged": [
+    "w171_12_spatial2",
+    "w971_12_spatial0"
+  ],
+  "noise_sensitivity": {
+    "old_nominal": {
+      "fixed": {
+        "rotation_end_deg": 1.0439613044180645,
+        "nonconverged": 0
+      },
+      "baseline": {
+        "rotation_end_deg": 1.056239677854418,
+        "nonconverged": 0
+      },
+      "continued": {
+        "rotation_end_deg": 1.0562562630104033,
+        "nonconverged": 0
+      },
+      "history": {
+        "rotation_end_deg": 0.833327340509721,
+        "nonconverged": 0
+      }
+    },
+    "startup_propagated": {
+      "fixed": {
+        "rotation_end_deg": 0.09303937016605573,
+        "nonconverged": 0
+      },
+      "baseline": {
+        "rotation_end_deg": 0.25899228425853255,
+        "nonconverged": 0
+      },
+      "continued": {
+        "rotation_end_deg": 0.25902196782871767,
+        "nonconverged": 0
+      },
+      "history": {
+        "rotation_end_deg": 0.21053494769426562,
+        "nonconverged": 0
+      }
+    }
+  }
+}

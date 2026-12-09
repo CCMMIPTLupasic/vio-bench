@@ -1,0 +1,244 @@
+{
+  "summary": {
+    "video_frames": 551,
+    "source_duration_s": 328.832643032074,
+    "render_duration_s": 275.5,
+    "source_dt_median_s": 0.6001861095428467,
+    "native_camera_dt_median_s": 0.131054,
+    "native_camera_effective_Hz": 9.988966339238928,
+    "original_fixed_RGB_min_correlation": 0.9989775894363463,
+    "source_key_membership": true,
+    "GT_position_coverage": 551,
+    "GT_orientation_available": false,
+    "GT_covariance_available": true,
+    "GT_path_length_at_video_samples_m": 499.0637112096274,
+    "IMU_samples": 135232,
+    "IMU_median_Hz": 199.95728451563693,
+    "IMU_max_gap_s": 0.00501704216003418,
+    "video_FB_valid_median": 211.0,
+    "video_F_inlier_median": 148.0,
+    "CPU_wall_s": 6.066710874999999,
+    "GPU_jobs": 0,
+    "native_SP_CT3_run": false
+  },
+  "stereo": {
+    "scope": "Classical SIFT stereo/PnP geometry smoke test; not SP+CT3, not gyro VIO",
+    "frames": 10,
+    "duration_s": 2.667437,
+    "baseline_m": 0.11970216490301679,
+    "stereo": [
+      {
+        "frame": 0,
+        "stereo_ratio_matches": 782,
+        "metric_points": 738,
+        "median_vertical_px": 0.9619598388671875,
+        "median_depth_m": 1.1294691642091368,
+        "timestamp_us": 1760464633380066
+      },
+      {
+        "frame": 1,
+        "stereo_ratio_matches": 704,
+        "metric_points": 661,
+        "median_vertical_px": 0.9613800048828125,
+        "median_depth_m": 1.1108358330841581,
+        "timestamp_us": 1760464633646798
+      },
+      {
+        "frame": 2,
+        "stereo_ratio_matches": 622,
+        "metric_points": 596,
+        "median_vertical_px": 0.9093780517578125,
+        "median_depth_m": 1.205067717956175,
+        "timestamp_us": 1760464633980211
+      },
+      {
+        "frame": 3,
+        "stereo_ratio_matches": 634,
+        "metric_points": 617,
+        "median_vertical_px": 0.89813232421875,
+        "median_depth_m": 1.2268578569506743,
+        "timestamp_us": 1760464634246989
+      },
+      {
+        "frame": 4,
+        "stereo_ratio_matches": 652,
+        "metric_points": 628,
+        "median_vertical_px": 0.916778564453125,
+        "median_depth_m": 1.2707650232913315,
+        "timestamp_us": 1760464634580407
+      },
+      {
+        "frame": 5,
+        "stereo_ratio_matches": 620,
+        "metric_points": 604,
+        "median_vertical_px": 0.9030914306640625,
+        "median_depth_m": 1.2510755724632188,
+        "timestamp_us": 1760464634847167
+      },
+      {
+        "frame": 6,
+        "stereo_ratio_matches": 738,
+        "metric_points": 713,
+        "median_vertical_px": 0.9323272705078125,
+        "median_depth_m": 1.1481980941890697,
+        "timestamp_us": 1760464635180616
+      },
+      {
+        "frame": 7,
+        "stereo_ratio_matches": 727,
+        "metric_points": 688,
+        "median_vertical_px": 0.945709228515625,
+        "median_depth_m": 1.121110182551846,
+        "timestamp_us": 1760464635447355
+      },
+      {
+        "frame": 8,
+        "stereo_ratio_matches": 757,
+        "metric_points": 723,
+        "median_vertical_px": 0.9478759765625,
+        "median_depth_m": 1.224671806783035,
+        "timestamp_us": 1760464635780746
+      },
+      {
+        "frame": 9,
+        "stereo_ratio_matches": 680,
+        "metric_points": 654,
+        "median_vertical_px": 0.9520034790039062,
+        "median_depth_m": 1.24205353275122,
+        "timestamp_us": 1760464636047503
+      }
+    ],
+    "steps": [
+      {
+        "from_frame": 0,
+        "to_frame": 1,
+        "temporal_metric_matches": 150,
+        "PnP_success": true,
+        "inliers": 136,
+        "reprojection_RMS_px": 0.5613742892840111
+      },
+      {
+        "from_frame": 1,
+        "to_frame": 2,
+        "temporal_metric_matches": 91,
+        "PnP_success": true,
+        "inliers": 80,
+        "reprojection_RMS_px": 0.5164832542690425
+      },
+      {
+        "from_frame": 2,
+        "to_frame": 3,
+        "temporal_metric_matches": 150,
+        "PnP_success": true,
+        "inliers": 145,
+        "reprojection_RMS_px": 0.47939113736603506
+      },
+      {
+        "from_frame": 3,
+        "to_frame": 4,
+        "temporal_metric_matches": 173,
+        "PnP_success": true,
+        "inliers": 164,
+        "reprojection_RMS_px": 0.4038832832170886
+      },
+      {
+        "from_frame": 4,
+        "to_frame": 5,
+        "temporal_metric_matches": 240,
+        "PnP_success": true,
+        "inliers": 230,
+        "reprojection_RMS_px": 0.4272027322245326
+      },
+      {
+        "from_frame": 5,
+        "to_frame": 6,
+        "temporal_metric_matches": 166,
+        "PnP_success": true,
+        "inliers": 164,
+        "reprojection_RMS_px": 0.4107390021133264
+      },
+      {
+        "from_frame": 6,
+        "to_frame": 7,
+        "temporal_metric_matches": 185,
+        "PnP_success": true,
+        "inliers": 180,
+        "reprojection_RMS_px": 0.48868768693905096
+      },
+      {
+        "from_frame": 7,
+        "to_frame": 8,
+        "temporal_metric_matches": 117,
+        "PnP_success": true,
+        "inliers": 113,
+        "reprojection_RMS_px": 0.5066754917393061
+      },
+      {
+        "from_frame": 8,
+        "to_frame": 9,
+        "temporal_metric_matches": 141,
+        "PnP_success": true,
+        "inliers": 134,
+        "reprojection_RMS_px": 0.49200059754706066
+      }
+    ],
+    "complete": true,
+    "camera_positions": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.013766419891721754,
+        -0.07251756328173767,
+        0.2706167371017835
+      ],
+      [
+        0.002440554163938888,
+        -0.1678152873356597,
+        0.5980474484786894
+      ],
+      [
+        -0.000627443848483138,
+        -0.2508544553365277,
+        0.8064042598211649
+      ],
+      [
+        -0.0046053287418477504,
+        -0.3402336656620512,
+        0.9860471732390063
+      ],
+      [
+        0.0014145337509562789,
+        -0.39714698937700005,
+        1.13385695820202
+      ],
+      [
+        0.021397518198757588,
+        -0.48573623219921613,
+        1.340245955325287
+      ],
+      [
+        0.02570037627647986,
+        -0.5664485500396688,
+        1.5159960643674828
+      ],
+      [
+        0.02256474262427389,
+        -0.6865452112156903,
+        1.7466529498940486
+      ],
+      [
+        0.058333894557943425,
+        -0.7974517131797573,
+        1.969153975600889
+      ]
+    ],
+    "camera_chord_m": 2.1252998512521506,
+    "camera_path_length_m": 2.1355811888212437,
+    "GT_origin_chord_m_diagnostic_only": 2.0860948923310634,
+    "GT_comparison_qualified": false,
+    "GT_comparison_limitation": "camera/base lever and published timing-offset convention not requalified; no method APE reported"
+  }
+}

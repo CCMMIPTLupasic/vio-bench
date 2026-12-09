@@ -1,0 +1,15 @@
+{
+  "input_hashes": 103,
+  "complete_replays": 210,
+  "baseline_checks": 10,
+  "stored_trajectory_rescores": 210,
+  "max_control_position_error_m": 1.1663871960872598e-08,
+  "max_stored_APE_difference_m": 1.7763568394002505e-15,
+  "Terra_alternate_scale_order_max_APE_difference_m": 0.001213336896872974,
+  "Terra_alternate_scale_order_max_pose_difference_m": 0.010342388977722793,
+  "rate_limits": true,
+  "no_scale_before_availability": true,
+  "PDF_pages": 6,
+  "PDF_text_in_bounds": true,
+  "GPU_jobs": 0
+}

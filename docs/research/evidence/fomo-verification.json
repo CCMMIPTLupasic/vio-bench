@@ -1,0 +1,15 @@
+{
+  "video_hashes": 2,
+  "retained_public_objects_verified": 11,
+  "mini_stereo_pairs": 10,
+  "source_timestamp_entries": 551,
+  "manual_timestamp_checks": 11,
+  "dictionary_membership_by_construction": true,
+  "GT_position_only": true,
+  "full_video_probe_frames": 551,
+  "successful_stereo_PnP_steps": 9,
+  "PDF_pages": 3,
+  "PDF_text_in_bounds": true,
+  "GPU_jobs": 0,
+  "native_SP_CT3_run": false
+}
