@@ -1,0 +1,147 @@
+{
+  "scope": "M3ED disjoint1.32s posterior window APE, SE3 scale1; no full route/startup test",
+  "summary": [
+    {
+      "mode": "seed",
+      "qualified_windows": 8,
+      "pairwise_windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.29904711879728074,
+      "paired_visual_rmse_m": 0.6153190191030972,
+      "change_percent": -51.3996626931541,
+      "original_common4_ape_rmse_m": 0.26204980222241
+    },
+    {
+      "mode": "visual",
+      "qualified_windows": 6,
+      "pairwise_windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.6153190191030972,
+      "paired_visual_rmse_m": 0.6153190191030972,
+      "change_percent": 0.0,
+      "original_common4_ape_rmse_m": 0.6150060955528428
+    },
+    {
+      "mode": "fixed",
+      "qualified_windows": 6,
+      "pairwise_windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.746123526342665,
+      "paired_visual_rmse_m": 0.6153190191030972,
+      "change_percent": 21.257998400607114,
+      "original_common4_ape_rmse_m": 0.6098708860659077
+    },
+    {
+      "mode": "bias",
+      "qualified_windows": 4,
+      "pairwise_windows": [
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.6099622715360132,
+      "paired_visual_rmse_m": 0.6150060955528428,
+      "change_percent": -0.8201258578251269,
+      "original_common4_ape_rmse_m": 0.6099622715360132
+    },
+    {
+      "mode": "bias_gain",
+      "qualified_windows": 4,
+      "pairwise_windows": [
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.6099761477647639,
+      "paired_visual_rmse_m": 0.6150060955528428,
+      "change_percent": -0.8178695828302884,
+      "original_common4_ape_rmse_m": 0.6099761477647639
+    },
+    {
+      "mode": "constant3",
+      "qualified_windows": 6,
+      "pairwise_windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.6631062789071258,
+      "paired_visual_rmse_m": 0.6153190191030972,
+      "change_percent": 7.7662575542820855,
+      "original_common4_ape_rmse_m": 0.6099662964869463
+    },
+    {
+      "mode": "heading1",
+      "qualified_windows": 6,
+      "pairwise_windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.7461789325472259,
+      "paired_visual_rmse_m": 0.6153190191030972,
+      "change_percent": 21.26700286867016,
+      "original_common4_ape_rmse_m": 0.6099650518281794
+    },
+    {
+      "mode": "heading1_gain",
+      "qualified_windows": 6,
+      "pairwise_windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.6630128628255718,
+      "paired_visual_rmse_m": 0.6153190191030972,
+      "change_percent": 7.751075822748699,
+      "original_common4_ape_rmse_m": 0.6099747871338566
+    },
+    {
+      "mode": "heading1_auto",
+      "qualified_windows": 6,
+      "pairwise_windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "pairwise_ape_rmse_m": 0.7461789325472259,
+      "paired_visual_rmse_m": 0.6153190191030972,
+      "change_percent": 21.26700286867016,
+      "original_common4_ape_rmse_m": 0.6099650518281794
+    }
+  ],
+  "GT_access_during_estimation": false,
+  "GPU_jobs": 0
+}

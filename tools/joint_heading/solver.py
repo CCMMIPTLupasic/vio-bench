@@ -10,6 +10,7 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 from .geometry import pixel_covariance,initialize_points,marginal_covariance
 from .gyro import Gyro,heading_residual,heading_noise_variance
+from .bias_model import BiasLayout
 
 
 def robust(r,delta):
@@ -64,14 +65,17 @@ def solve(packet,cfg,mode='bias',seed=None):
     gradients=p.data.get('depth_gradient',np.zeros_like(p.uv))[rows]
     initial=initialize_points(p.seed_Twc,p.intrinsics,frames,p.point_ids[rows],uv,rho,precision,cfg.nominal_initial_depth_m)
     P0=np.array([initial[pid] for pid in ids]);pose_end=6*(F-1);point_end=pose_end+3*P
-    estimate=mode in ('bias','bias_gain');gain_est=mode=='bias_gain';D=point_end+3*F*estimate+gain_est
+    estimate=mode in ('bias','bias_gain');gain_est=mode=='bias_gain'
+    Rbc=np.asarray(p.metadata['T_body_camera'])[:3,:3];up=p.metadata['up_world'];forward=p.metadata['forward_body']
+    axis=(p.seed_Twc[0,:3,:3]@Rbc.T).T@np.asarray(up)
+    layout=BiasLayout(cfg,F,axis,times=p.timestamps_s);B=layout.size if estimate else 0
+    D=point_end+B+gain_est
     x0=np.zeros(D);lower=np.full(D,-np.inf);upper=np.full(D,np.inf)
     if estimate:
-        lower[point_end:point_end+3*F]=np.tile(-cfg.bias_bound_rad_s-np.asarray(cfg.bias_prior_mean),F)
-        upper[point_end:point_end+3*F]=np.tile(cfg.bias_bound_rad_s-np.asarray(cfg.bias_prior_mean),F)
+        lower[point_end:point_end+B]=layout.lower;upper[point_end:point_end+B]=layout.upper
     if gain_est:lower[-1]=-cfg.gain_bound-cfg.gain_prior_mean;upper[-1]=cfg.gain_bound-cfg.gain_prior_mean
     b0=np.asarray(cfg.bias_prior_mean,float)
-    gyro=None;intervals=[];Rbc=np.asarray(p.metadata['T_body_camera'])[:3,:3];up=p.metadata['up_world'];forward=p.metadata['forward_body']
+    gyro=None;intervals=[]
     if mode!='visual':
         gyro=Gyro(p.gyro_timestamps_s,p.gyro_omega_rad_s,cfg.gyro_max_gap_s,cfg.imu_time_offset_s)
         for k in range(F-1):
@@ -86,7 +90,7 @@ def solve(packet,cfg,mode='bias',seed=None):
         T=p.seed_Twc.copy();d=x[:pose_end].reshape(F-1,6)
         T[1:,:3,:3]=T[1:,:3,:3]@Rotation.from_rotvec(d[:,:3]).as_matrix();T[1:,:3,3]+=d[:,3:]
         points=P0+x[pose_end:point_end].reshape(P,3)
-        bias=np.tile(b0,(F,1))+(x[point_end:point_end+3*F].reshape(F,3) if estimate else 0)
+        bias=layout.decode(x[point_end:point_end+B]) if estimate else np.tile(b0,(F,1))
         gain=cfg.gain_prior_mean+(x[-1] if gain_est else 0)
         return T,points,bias,gain
 
@@ -105,8 +109,7 @@ def solve(packet,cfg,mode='bias',seed=None):
             gr=heading_residual(T[k,:3,:3],T[k+1,:3,:3],delta,Rbc,up,forward)/sigma
             pieces.append(np.atleast_1d(robust(gr,cfg.huber_sigma)))
         if priors and estimate:
-            pieces.append((bias[0]-b0)/cfg.bias_prior_sigma)
-            pieces.append(((bias[1:]-bias[:-1])/(cfg.bias_walk*np.sqrt(np.diff(p.timestamps_s))[:,None])).ravel())
+            pieces.append(np.einsum('ij,j->i',layout.prior,x[point_end:point_end+B],optimize=False))
         if priors and gain_est:pieces.append(np.atleast_1d((gain-cfg.gain_prior_mean)/cfg.gain_prior_sigma))
         return np.concatenate(pieces)
 
@@ -124,32 +127,34 @@ def solve(packet,cfg,mode='bias',seed=None):
         cols=[]
         for f in (k,k+1):
             if f>0:cols+=list(range(6*(f-1),6*f))
-        if estimate:cols+=list(range(point_end+3*k,point_end+3*k+3))
+        if estimate:cols+=(point_end+layout.columns(k)).tolist()
         if gain_est:cols+=[D-1]
         pattern[start+j,cols]=1
     r=start+len(intervals)
     if estimate:
-        pattern[r:r+3,point_end:point_end+3]=np.eye(3,dtype=int);r+=3
-        for k in range(F-1):
-            pattern[r:r+3,point_end+3*k:point_end+3*k+3]=np.eye(3,dtype=int)
-            pattern[r:r+3,point_end+3*(k+1):point_end+3*(k+1)+3]=np.eye(3,dtype=int);r+=3
+        pattern[r:r+B,point_end:point_end+B]=(layout.prior!=0).astype(int);r+=B
     if gain_est:pattern[r,D-1]=1
     before=residual(x0);fit=least_squares(residual,x0,jac_sparsity=pattern.tocsr(),bounds=(lower,upper),x_scale='jac',max_nfev=cfg.max_nfev,ftol=1e-7,xtol=1e-7,gtol=1e-7,
         tr_options={'atol':cfg.linear_tolerance,'btol':cfg.linear_tolerance,'maxiter':cfg.linear_max_iterations})
     T,points,bias,gain=decode(fit.x)
     covariance,status=(marginal_covariance(fit.jac,np.arange(D),cfg.covariance_rcond) if D<=cfg.max_covariance_dimension else (None,'dimension_limit'))
     J=fit.jac.toarray() if sparse.issparse(fit.jac) else fit.jac
-    calinfo=np.zeros((4 if gain_est else 3,)*2);calrank=0
+    common_size=layout.common_map.shape[1]
+    calinfo=np.zeros((common_size+gain_est,)*2);calrank=0;gain_info=None
     if estimate and intervals:
         # Data-only tangent diagnostic for one common bias + optional gain.
         # It is not a claim that every RW bias node is independently observable.
-        Jn=J[:ndata,:point_end];Jb=J[:ndata,point_end:point_end+3*F].reshape(ndata,F,3).sum(1)
+        Jn=J[:ndata,:point_end]
+        Jb=np.einsum('ij,jk->ik',J[:ndata,point_end:point_end+B],layout.common_map,optimize=False)
         if gain_est:Jb=np.column_stack([Jb,J[:ndata,-1]])
-        scale=np.r_[np.full(3,cfg.bias_prior_sigma),[cfg.gain_prior_sigma] if gain_est else []]
+        scale=np.r_[np.full(common_size,cfg.bias_prior_sigma),[cfg.gain_prior_sigma] if gain_est else []]
         Jb=Jb*scale
         projected=Jb-linalg.blas.dgemm(1.,Jn,linalg.lstsq(Jn,Jb,cond=cfg.covariance_rcond)[0])
         calinfo=linalg.blas.dgemm(1.,projected,projected,trans_a=True);values=linalg.eigvalsh(calinfo)
         calrank=int(np.sum(values>max(cfg.min_calibration_information,values[-1]*1e-8)))
+        if gain_est:
+            cross=calinfo[:-1,-1];base=calinfo[:-1,:-1]
+            gain_info=max(0.,float(calinfo[-1,-1]-cross@linalg.pinvh(base,rtol=cfg.covariance_rcond)@cross))
     hit_bounds=bool(np.any(fit.x-lower<1e-6)|np.any(upper-fit.x<1e-6))
     birth_missing=sum(not np.any((p.point_ids==pid)&p.is_query&(p.rho_precision>0)) for pid in ids)
     return dict(success=bool(fit.success and np.isfinite(fit.x).all()),message=fit.message,poses=T,points=points,point_ids=np.array(ids),bias=bias,gain=float(gain),
@@ -157,5 +162,7 @@ def solve(packet,cfg,mode='bias',seed=None):
         points_without_birth_depth=int(birth_missing),gyro_factors=len(intervals),nominal_confidence_rows=int(np.sum(~np.isfinite(p.confidence[rows])&~p.is_query[rows])),
         covariance=covariance,covariance_status=status,last_pose_indices=list(range(6*(F-2),6*(F-1))),calibration_start=point_end,pose_corrections=np.vstack([np.zeros((1,6)),fit.x[:pose_end].reshape(F-1,6)]),
         calibration_data_information=calinfo,calibration_data_rank=calrank,calibration_observability_scope='data-only common-bias tangent after pose/point elimination, not per-node RW observability',
+        bias_parameter_count=B,bias_model=cfg.bias_model,bias_parameter_basis=layout.basis if estimate else np.zeros((F,3,0)),
+        calibration_common_basis=layout.common_basis,gain_conditional_data_information=gain_info,
         bounds_reached=hit_bounds,max_gyro_time_used_s=max([r[-1] for r in intervals],default=None),CPU_s=time.perf_counter()-started,
         initial_prior_reused_as_original=True,posterior_recycled=False,mode=mode)

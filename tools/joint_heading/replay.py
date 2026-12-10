@@ -41,11 +41,13 @@ def heading_diagnostics(p,cfg,visual,joint):
     Sg=heading_noise_variance(Ri,delta,Rbc,up,forward,cfg.gyro_noise_density,cfg.rotation_floor_rad,b-a)
     if joint['mode'] in ('bias','bias_gain'):
         if joint['covariance'] is None:return dict(empty,visual_heading_variance=Sv)
-        ids=list(range(joint['calibration_start']+3*k,joint['calibration_start']+3*k+3));d=3
-        if joint['mode']=='bias_gain':ids.append(len(joint['covariance'])-1);d=4
-        Pb=joint['covariance'][np.ix_(ids,ids)];Sg+=float(Jb[:d]@Pb@Jb[:d])
-        scale=np.r_[np.full(3,cfg.bias_prior_sigma),[cfg.gain_prior_sigma] if d==4 else []]
-        target=Jb[:d]*scale;ev,Q=linalg.eigh(joint['calibration_data_information']);valid=ev>max(cfg.min_calibration_information,ev[-1]*1e-8)
+        B=joint['bias_parameter_count'];ids=list(range(joint['calibration_start'],joint['calibration_start']+B))
+        mapped=Jb[:3]@joint['bias_parameter_basis'][k]
+        target=Jb[:3]@joint['calibration_common_basis']
+        if joint['mode']=='bias_gain':ids.append(len(joint['covariance'])-1);mapped=np.r_[mapped,Jb[3]];target=np.r_[target,Jb[3]]
+        Pb=joint['covariance'][np.ix_(ids,ids)];Sg+=float(np.einsum('i,ij,j->',mapped,Pb,mapped,optimize=False))
+        scale=np.r_[np.full(joint['calibration_common_basis'].shape[1],cfg.bias_prior_sigma),[cfg.gain_prior_sigma] if joint['mode']=='bias_gain' else []]
+        target=target*scale;ev,Q=linalg.eigh(joint['calibration_data_information']);valid=ev>max(cfg.min_calibration_information,ev[-1]*1e-8)
         fraction=float(np.sum((Q[:,valid].T@target)**2)/max(target@target,1e-30))
     else:fraction=1.
     if not np.isfinite([Sv,Sg]).all() or min(Sv,Sg)<=0:return empty

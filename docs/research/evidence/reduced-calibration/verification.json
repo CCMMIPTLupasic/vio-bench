@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "tests_passed": 107,
+  "CPU_only": true,
+  "GPU_jobs": 0,
+  "surface_changes": false,
+  "estimator_GT_access": false,
+  "real_estimator_runs": 24,
+  "gate_selections": 8,
+  "scored_trajectories_with_frozen_controls": 72,
+  "evo_max_difference_m": 1.9817480989559044e-14,
+  "raw_solver_hashes_unchanged_since_launch": true,
+  "packet_sha256": {
+    "w971": "5b1c11c86ad734cf29a9455abb286a4a851946ff2494df03e89317e4b3d5c758",
+    "w1025": "e169163d5e1f9682b6d813e165d12897ca4dc26d06fe1d03199e67e3bd93f8de",
+    "w901": "b8542e118025cecd7c3d9aedd704b0145d75c6ebce901925c1609d69cf0b9098",
+    "w301": "7f23a7cc5a9ebbbf9fd2f973f8c969f303f596313ac48013bdabd17a0dd25ca0",
+    "w171": "49fd1726fdee2a9acff8aae6b504a5cdc185d720398a1e6c31f1730adbce303a",
+    "w201": "31761c03ee84642608d92e8ad4737e12e6d432a34efdf20178155b1abe78e032",
+    "w751": "b14abda4acce0cb10f817c7df5d9b1044b400439f28a0b23b7f70b5ef706b6d9",
+    "w501": "c5db82cabdf83f84e50f6a04e6a4fe803e4e8abbebfbd185d65bbd8d58ae4387"
+  },
+  "GT_sha256": "ebb9efe692fe4d30a37feae2be33aa8773f7d092876be1157e6662741842043c",
+  "independent_review": {
+    "critical": 0,
+    "important": 0,
+    "RW_pose_bias_gain_delta_max": 6.6e-10,
+    "RW_covariance_delta_max": 8.8e-10,
+    "oblique_axis_bounds_trials": 100,
+    "temporal_direct_Gaussian_mean_delta": 1.6e-17
+  },
+  "versions": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "evo": "1.31.1",
+    "matplotlib": "3.9.4",
+    "pytest": "8.4.2"
+  },
+  "limitations": [
+    "Real data only8 disjoint1.32s M3ED windows",
+    "No real CT3 confidence",
+    "No native BA parity/full-route improvement",
+    "Conditional scalar temporal diagnostic uses noisy visual regressor, not full errors-in-variables solution",
+    "Shared visual drift prior preserves uncertainty without identifying faulty sensor",
+    "Fixed-gain auto fallback covariance is conditional, not gain-marginalized and not used for replay readiness"
+  ]
+}

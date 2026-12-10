@@ -1,0 +1,166 @@
+[
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "all_modes",
+    "seconds": 1.3,
+    "n": 20,
+    "bias_error_rmse": 0.0027276965101607122,
+    "gain_error_rmse": 0.01971473782987356,
+    "mean_bias": 0.0003369002523328847,
+    "mean_gain": 0.005193676767859087,
+    "mean_sigma_bias": 0.0028847297767640957,
+    "gain_releasable_count": 0,
+    "bias_identifiable_count": 0,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "all_modes",
+    "seconds": 30.0,
+    "n": 20,
+    "bias_error_rmse": 0.0020200168860108297,
+    "gain_error_rmse": 0.014861711711839634,
+    "mean_bias": 0.0019649000099429222,
+    "mean_gain": 0.010235731953609828,
+    "mean_sigma_bias": 0.0017031569330572722,
+    "gain_releasable_count": 20,
+    "bias_identifiable_count": 20,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "all_modes",
+    "seconds": 60.0,
+    "n": 20,
+    "bias_error_rmse": 0.0014928857087520878,
+    "gain_error_rmse": 0.017045352395515783,
+    "mean_bias": 0.0022424382346636117,
+    "mean_gain": 0.007949204201544484,
+    "mean_sigma_bias": 0.0013043120404614419,
+    "gain_releasable_count": 20,
+    "bias_identifiable_count": 20,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "all_modes",
+    "seconds": 7.0,
+    "n": 20,
+    "bias_error_rmse": 0.00234318698272365,
+    "gain_error_rmse": 0.017662816188973075,
+    "mean_bias": 0.0007508124768796551,
+    "mean_gain": 0.017417613507363334,
+    "mean_sigma_bias": 0.0028009985679544524,
+    "gain_releasable_count": 0,
+    "bias_identifiable_count": 0,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "information_gate",
+    "seconds": 1.3,
+    "n": 20,
+    "bias_error_rmse": 0.003,
+    "gain_error_rmse": 0.02,
+    "mean_bias": 0.0,
+    "mean_gain": 0.0,
+    "mean_sigma_bias": 0.0030000000000000005,
+    "gain_releasable_count": 0,
+    "bias_identifiable_count": 0,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "information_gate",
+    "seconds": 30.0,
+    "n": 20,
+    "bias_error_rmse": 0.0020200168860108297,
+    "gain_error_rmse": 0.014861711711839634,
+    "mean_bias": 0.0019649000099429222,
+    "mean_gain": 0.010235731953609828,
+    "mean_sigma_bias": 0.0017031569330572722,
+    "gain_releasable_count": 20,
+    "bias_identifiable_count": 20,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "information_gate",
+    "seconds": 60.0,
+    "n": 20,
+    "bias_error_rmse": 0.0014928857087520878,
+    "gain_error_rmse": 0.017045352395515783,
+    "mean_bias": 0.0022424382346636117,
+    "mean_gain": 0.007949204201544484,
+    "mean_sigma_bias": 0.0013043120404614419,
+    "gain_releasable_count": 20,
+    "bias_identifiable_count": 20,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "bias_and_gain_varying_turns",
+    "policy": "information_gate",
+    "seconds": 7.0,
+    "n": 20,
+    "bias_error_rmse": 0.002595368411060337,
+    "gain_error_rmse": 0.018040466143732326,
+    "mean_bias": 0.0004364995650253456,
+    "mean_gain": 0.01938537176120264,
+    "mean_sigma_bias": 0.0028499102037393784,
+    "gain_releasable_count": 0,
+    "bias_identifiable_count": 0,
+    "within_physical_bounds_count": 20
+  },
+  {
+    "case": "constant_turn_ambiguity",
+    "n": 20,
+    "gain_releasable_count": 0,
+    "bias_identifiable_count": 0
+  },
+  {
+    "case": "coherent_visual_drift",
+    "policy": "blind_visual",
+    "n": 20,
+    "mean_bias": -0.006600008826700331,
+    "mean_sigma_bias": 0.001312040282080738,
+    "physical_bias_identifiable_count": 20,
+    "false_3sigma_count": 20
+  },
+  {
+    "case": "coherent_visual_drift",
+    "policy": "shared_drift_uncertainty",
+    "n": 20,
+    "mean_bias": -0.0006609387829284027,
+    "mean_sigma_bias": 0.0028759545657793444,
+    "physical_bias_identifiable_count": 0,
+    "false_3sigma_count": 0
+  },
+  {
+    "case": "soft_supplied_quality",
+    "policy": "soft_quality",
+    "n": 20,
+    "bias_error_rmse": 0.0012865487411277722,
+    "gain_error_rmse": 0.043681549561918415
+  },
+  {
+    "case": "soft_supplied_quality",
+    "policy": "uniform",
+    "n": 20,
+    "bias_error_rmse": 0.004617195678543559,
+    "gain_error_rmse": 0.5501054197838583
+  },
+  {
+    "case": "physical_bias_change",
+    "memory_s": 10.0,
+    "n": 20,
+    "endpoint_error_rmse": 0.0038510643413607326,
+    "mean_bias": 0.007197367673147601
+  },
+  {
+    "case": "physical_bias_change",
+    "memory_s": 60.0,
+    "n": 20,
+    "endpoint_error_rmse": 0.0037369296210388848,
+    "mean_bias": 0.005608617432501608
+  }
+]

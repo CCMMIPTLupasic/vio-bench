@@ -110,3 +110,22 @@ def test_saved_metric_window_converges_with_bounded_linear_solve():
     result=solve(p,cfg,'visual')
     assert result['success'],result['message']
     assert result['objective_after']<result['objective_before']*.01
+
+
+@pytest.mark.parametrize('model,size',[('constant',3),('heading',1)])
+def test_reduced_bias_is_shared_and_reduces_latent_dimension(model,size):
+    result=solve(synthetic(),Config.from_dict({'bias_model':model,'max_nfev':80}),'bias')
+    assert result['success'] and result['covariance'] is not None
+    assert result['bias_parameter_count']==size
+    np.testing.assert_allclose(result['bias'],np.tile(result['bias'][0],(5,1)))
+    if model=='heading':np.testing.assert_allclose(result['bias'][:,:2],0,atol=1e-12)
+
+
+def test_conditional_gain_information_rejects_constant_turn_but_accepts_excitation():
+    from .demo import make_arrays
+    cfg=Config.from_dict({'bias_model':'heading','max_nfev':100,'pixel_sigma':.001,
+        'gyro_noise_density':1e-6,'rotation_floor_rad':1e-6})
+    constant=solve(synthetic(),cfg,'bias_gain')
+    varied=solve(validate(*make_arrays()),cfg,'bias_gain')
+    assert constant['gain_conditional_data_information']<1e-4
+    assert varied['success'] and varied['gain_conditional_data_information']>1.

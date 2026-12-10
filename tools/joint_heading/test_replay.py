@@ -43,3 +43,9 @@ def test_prefix_availability_not_observation_time_controls_information(tmp_path)
     r=run(p,Config.from_dict({'max_nfev':12}),tmp_path/'r','visual')
     assert r['emitted_poses']==1
     assert r['skipped_prefixes']==3
+
+
+def test_heading_bias_replay_propagates_reduced_calibration_covariance(tmp_path):
+    cfg=Config.from_dict({'bias_model':'heading','max_nfev':80})
+    result=run(synthetic(frames=6,duration=10.),cfg,tmp_path/'scalar','bias')
+    assert result['joint_output_poses']>0
