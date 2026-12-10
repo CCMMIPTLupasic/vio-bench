@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "tracker": "scene",
+  "upstream_commit": "826a1decc38eeeb417cae48c090fc3c7652d7a43",
+  "device": null,
+  "requested_device": "cuda:0",
+  "GPU_jobs": 0,
+  "native_VIO_run": false,
+  "APE_measured": false,
+  "options": {
+    "tracker": "scene",
+    "source": "/Users/higz/higz/reports/vio-rgbd-trackers-20261210/upstream/SceneTracker",
+    "input": "/Users/higz/higz/reports/vio-rgbd-trackers-20261210/fomo-summer-smoke.npz",
+    "out": "/var/folders/yy/wtdrydbd7sg9jxn0k5bbh_pc0000gn/T/tmp72onlkzx/preflight",
+    "checkpoint": null,
+    "preflight_only": true,
+    "hole_policy": "nearest",
+    "height": 384,
+    "width": 512,
+    "iters": 4,
+    "threads": 4,
+    "device": "cuda:0",
+    "cuda_memory_limit_mib": null
+  },
+  "status": "preflight_passed",
+  "adapter_sha256": "23b8b32b9aedc00da72c42cd2d57b4edbb4c549ee428bda0f59cd3a7d0c502a1",
+  "contract_sha256": "4de8f7368c9c175a85bee469a01b73bd9ef3e079694a9e75fea2568696e394a0",
+  "source_sha256": {
+    "model/util.py": "842f78b48488f72be2dbdfa7c4f3b1f2ed684a1c16260fbbfb9d6542675b933c",
+    "model/model_scenetracker.py": "4a107eaa336ce165f2eb58321b470c47dce8d3c74e427298ec8d3623e5638854",
+    "model/embeddings.py": "fc5645ae4df450da26fbf770b5bf2cca7de048fd30710889651c5bc815adfb90",
+    "model/losses.py": "7928142507e09bb18adb22a0ae82dc913b39f97db825e921c3f3c8222748e48a",
+    "model/block.py": "64efea96fb1060f936a3f73644b78bc6381050e56ed9619d6c3e756f1eb63c48"
+  },
+  "input_sha256": "09df2a6cac84bf528aacc53c942555cd752ccddce3d08b301253115ee6b8162c",
+  "frames": 10,
+  "queries": 8,
+  "measured_depth_fraction": 0.6457574652777778,
+  "visibility_head": false,
+  "confidence_head": false,
+  "depth_hole_policy": "nearest",
+  "neural_inference": false
+}

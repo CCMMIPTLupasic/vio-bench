@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-10",
+  "GPU_jobs": 0,
+  "CUDA_execution": false,
+  "GPU_host_contact": false,
+  "targeted_tests": 45,
+  "full_suite": {
+    "passed": 51,
+    "failed": 1,
+    "existing_failure": "DBA-Fusion test_patch_build fixture lacks dispatch.h"
+  },
+  "pretrained_CPU_models": [
+    "SceneTracker",
+    "DELTA"
+  ],
+  "native_VIO_accuracy": "not measured",
+  "CUDA_compatibility": "not tested on hardware",
+  "review": "Independent read-only review: allocator policy, native resume provenance and duplicate APE associations fixed and re-reviewed",
+  "export": "Full CLI with qualified RGBDSequence; real saved FoMo image/depth, synthetic cache/poses;7/8 source queries retained",
+  "plan": "Actual matrix CLI with torch/clearml imports forbidden:2 jobs planned, none executed"
+}

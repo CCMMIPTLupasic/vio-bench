@@ -28,6 +28,27 @@ class DeltaNetwork:
 
 
 class AdapterTests(unittest.TestCase):
+    def test_device_placement_includes_scene_query_depth_and_delta_intrinsics(self):
+        # Meta tensors exercise transfers without allocating CUDA or doing inference.
+        class Reached(Exception):pass
+        def scene(video,depth,queries,**kwargs):
+            assert {x.device.type for x in (video,depth,queries)}=={'meta'}
+            raise Reached()
+        class Delta:
+            def __call__(self,video,depth,**kw):
+                assert {x.device.type for x in (video,depth,kw['queries'],kw['predefined_intrs'])}=={'meta'}
+                raise Reached()
+        data=validate(clip())
+        with self.assertRaises(Reached):adapters.scene_tracks(scene,data,data['depth_z_m'],(8,12),2,device='meta')
+        with self.assertRaises(Reached):adapters.delta_tracks(Delta(),data,data['depth_z_m'],2,device='meta')
+
+    def test_nonfluent_eval_preserves_requested_device(self):
+        class NonFluentTrain(torch.nn.Linear):
+            def train(self,mode=True):super().train(mode)
+        model=NonFluentTrain(2,2)
+        self.assertIs(adapters.model_eval(model,'meta'),model)
+        self.assertEqual(model.weight.device.type,'meta');self.assertFalse(model.training)
+
     def test_upstream_nonfluent_train_does_not_replace_model_with_none(self):
         class NonFluentTrain(torch.nn.Linear):
             def train(self,mode=True):super().train(mode)

@@ -1,0 +1,16 @@
+numpy==2.0.2
+scipy==1.13.1
+opencv-python-headless==4.10.0.84
+PyYAML==6.0.2
+einops==0.8.1
+timm==0.9.12
+jaxtyping==0.2.36
+typeguard==2.13.3
+huggingface-hub==0.36.0
+safetensors==0.6.2
+tqdm==4.67.1
+clearml==1.17.1
+evo==1.31.1
+matplotlib==3.9.4
+gdown==5.2.0
+requests==2.32.5

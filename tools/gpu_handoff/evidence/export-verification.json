@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "GPU_jobs": 0,
+  "frames": 10,
+  "source_queries": 8,
+  "retained_queries": 7,
+  "point_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "scope": "Exporter integration only; synthetic CT3 cache/poses, real saved FoMo image/depth bytes",
+  "sha256": "825df76ce185c5b4647b0910403ac1f63121624cfb8771067a2b221f5750a614"
+}

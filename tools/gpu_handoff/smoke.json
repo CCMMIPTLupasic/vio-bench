@@ -1,0 +1,15 @@
+{
+  "output": "{repo}/runs/rgbd-smoke",
+  "assets": "{repo}/assets",
+  "raw_python": "{repo}/.venv-trackers/bin/python",
+  "device": "cuda:0",
+  "cuda_memory_limit_mib": 6000,
+  "timeout_s": 600,
+  "threads": 4,
+  "stop_on_failure": true,
+  "clearml_project": "vio-bench/rgbd-tracker-confidence",
+  "raw_trials": [
+    {"id": "fomo-summer-smoke", "input": "{repo}/inputs/fomo-summer-smoke.npz", "hole_policy": "nearest", "height": 384, "width": 512, "iters": 4}
+  ],
+  "native_trials": []
+}

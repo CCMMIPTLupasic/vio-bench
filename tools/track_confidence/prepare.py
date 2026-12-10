@@ -90,6 +90,12 @@ def patch_depth(s):
 def patch_runner(s,project_root):
     s=replace(s,'VB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))',
         'VB = '+repr(str(project_root)))
+    s=replace(s,"""        if a.tracker!='cached' or not 128<=a.cuda_memory_limit_mib<=1024:
+            ap.error('Allocator cap is restricted to cached tracking and 128..1024 MiB')
+        total=torch.cuda.get_device_properties(0).total_memory""",
+        """        total=torch.cuda.get_device_properties(0).total_memory
+        if not 128<=a.cuda_memory_limit_mib<=total//1024**2:
+            ap.error('Allocator cap must be between128 MiB and physical CUDA memory')""")
     s=replace(s,'    a = ap.parse_args()',
         '''    ap.add_argument('--record-track-confidence',action='store_true',help='Expose/cache raw CoTracker3 confidence; no visual-weight change')
     ap.add_argument('--track-depth-confidence-min',type=float,default=None,help='Opt-in target-depth gate; score is not calibrated geometric precision')

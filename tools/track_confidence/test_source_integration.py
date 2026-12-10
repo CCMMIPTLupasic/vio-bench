@@ -129,5 +129,23 @@ class IntegrationTests(unittest.TestCase):
         with patch.object(sys,'argv',argv):args=namespace['main']()
         self.assertEqual(args.depth_source,'registered')
 
+    def test_actual_runner_allocator_guard_accepts_capture_and_replay_limits(self):
+        tree=ast.parse((self.out/'leap_stereo.py').read_text())
+        main=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main')
+        guard=next(n for n in main.body if isinstance(n,ast.If) and ast.unparse(n.test)=='a.cuda_memory_limit_mib is not None')
+        calls=[]
+        cuda=SimpleNamespace(get_device_properties=lambda _:SimpleNamespace(total_memory=8192*1024**2),
+            set_per_process_memory_fraction=lambda fraction,device:calls.append((fraction,device)))
+        for tracker in ('cotracker3','cached'):
+            args=SimpleNamespace(tracker=tracker,cuda_memory_limit_mib=6000)
+            exec(compile(ast.fix_missing_locations(ast.Module(body=[guard],type_ignores=[])),'allocator_guard','exec'),
+                 dict(a=args,ap=argparse.ArgumentParser(),torch=SimpleNamespace(cuda=cuda)))
+        self.assertEqual(calls,[(6000/8192,0)]*2)
+        for limit in (0,8193):
+            with self.assertRaises(SystemExit):
+                exec(compile(ast.fix_missing_locations(ast.Module(body=[guard],type_ignores=[])),'allocator_guard','exec'),
+                     dict(a=SimpleNamespace(tracker='cotracker3',cuda_memory_limit_mib=limit),
+                          ap=argparse.ArgumentParser(),torch=SimpleNamespace(cuda=cuda)))
+
 
 if __name__=='__main__':unittest.main()

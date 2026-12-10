@@ -1,6 +1,6 @@
 # SceneTracker and sparse DELTA trials
 
-Standalone **CPU-only raw-tracker** qualification. These are not integrated VIO
+Standalone **raw-tracker** qualification, CPU by default and explicit CUDA opt-in. These are not integrated VIO
 frontends and do not produce an odometry trajectory/APE. The default RGB-D model
 resolution is 384x512; smaller explicit sizes are diagnostic smoke settings.
 
@@ -45,6 +45,11 @@ values are model initializations, not certified raw depth measurements.
 
 ## Run
 
+For the prepared GPU matrix, setup and operator brief see
+[GPU handoff](../gpu_handoff/README.md). CUDA execution has not been tested here;
+the recorded pretrained trials below used CPU. `--preflight-only` never probes
+CUDA even with `--device cuda:0`.
+
 ```bash
 python tools/rgbd_trackers/run.py --tracker scene \
   --source /path/to/SceneTracker --input shared-clip.npz \
@@ -58,6 +63,11 @@ python tools/rgbd_trackers/run.py --tracker delta \
   --source /path/to/DELTA_densetrack3d --input shared-clip.npz \
   --checkpoint /path/to/densetrack3d.pth --out new-delta-run
 ```
+
+Append `--device cuda:0 --cuda-memory-limit-mib 6000` for an explicitly authorized
+GPU execution. There is no automatic CUDA selection or CPU fallback. A CUDA run
+synchronizes timing and records device name, total/peak allocated/reserved memory.
+The cap applies to PyTorch's allocator, not every allocation by the driver.
 
 Append `--hole-policy nearest` only for an explicitly declared fill experiment.
 Use `--height 128 --width 160 --iters 4 --threads 4` for a small CPU smoke;
@@ -74,7 +84,7 @@ SceneTracker has **no returned visibility/confidence head**; fields stay absent.
 Its UV resize follows upstream's width/height convention, while depth uses nearest
 resampling to avoid blending surfaces. Clips shorter than16 internally repeat the
 last frame to run its first16-frame window, then trim outputs. A source-only
-compatibility patch removes its forced CUDA transfer. DELTA uses its original
+compatibility patch removes its forced CUDA transfer and respects the selected device. DELTA uses its original
 sparse predictor, including support points, native visibility threshold and
 confidence. Its source Z is sampled internally from resized depth; SceneTracker
 receives nearest-pixel source Z from the original measured map. Thus the raw

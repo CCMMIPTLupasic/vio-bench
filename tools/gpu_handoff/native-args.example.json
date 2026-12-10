@@ -1,0 +1,21 @@
+[
+  "--asl", "/SET/PREPARED_REGISTERED_DEPTH_ASL",
+  "--leap", "/SET/LEAP-VO",
+  "--weights", "/SET/leap_kernel.pth",
+  "--cotracker", "/SET/co-tracker",
+  "--cotracker-weights", "/SET/scaled_offline.pth",
+  "--superpoint", "/SET/SuperPointPretrainedNetwork",
+  "--superpoint-weights", "/SET/superpoint_v1.pth",
+  "--mode", "rgbd",
+  "--depth-source", "registered",
+  "--rgbd-depth-observations", "tracked",
+  "--track-filter", "common",
+  "--select", "superpoint",
+  "--output-frame", "camera",
+  "--z-max", "40",
+  "--max-frames", "40",
+  "--patches", "100",
+  "--stride", "1",
+  "--seed", "0",
+  "--initial-depth-seed", "0"
+]
