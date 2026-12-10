@@ -1,0 +1,169 @@
+{
+  "evo_version": "1.31.1",
+  "alignment_scale": 1.0,
+  "common_samples": 1191,
+  "checks": [
+    {
+      "name": "visual",
+      "evo_ape_rmse_m": 2.65662933655015,
+      "absolute_difference_m": 7.993605777301127e-15,
+      "max_visual_step_length_change_m": 0.0
+    },
+    {
+      "name": "gyro_startup",
+      "evo_ape_rmse_m": 3.7802799885166394,
+      "absolute_difference_m": 2.220446049250313e-14,
+      "max_visual_step_length_change_m": 5.639932965095795e-14
+    },
+    {
+      "name": "nominal-joint_bias_gain",
+      "evo_ape_rmse_m": 2.6522521625728643,
+      "absolute_difference_m": 4.440892098500626e-15,
+      "max_visual_step_length_change_m": 5.6565863104651726e-14
+    },
+    {
+      "name": "nominal-dual_low",
+      "evo_ape_rmse_m": 2.625543365152877,
+      "absolute_difference_m": 1.6431300764452317e-14,
+      "max_visual_step_length_change_m": 5.6621374255882984e-14
+    },
+    {
+      "name": "nominal-dual_nominal",
+      "evo_ape_rmse_m": 3.088053853038488,
+      "absolute_difference_m": 1.6431300764452317e-14,
+      "max_visual_step_length_change_m": 5.706546346573305e-14
+    },
+    {
+      "name": "nominal-dual_broad",
+      "evo_ape_rmse_m": 3.7694559370412373,
+      "absolute_difference_m": 2.2648549702353193e-14,
+      "max_visual_step_length_change_m": 5.67323965583455e-14
+    },
+    {
+      "name": "nominal-dual_robust",
+      "evo_ape_rmse_m": 3.0871364263759884,
+      "absolute_difference_m": 5.329070518200751e-15,
+      "max_visual_step_length_change_m": 5.639932965095795e-14
+    },
+    {
+      "name": "static_diagnostic-joint_bias_gain",
+      "evo_ape_rmse_m": 2.654792326525207,
+      "absolute_difference_m": 6.661338147750939e-15,
+      "max_visual_step_length_change_m": 5.639932965095795e-14
+    },
+    {
+      "name": "static_diagnostic-dual_low",
+      "evo_ape_rmse_m": 2.6969045737960156,
+      "absolute_difference_m": 3.552713678800501e-15,
+      "max_visual_step_length_change_m": 5.639932965095795e-14
+    },
+    {
+      "name": "static_diagnostic-dual_nominal",
+      "evo_ape_rmse_m": 3.9106704686844234,
+      "absolute_difference_m": 1.6431300764452317e-14,
+      "max_visual_step_length_change_m": 5.639932965095795e-14
+    },
+    {
+      "name": "static_diagnostic-dual_broad",
+      "evo_ape_rmse_m": 3.8596283661517816,
+      "absolute_difference_m": 1.199040866595169e-14,
+      "max_visual_step_length_change_m": 5.6565863104651726e-14
+    },
+    {
+      "name": "static_diagnostic-dual_robust",
+      "evo_ape_rmse_m": 3.91163152920329,
+      "absolute_difference_m": 1.4210854715202004e-14,
+      "max_visual_step_length_change_m": 5.6565863104651726e-14
+    }
+  ],
+  "test_command": "PYTHONPATH=tools/gpu_handoff OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m pytest -q tools/joint_heading tools/gpu_handoff",
+  "tests_passed": 79,
+  "stability_checks": [
+    {
+      "name": "visual",
+      "evo_ape_rmse_m": 2.65662933655015,
+      "absolute_difference_m": 7.993605777301127e-15
+    },
+    {
+      "name": "constant-low-fixedgain",
+      "evo_ape_rmse_m": 2.5985444355764535,
+      "absolute_difference_m": 3.375077994860476e-14
+    },
+    {
+      "name": "constant-low-gain",
+      "evo_ape_rmse_m": 2.6015339027135007,
+      "absolute_difference_m": 1.7319479184152442e-14
+    },
+    {
+      "name": "constant-nominal-fixedgain",
+      "evo_ape_rmse_m": 3.7572828149120974,
+      "absolute_difference_m": 0.0
+    },
+    {
+      "name": "constant-nominal-gain",
+      "evo_ape_rmse_m": 3.8411637484855907,
+      "absolute_difference_m": 2.7533531010703882e-14
+    },
+    {
+      "name": "slow_RW-low-fixedgain",
+      "evo_ape_rmse_m": 2.597871302136828,
+      "absolute_difference_m": 3.730349362740526e-14
+    },
+    {
+      "name": "slow_RW-low-gain",
+      "evo_ape_rmse_m": 2.6008263924367188,
+      "absolute_difference_m": 4.884981308350689e-15
+    },
+    {
+      "name": "slow_RW-nominal-fixedgain",
+      "evo_ape_rmse_m": 3.7571413971086396,
+      "absolute_difference_m": 1.1546319456101628e-14
+    },
+    {
+      "name": "slow_RW-nominal-gain",
+      "evo_ape_rmse_m": 3.841009983900181,
+      "absolute_difference_m": 1.1546319456101628e-14
+    },
+    {
+      "name": "default_RW-low-fixedgain",
+      "evo_ape_rmse_m": 2.5757196640065705,
+      "absolute_difference_m": 1.4210854715202004e-14
+    },
+    {
+      "name": "default_RW-low-gain",
+      "evo_ape_rmse_m": 2.57569502149116,
+      "absolute_difference_m": 1.5987211554602254e-14
+    },
+    {
+      "name": "default_RW-nominal-fixedgain",
+      "evo_ape_rmse_m": 3.6395681712184706,
+      "absolute_difference_m": 2.6645352591003757e-15
+    },
+    {
+      "name": "default_RW-nominal-gain",
+      "evo_ape_rmse_m": 3.7134200676820397,
+      "absolute_difference_m": 2.6645352591003757e-15
+    },
+    {
+      "name": "fast_RW-low-fixedgain",
+      "evo_ape_rmse_m": 2.6340970511342796,
+      "absolute_difference_m": 2.3092638912203256e-14
+    },
+    {
+      "name": "fast_RW-low-gain",
+      "evo_ape_rmse_m": 2.634089543796248,
+      "absolute_difference_m": 1.509903313490213e-14
+    },
+    {
+      "name": "fast_RW-nominal-fixedgain",
+      "evo_ape_rmse_m": 3.0303247160610867,
+      "absolute_difference_m": 7.993605777301127e-15
+    },
+    {
+      "name": "fast_RW-nominal-gain",
+      "evo_ape_rmse_m": 3.0603144762327488,
+      "absolute_difference_m": 1.5987211554602254e-14
+    }
+  ],
+  "frozen_source_export_reproduced_exact_arrays_and_metadata": true
+}

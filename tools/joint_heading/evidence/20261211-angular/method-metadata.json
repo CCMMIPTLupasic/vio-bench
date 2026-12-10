@@ -1,0 +1,28 @@
+{
+  "schema": "vio-bench.angular-stream.v1",
+  "pose_frame": "camera",
+  "scope": "recorded full-route heading replay; not raw BA",
+  "end_to_end_causal": false,
+  "gyro_source": "400Hz OVC gyro.csv, independently supplied startup bias subtracted before SO3 integration",
+  "gyro_heading": "full gyro-only attitude propagation, initial attitude from visual; subsequent visual attitude not used",
+  "bias_prior_available_after_s": 4.0,
+  "confidence": "no raw CT3 scores; unit quality, supplied nominal visual heading sigma",
+  "sensor_profiles": {
+    "nominal": {
+      "density": 0.005,
+      "floor": 0.003,
+      "visual_sigma": 0.01
+    },
+    "static_diagnostic": {
+      "density": 0.0005582200197104222,
+      "floor": 0.0003,
+      "visual_sigma": 0.01
+    }
+  },
+  "source_sha256": {
+    "visual.tum": "8c90c719fb30b5ea2a6ffc749a4a2ab667ff07ac65a16ffb81564fc39c0c41f1",
+    "imu.csv": "f8ac782d42e4c8ea0ffcaa210ed8791bfaaa9e4780418d54e791df36dbeca53e",
+    "imu-sidecar.json": "f6384c058c3a630453cbb3f3d01042a5f5a3a826a8be4008a6bb4f3eec3d47fb",
+    "gyro-startup-calibration.json": "67076b1827f9f600a5f75801b6cec2bdfa7128e6f0af12de81e9c06b0df1c080"
+  }
+}

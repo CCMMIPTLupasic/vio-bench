@@ -1,0 +1,32 @@
+{
+  "commit": "1ff45945df7eac9e3adaf65c748020290c26bc4c",
+  "files": {
+    "tools/joint_heading/export_native.py": "56dcc0096e8179833df23c181c77639de492d88b19987d07d6674160774f9b2e",
+    "tools/joint_heading/test_night_study.py": "4c78764e9646d80185a5e8649fa99848b663b733e8b405e7b4075c6803765a46",
+    "tools/joint_heading/test_replay.py": "ad84266f78c913db05001921d1189eac14920c695563976ac8ae1bb7250bca10",
+    "tools/joint_heading/config.py": "7dcf43ef72889823f887c7c41c459fccea2aeec30b8a29d6f71f9f73b0351497",
+    "tools/joint_heading/test_temporal_calibration.py": "e18ea77f7a8d34e987b6d6060e2a5be9960f7890ce9d0638a5db1d0f1db0e6f3",
+    "tools/joint_heading/solver.py": "3534dc9a42c4bb382e506c799e1dff883607af9b9a05dd80ca4a7fd4224e8d34",
+    "tools/joint_heading/test_export_native.py": "6f8de2f25a459682f429155eafd198ade58594640b73bb9ca03c7b166ce40582",
+    "tools/joint_heading/test_packet.py": "affcbd5270750696c8f989b2466edc233157dd946ef8dedf4a8f24c4cfbd01ac",
+    "tools/joint_heading/angular_joint.py": "a49f00ab587a5cede572342e76aae602fb35e01691d867ce796f49c51dfe8a52",
+    "tools/joint_heading/night_study.py": "cdfda7e39610d46c96ceb97e9a6704327a5c03fe0a90825c256a470b14669261",
+    "tools/joint_heading/__init__.py": "39a6381850028f8c5d8d461aebfc644d73dd5d5e0250a3f6a10906f0feb64a4e",
+    "tools/joint_heading/test_convert.py": "3cd0fee21335d5947e4ed6f31831bdf9e03e0198ad703b9a02a66daf67966f38",
+    "tools/joint_heading/test_angular_joint.py": "ba8cd1acdbbeb1ca6b00310184c5db92bff8bfb52afc7e3627c0f88d5bb9ecd9",
+    "tools/joint_heading/test_bias_model.py": "4d593cac5ee494476ebfcb9d62511430189c382135230b5d186e8c69055ffabf",
+    "tools/joint_heading/temporal_calibration.py": "8d85f4e0ba2b2276d17774c764e3030954f562f04dcdfbe5c04c3adb68f66429",
+    "tools/joint_heading/replay.py": "0275104cb32a9d7a28109c3bfd4cc3c954472bf4cc85ab90de411dfa504209df",
+    "tools/joint_heading/bias_model.py": "aed4cf3d85a656f39f746c63b2ea78a6306e72ebe8312edb3400e1b124a7dfee",
+    "tools/joint_heading/test_solver.py": "5dd5c121a04eb2a93bf7832377d47bbb913c8e82b9f63204b8b1d1f37eac0004",
+    "tools/joint_heading/convert_saved.py": "a91d1c99a595b992f7995e98389ab50ffd9263330e2707ea223eeb9a88f9dfe4",
+    "tools/joint_heading/geometry.py": "6ac0fe5031c6d4e2acf1514dbbd494739065d4159d1828317e78f3a125b53306",
+    "tools/joint_heading/packet.py": "5f6f30831b4baaf8f8612fd3cb9089feeb512d44d6a9e938e522453eade70362",
+    "tools/joint_heading/demo.py": "5f9789089d739b82eb58a66679951384d1a37fc4208f4fcb71bcf8f2de4cb547",
+    "tools/joint_heading/test_gyro.py": "d442770c158f41fa39109ec17489a297e9bb513d69b54d982fbd34a673b98e5f",
+    "tools/joint_heading/test_geometry.py": "73a9e24c50a67fc36fff1c27663d3cf17c0458eaf8814337dd748e37a17b2b69",
+    "tools/joint_heading/gyro.py": "9f07320a96b650cdd00a1a8a104e7950dd78d5fe97070e4df04694db4d5b02f3",
+    "tools/gpu_handoff/shared_ape.py": "51ccad76e0ecd4f3646f80795852412110ad6c7678d638970186de5bc66213e1",
+    "docs/literature.md": "605995ef43e4310b03d97e0680209e858fd4af059a32fcd63a5d6669fa123b04"
+  }
+}

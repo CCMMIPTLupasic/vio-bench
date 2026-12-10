@@ -1,0 +1,12 @@
+[
+  {
+    "case": "all_zero",
+    "expected_rejection": true,
+    "message": "Insufficient angular support"
+  },
+  {
+    "case": "unsupported_prefix",
+    "expected_rejection": true,
+    "message": "Insufficient angular support"
+  }
+]

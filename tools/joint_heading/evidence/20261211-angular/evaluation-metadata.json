@@ -1,0 +1,52 @@
+{
+  "schema": "vio-bench.angular-evaluation.v1",
+  "pose_frame": "rectified camera",
+  "transform": "inverse(GT_Cn_T_C0) @ T_prophesee_imu @ T_imu_rect",
+  "checks": [
+    {
+      "window": 171,
+      "position_max_difference_m": 4.517731611031195e-07,
+      "rotation_entry_max_difference": 8.885519004603326e-10
+    },
+    {
+      "window": 201,
+      "position_max_difference_m": 4.970867153453185e-07,
+      "rotation_entry_max_difference": 9.257359219472239e-10
+    },
+    {
+      "window": 301,
+      "position_max_difference_m": 6.674665602446339e-07,
+      "rotation_entry_max_difference": 9.422128025710075e-10
+    },
+    {
+      "window": 501,
+      "position_max_difference_m": 4.6731747715966776e-07,
+      "rotation_entry_max_difference": 9.996507736170779e-10
+    },
+    {
+      "window": 751,
+      "position_max_difference_m": 7.442358800346938e-07,
+      "rotation_entry_max_difference": 9.44904820186776e-10
+    },
+    {
+      "window": 901,
+      "position_max_difference_m": 5.7415820542416895e-06,
+      "rotation_entry_max_difference": 1.0003267172931096e-09
+    },
+    {
+      "window": 971,
+      "position_max_difference_m": 1.6992357885214915e-05,
+      "rotation_entry_max_difference": 1.138314553728037e-09
+    },
+    {
+      "window": 1025,
+      "position_max_difference_m": 4.1526391925117423e-07,
+      "rotation_entry_max_difference": 9.091052789039766e-10
+    }
+  ],
+  "source_sha256": {
+    "raw-source-arrays.npz": "196fc5044bb3b7d366667bf0db709f33e6b4772b080c61dc482ce6d81d05e5ad",
+    "imu-sidecar.json": "f6384c058c3a630453cbb3f3d01042a5f5a3a826a8be4008a6bb4f3eec3d47fb",
+    "evaluation-only.npz": "ebb9efe692fe4d30a37feae2be33aa8773f7d092876be1157e6662741842043c"
+  }
+}
