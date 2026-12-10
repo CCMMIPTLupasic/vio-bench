@@ -1,0 +1,9 @@
+{
+  "status": "unvalidated research preset",
+  "record_control": {"record_track_confidence": true, "save_front_cache": true},
+  "candidate": {"track_depth_confidence_min": 0.9, "track_depth_confidence_scope": "missing-birth"},
+  "baseline_default": "off",
+  "score_semantics": "CT3 12px classifier, not calibrated geometric precision",
+  "GPU_jobs_launched": 0,
+  "APE_improvement_measured": false
+}

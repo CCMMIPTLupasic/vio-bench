@@ -1,0 +1,8 @@
+{
+  "source": "Frozen m3ed-tight-gyro-20261207 method-source, copied read-only 2026-12-10; test fixtures, not a complete runtime",
+  "sha256": {
+    "frontends.py": "b6530bbffa9c26c643a0696d269e77252085b76773395fde71a9fb09599fb71b",
+    "temporal_depth.py": "b713fc37bdaeccf3c78df4a74f2ec4e94ca4e0c97d776e1df720bf7ecf901e7d",
+    "leap_stereo.py": "fdfbaa10736dee2b62016df0debeaa716b8becc9f169b4b12bde8475ad3c8731"
+  }
+}

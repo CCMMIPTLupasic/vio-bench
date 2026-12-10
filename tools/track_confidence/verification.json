@@ -1,0 +1,89 @@
+{
+  "cpu_test_exit": 0,
+  "cpu_test_output": "..............                                                           [100%]\n14 passed in 0.64s",
+  "CLI_verification": {
+    "help": {
+      "exit_code": 0
+    },
+    "invalid_policy": {
+      "exit_code": 1
+    },
+    "rgbd_normalization": {
+      "exit_code": 2,
+      "expected_exit_reason": "original runner requires explicit z-max; confidence validation passed after RGB-D normalization"
+    }
+  },
+  "GPU_jobs": 0,
+  "native_APE_measured": false,
+  "confidence_caches_available_locally": false,
+  "pinned_predictor_smoke": {
+    "fake_core": true,
+    "neural_inference": false,
+    "GPU_jobs": 0,
+    "network_access": false,
+    "passed": true,
+    "results": [
+      {
+        "backward": false,
+        "calls": 1,
+        "confidence_shape": [
+          1,
+          3,
+          2
+        ],
+        "scores": [
+          [
+            [
+              0.10000000149011612,
+              0.10000000149011612
+            ],
+            [
+              0.20000000298023224,
+              0.20000000298023224
+            ],
+            [
+              0.30000001192092896,
+              0.30000001192092896
+            ]
+          ]
+        ],
+        "exact_tracks_and_visibility": true,
+        "restored_forward": true
+      },
+      {
+        "backward": true,
+        "calls": 2,
+        "confidence_shape": [
+          1,
+          3,
+          2
+        ],
+        "scores": [
+          [
+            [
+              0.10000000149011612,
+              0.4000000059604645
+            ],
+            [
+              0.20000000298023224,
+              0.30000001192092896
+            ],
+            [
+              0.30000001192092896,
+              0.30000001192092896
+            ]
+          ]
+        ],
+        "exact_tracks_and_visibility": true,
+        "restored_forward": true
+      }
+    ],
+    "source_commit": "82e02e8029753ad4ef13cf06be7f4fc5facdda4d"
+  },
+  "tested_runtime_source_sha256": {
+    "frontends.py": "b6530bbffa9c26c643a0696d269e77252085b76773395fde71a9fb09599fb71b",
+    "temporal_depth.py": "b713fc37bdaeccf3c78df4a74f2ec4e94ca4e0c97d776e1df720bf7ecf901e7d",
+    "leap_stereo.py": "fdfbaa10736dee2b62016df0debeaa716b8becc9f169b4b12bde8475ad3c8731"
+  },
+  "date": "2026-12-10"
+}
