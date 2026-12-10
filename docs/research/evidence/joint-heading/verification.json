@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "CPU_only": true,
+  "GPU_jobs": 0,
+  "estimator_GT_access": false,
+  "scored_trajectories": 40,
+  "independent_evo_umeyama_max_difference_m": 1.9817480989559044e-14,
+  "per_window_samples": 12,
+  "alignment_scale": 1.0,
+  "common_windows": [
+    501,
+    751,
+    901,
+    971
+  ],
+  "summary_subset": "48 poses on4 all-arm qualified windows; fixed-vs-visual separately includes72 poses on6 windows",
+  "code_commit": "f4065c1e7debf9332ee70e93a89d4cf09c1f1401",
+  "versions": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "evo": "1.31.1",
+    "matplotlib": "3.9.4"
+  },
+  "source_script_amendment": "Original seed serialization rejected readonly arrays. Preserved launched script/failed rows; re-exported unchanged seed with explicit copy before GT scoring. Reproduction script contains fix.",
+  "final_scoring_amendment": "Added wider pairwise-qualified fixed gyro comparison, no fit/APE values changed.",
+  "limitations": [
+    "Only M3ED raw windows available",
+    "Offline1.32s windows, not full-route APE",
+    "Seven-second startup not exercised",
+    "No raw CT3 confidence",
+    "Initial up approximate from provided sidecar and visual gauge",
+    "CPU reference24-point budget differs from native graph"
+  ]
+}

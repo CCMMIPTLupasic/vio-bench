@@ -1,0 +1,45 @@
+{
+  "scope": "offline full-window posterior comparison, not startup replay or full-route VIO",
+  "windows": [
+    171,
+    201,
+    301,
+    501,
+    751,
+    901,
+    971,
+    1025
+  ],
+  "frames_each": 12,
+  "warmup_exercised": false,
+  "GT_inputs": false,
+  "GPU_jobs": 0,
+  "selection": "all eight frozen windows, including stationary; no GT selection",
+  "confidence": "absent in saved cache: explicit nominal covariance in every arm",
+  "up": "Initial specific force from existing sidecar, mapped by first saved body rotation to native gauge, then into each first-camera gauge. Approximate, no GT.",
+  "optimizer": "same config and saved seeds; physical bias/gain bounds; 500 outer eval cap for every arm",
+  "modes": [
+    "visual",
+    "fixed",
+    "bias",
+    "bias_gain"
+  ],
+  "input_hashes": {
+    "method-input.npz": "5d08b8b32cc423de77d5dafc449ff2946d5f4eeb793764151c05f5eccf950a7c",
+    "imu.csv": "f8ac782d42e4c8ea0ffcaa210ed8791bfaaa9e4780418d54e791df36dbeca53e",
+    "imu-sidecar.json": "f6384c058c3a630453cbb3f3d01042a5f5a3a826a8be4008a6bb4f3eec3d47fb",
+    "visual.tum": "8c90c719fb30b5ea2a6ffc749a4a2ab667ff07ac65a16ffb81564fc39c0c41f1"
+  },
+  "code_hashes": {
+    "export_native.py": "56dcc0096e8179833df23c181c77639de492d88b19987d07d6674160774f9b2e",
+    "config.py": "acb92130b000250e67b3f71f36805e9fe7475dd02c5eb92bc4e0bb5fe3b26f24",
+    "solver.py": "3e5a69385eea79e1170f1c75ec6b28b7c7de747a4880ebd3d10873d802dca5a0",
+    "__init__.py": "39a6381850028f8c5d8d461aebfc644d73dd5d5e0250a3f6a10906f0feb64a4e",
+    "replay.py": "1f5ce6522b0531972f83bbb6cc66ae42360601b55bdd76564ee28d2c2c8310db",
+    "convert_saved.py": "a91d1c99a595b992f7995e98389ab50ffd9263330e2707ea223eeb9a88f9dfe4",
+    "geometry.py": "6ac0fe5031c6d4e2acf1514dbbd494739065d4159d1828317e78f3a125b53306",
+    "packet.py": "5f6f30831b4baaf8f8612fd3cb9089feeb512d44d6a9e938e522453eade70362",
+    "demo.py": "5f9789089d739b82eb58a66679951384d1a37fc4208f4fcb71bcf8f2de4cb547",
+    "gyro.py": "9f07320a96b650cdd00a1a8a104e7950dd78d5fe97070e4df04694db4d5b02f3"
+  }
+}

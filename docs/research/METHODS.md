@@ -26,7 +26,7 @@ SuperPoint выбирает точки; в исследуемом фронтен
 | Late depth | Отбор поздних depth-наблюдений | Конкретная политика архивных прогонов; не общий синоним tracked |
 | Gyro-heading H | Переориентация локального визуального шага по gyro-курсу | Сохраняет ошибку длины шага; не full-IMU VIO |
 | Tight gyro, fixed / estimated bias | Gyro-факторы внутри оптимизации; bias фиксирован либо оценивается | Оценённый bias не автоматически физическая калибровка |
-| Joint uncertainty reference (10.12, CPU) | Общие позы/точки, pixel/depth confidence, gyro-heading с bias random walk и опциональным gain; 7 с visual-output/shadow-калибровки | [Код и запуск](../../tools/joint_heading/README.md); ограниченный prefix BA, синтетические и saved-window проверки; APE-прирост и native CUDA не измерены |
+| Joint uncertainty reference (10.12, CPU) | Общие позы/точки, pixel/depth confidence, gyro-heading с bias random walk и опциональным gain; 7 с visual-output/shadow-калибровки | [Код и запуск](../../tools/joint_heading/README.md); ограниченный prefix BA, синтетические и saved-window проверки; локальная CPU APE проверена без подтверждённого прироста ([результаты](RESULTS.md)); native CUDA не проверена |
 | Yaw/translation constraint | Ограничено подпространство добавленной gyro-поправки | На Park/Garden лучше старого H, на остальных перенос не подтвердился |
 | LK depth / joint gate | CPU-LK проверяет соответствие CT3; joint отвергает и visual, и повторную depth-связь | Полная M3ED APE улучшилась, направление — нет |
 | S1 scale replay | Первый допустимый stereo-chord задаёт замороженный gain будущих шагов | Выходная коррекция; не переоптимизация BA |

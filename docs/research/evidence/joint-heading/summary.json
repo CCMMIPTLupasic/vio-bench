@@ -1,0 +1,115 @@
+{
+  "scope": "M3ED eight frozen1.32s windows, offline posterior positions; not full-route or warmup replay",
+  "metric": "per-window position APE, SE3 scale1, identical12 timestamps",
+  "alignment_scale": 1.0,
+  "common_qualified_windows": [
+    501,
+    751,
+    901,
+    971
+  ],
+  "summary": [
+    {
+      "mode": "seed",
+      "total_windows": 8,
+      "qualified_windows": 8,
+      "paired_windows": 4,
+      "paired_samples": 48,
+      "paired_pooled_ape_rmse_m": 0.26204980222241,
+      "paired_median_window_ape_rmse_m": 0.25319766940048866,
+      "paired_first_pose_position_rmse_m": 0.4020059953463731,
+      "paired_median_endpoint_rotation_deg": 0.5992893604737602
+    },
+    {
+      "mode": "visual",
+      "total_windows": 8,
+      "qualified_windows": 6,
+      "paired_windows": 4,
+      "paired_samples": 48,
+      "paired_pooled_ape_rmse_m": 0.6150060955528428,
+      "paired_median_window_ape_rmse_m": 0.2955045650221395,
+      "paired_first_pose_position_rmse_m": 1.1191462413099351,
+      "paired_median_endpoint_rotation_deg": 0.5477031871306466
+    },
+    {
+      "mode": "fixed",
+      "total_windows": 8,
+      "qualified_windows": 6,
+      "paired_windows": 4,
+      "paired_samples": 48,
+      "paired_pooled_ape_rmse_m": 0.6098708860659077,
+      "paired_median_window_ape_rmse_m": 0.29486531480435774,
+      "paired_first_pose_position_rmse_m": 1.1091936389390142,
+      "paired_median_endpoint_rotation_deg": 0.5334897104170876
+    },
+    {
+      "mode": "bias",
+      "total_windows": 8,
+      "qualified_windows": 4,
+      "paired_windows": 4,
+      "paired_samples": 48,
+      "paired_pooled_ape_rmse_m": 0.6099622715360132,
+      "paired_median_window_ape_rmse_m": 0.294923787535763,
+      "paired_first_pose_position_rmse_m": 1.109482221699952,
+      "paired_median_endpoint_rotation_deg": 0.5343937785460946
+    },
+    {
+      "mode": "bias_gain",
+      "total_windows": 8,
+      "qualified_windows": 4,
+      "paired_windows": 4,
+      "paired_samples": 48,
+      "paired_pooled_ape_rmse_m": 0.6099761477647639,
+      "paired_median_window_ape_rmse_m": 0.2949742968098014,
+      "paired_first_pose_position_rmse_m": 1.1095804616246128,
+      "paired_median_endpoint_rotation_deg": 0.5344300037147172
+    }
+  ],
+  "pairwise_vs_visual": [
+    {
+      "mode": "fixed",
+      "windows": [
+        201,
+        301,
+        501,
+        751,
+        901,
+        971
+      ],
+      "samples": 72,
+      "visual_ape_rmse_m": 0.6153190191030972,
+      "candidate_ape_rmse_m": 0.746123526342665,
+      "change_percent": 21.257998400607114
+    },
+    {
+      "mode": "bias",
+      "windows": [
+        501,
+        751,
+        901,
+        971
+      ],
+      "samples": 48,
+      "visual_ape_rmse_m": 0.6150060955528428,
+      "candidate_ape_rmse_m": 0.6099622715360132,
+      "change_percent": -0.8201258578251269
+    },
+    {
+      "mode": "bias_gain",
+      "windows": [
+        501,
+        751,
+        901,
+        971
+      ],
+      "samples": 48,
+      "visual_ape_rmse_m": 0.6150060955528428,
+      "candidate_ape_rmse_m": 0.6099761477647639,
+      "change_percent": -0.8178695828302884
+    }
+  ],
+  "GT_input_to_estimator": false,
+  "GT_sha256": "ebb9efe692fe4d30a37feae2be33aa8773f7d092876be1157e6662741842043c",
+  "GT_pose_frame": "camera, inherited evaluation-only packet, native first-camera gauge; no GPS/prism substitution",
+  "note": "APE for unqualified outputs retained as diagnostics, excluded from paired aggregates. Unit-sum confidence and gyro warmup not validated by these short caches."
+}
