@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "tracker": "scene",
+  "upstream_commit": "826a1decc38eeeb417cae48c090fc3c7652d7a43",
+  "device": "cpu",
+  "GPU_jobs": 0,
+  "native_VIO_run": false,
+  "APE_measured": false,
+  "options": {
+    "tracker": "scene",
+    "preflight_only": false,
+    "hole_policy": "nearest",
+    "height": 384,
+    "width": 512,
+    "iters": 4,
+    "threads": 4
+  },
+  "status": "inference_passed",
+  "input_sha256": "09df2a6cac84bf528aacc53c942555cd752ccddce3d08b301253115ee6b8162c",
+  "frames": 10,
+  "queries": 8,
+  "measured_depth_fraction": 0.6457574652777778,
+  "visibility_head": false,
+  "confidence_head": false,
+  "depth_hole_policy": "nearest",
+  "checkpoint_sha256": "7dad8d8647b89daee835d81dc59b13331ded0729127f423875ca6ace06673351",
+  "torch_version": "2.8.0",
+  "compatibility_patches": [
+    "remove forced CUDA transfer; numerical model unchanged"
+  ],
+  "tracker_wall_s": 2.1779360000000003,
+  "neural_inference": true,
+  "output_sha256": "82bd4d54950409d6fd3056bab739343e2cdcdcdfba9b173f24168e196cc675df",
+  "geometry_valid_fraction": 0.625,
+  "note": "Raw tracker trial; geometry_valid is not visibility. Filled feature depths are not measured depths."
+}

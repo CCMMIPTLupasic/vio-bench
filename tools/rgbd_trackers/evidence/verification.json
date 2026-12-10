@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-10",
+  "targeted_tests": {
+    "passed": 25,
+    "failed": 0
+  },
+  "full_suite": {
+    "passed": 31,
+    "failed": 1,
+    "failure": "methods/dbafusion/tests/test_scripts.py::test_patch_build",
+    "reason": "pre-existing fixture omits thirdparty/lietorch/lietorch/include/dispatch.h"
+  },
+  "soft_cli_invalid_power_rejected": true,
+  "CPU_pretrained_trials": [
+    "scene",
+    "delta"
+  ],
+  "GPU_jobs": 0,
+  "native_VIO_run": false,
+  "APE_measured": false,
+  "independent_review": "passed after package isolation and nonfluent train fixes"
+}

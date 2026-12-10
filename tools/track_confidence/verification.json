@@ -1,6 +1,6 @@
 {
   "cpu_test_exit": 0,
-  "cpu_test_output": "..............                                                           [100%]\n14 passed in 0.64s",
+  "cpu_test_output": "25 passed; tools/track_confidence + tools/rgbd_trackers",
   "CLI_verification": {
     "help": {
       "exit_code": 0
@@ -85,5 +85,6 @@
     "temporal_depth.py": "b713fc37bdaeccf3c78df4a74f2ec4e94ca4e0c97d776e1df720bf7ecf901e7d",
     "leap_stereo.py": "fdfbaa10736dee2b62016df0debeaa716b8becc9f169b4b12bde8475ad3c8731"
   },
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "latest_verification": "../rgbd_trackers/evidence/verification.json"
 }

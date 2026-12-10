@@ -1,0 +1,16 @@
+{
+  "status": "unvalidated, matched-cache candidates",
+  "scope": "missing-birth",
+  "required_shared_inputs": ["frames", "source queries", "registered depth", "confidence-bearing track cache", "seeds", "BA settings"],
+  "variants": [
+    {"name": "record-control", "argv": ["--record-track-confidence"]},
+    {"name": "soft-linear", "argv": ["--track-depth-confidence-mode", "soft", "--track-depth-confidence-power", "1"]},
+    {"name": "threshold-030", "argv": ["--track-depth-confidence-min", "0.3"]},
+    {"name": "threshold-050", "argv": ["--track-depth-confidence-min", "0.5"]},
+    {"name": "threshold-070", "argv": ["--track-depth-confidence-min", "0.7"]},
+    {"name": "threshold-090", "argv": ["--track-depth-confidence-min", "0.9"]}
+  ],
+  "dataset_families": ["ROVER", "M3ED", "Rosario", "TerraSentia", "FoMo summer", "FoMo winter"],
+  "GPU_jobs_launched": 0,
+  "APE_measured": false
+}

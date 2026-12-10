@@ -43,6 +43,19 @@ class IntegrationTests(unittest.TestCase):
         for got,want in zip(off.rows(*args,frame=1),reference.rows(*args,frame=1)):
             torch.testing.assert_close(got,want,rtol=0,atol=0)
 
+    def test_soft_confidence_multiplies_final_robust_precision_only(self):
+        maps=np.ones((12,12))*10;precision=np.ones((12,12))*4
+        depth=self.depth.TrackedDepth(lambda frame:(maps,precision))
+        bank=ConfidenceBank(0.,mode='soft');depth.confidence_filter=bank
+        bank.record(np.array([0,1]),np.array([1]),np.ones((1,2,2)),np.array([[.2,.4]]),prediction=1)
+        visual=torch.ones(1,2,2,1)
+        args=(torch.eye(4).repeat(1,2,1,1),torch.ones(1,2,3,1,1),torch.ones(1,2,4),torch.ones(1,2,2),visual,torch.zeros(2,dtype=torch.long),torch.ones(2,dtype=torch.long),torch.arange(2))
+        reference=self.depth.TrackedDepth(lambda f:(maps,precision))
+        original=reference.rows(*args,frame=1,birth_weights=torch.tensor([0.,1.]))
+        actual=depth.rows(*args,frame=1,birth_weights=torch.tensor([0.,1.]))
+        torch.testing.assert_close(actual[-1].flatten(),original[-1].flatten()*torch.tensor([.2,1.]),rtol=1e-6,atol=1e-6)
+        for got,want in zip(actual[:-1],original[:-1]):torch.testing.assert_close(got,want,rtol=0,atol=0)
+
     def args(self,tracker='cotracker3',capture=True):
         asl=self.root/'asl';(asl/'mav0/cam0').mkdir(exist_ok=True,parents=True)
         (asl/'intrinsics.yaml').write_text('fx: 1\n');(asl/'mav0/cam0/data.csv').write_text('0,0.png\n')

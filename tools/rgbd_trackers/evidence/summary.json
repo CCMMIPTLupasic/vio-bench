@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-10",
+  "scope": "Pretrained raw tracker CPU smoke; not VIO/APE or tracker accuracy ranking",
+  "frames": 10,
+  "queries": 8,
+  "duration_s": 2.667437,
+  "model_resolution": [
+    384,
+    512
+  ],
+  "GT_inputs": false,
+  "GPU_jobs": 0,
+  "source_points": "Shi-Tomasi; not matched SuperPoint",
+  "depth_fill": "explicit nearest network input fill; raw holes retained",
+  "measured_depth_fraction": 0.6457574652777778,
+  "runs": [
+    {
+      "tracker": "scene",
+      "status": "inference_passed",
+      "tracker_wall_s": 2.1779360000000003,
+      "geometry_valid_fraction": 0.625,
+      "visibility_head": false,
+      "confidence_head": false,
+      "input_sha256": "09df2a6cac84bf528aacc53c942555cd752ccddce3d08b301253115ee6b8162c",
+      "checkpoint_sha256": "7dad8d8647b89daee835d81dc59b13331ded0729127f423875ca6ace06673351",
+      "output_sha256": "82bd4d54950409d6fd3056bab739343e2cdcdcdfba9b173f24168e196cc675df",
+      "upstream_commit": "826a1decc38eeeb417cae48c090fc3c7652d7a43"
+    },
+    {
+      "tracker": "delta",
+      "status": "inference_passed",
+      "tracker_wall_s": 6.472501208,
+      "geometry_valid_fraction": 0.6375,
+      "visibility_head": true,
+      "confidence_head": true,
+      "input_sha256": "09df2a6cac84bf528aacc53c942555cd752ccddce3d08b301253115ee6b8162c",
+      "checkpoint_sha256": "7da306765904ec0b02e9cc8a33406250818680a1ad0b63384ae73cd58d4ef6cc",
+      "output_sha256": "2374614c4cbd1d24df4c203fe0bc57d8d2ccc0532f123ee3288fa478a0e99906",
+      "upstream_commit": "3367cda1c74d19e73296165f9826b213211678dd"
+    }
+  ],
+  "soft_CT3": {
+    "implemented": true,
+    "mode": "multiply final robust depth precision by c**power",
+    "default_power": 1,
+    "thresholds": [
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "APE_measured": false
+  },
+  "full_suite_note": "DBA-Fusion test_patch_build has a pre-existing missing dispatch.h fixture; see full-pytest.txt"
+}

@@ -8,7 +8,8 @@ import numpy as np
 
 def requested(args):
     return bool(getattr(args,'record_track_confidence',False) or
-                getattr(args,'track_depth_confidence_min',None) is not None)
+                getattr(args,'track_depth_confidence_min',None) is not None or
+                getattr(args,'track_depth_confidence_mode','threshold')=='soft')
 
 
 def validate_options(args):
@@ -18,8 +19,10 @@ def validate_options(args):
     if getattr(args,'track_image_refine',False):
         raise ValueError('Confidence association with image-refined coordinates is not qualified')
     threshold=getattr(args,'track_depth_confidence_min',None)
-    if threshold is not None:
-        ConfidenceBank(threshold,scope=args.track_depth_confidence_scope)
+    mode=getattr(args,'track_depth_confidence_mode','threshold')
+    if threshold is not None or mode=='soft':
+        ConfidenceBank(0. if threshold is None else threshold,scope=args.track_depth_confidence_scope,
+                       mode=mode,power=getattr(args,'track_depth_confidence_power',1.))
         if args.depth_source!='registered' or args.rgbd_depth_observations!='tracked':
             raise ValueError('Confidence depth gate requires registered tracked-depth observations')
 
@@ -33,11 +36,13 @@ def track_cache_identity(identity,args):
 def configure_slam(slam,args):
     if not requested(args):return
     threshold=getattr(args,'track_depth_confidence_min',None)
+    mode=getattr(args,'track_depth_confidence_mode','threshold');enabled=threshold is not None or mode=='soft'
     bank=ConfidenceBank(0. if threshold is None else threshold,
-                        scope=getattr(args,'track_depth_confidence_scope','missing-birth'))
-    bank.summary['applied_to_depth']=threshold is not None
+                        scope=getattr(args,'track_depth_confidence_scope','missing-birth'),
+                        mode=mode,power=getattr(args,'track_depth_confidence_power',1.))
+    bank.summary['applied_to_depth']=enabled
     slam.track_confidence=bank;slam.frontend_stats['track_confidence']=bank.summary
-    if threshold is not None:slam.tracked_depth.confidence_filter=bank
+    if enabled:slam.tracked_depth.confidence_filter=bank
 
 
 def predict_with_confidence(predictor, video, queries, backward_tracking):
@@ -87,18 +92,33 @@ class ConfidenceBank:
     Counts are BA-row events, potentially repeated, not independent samples.
     Missing/outdated/pixel-mismatched confidence never becomes confidence=1.
     """
-    def __init__(self,min_confidence,*,scope='missing-birth',retain_frames=128,pixel_tolerance=1e-3):
+    def __init__(self,min_confidence,*,scope='missing-birth',retain_frames=128,pixel_tolerance=1e-3,mode='threshold',power=1.):
         if not np.isfinite(min_confidence) or not 0<=min_confidence<=1:
             raise ValueError('Confidence threshold must be finite in [0,1]')
         if scope not in ('missing-birth','all') or not isinstance(retain_frames,int) or retain_frames<1:
             raise ValueError('Invalid confidence scope or retention')
         if not np.isfinite(pixel_tolerance) or pixel_tolerance<0:raise ValueError('Invalid pixel tolerance')
+        if mode not in ('threshold','soft') or not np.isfinite(power) or power<=0:
+            raise ValueError('Confidence mode must be threshold/soft and power positive finite')
+        self.mode=mode;self.power=float(power)
         self.threshold=float(min_confidence);self.scope=scope;self.retain_frames=retain_frames
         self.pixel_tolerance=pixel_tolerance;self.frames={};self.prediction=-1
-        self.summary=dict(schema=1,min_confidence=self.threshold,scope=scope,retain_frames=retain_frames,
+        self.summary=dict(schema=1,min_confidence=self.threshold,scope=scope,retain_frames=retain_frames,mode=mode,power=self.power,
             semantics='CT3 12px-classifier score, not calibrated geometric precision',
             recorded_observations=0,peak_retained_frames=0,candidate_rows=0,gated_rows=0,admitted_rows=0,
             rejected_missing=0,rejected_coordinate_mismatch=0,rejected_invalid=0,rejected_low=0)
+
+    def precision_multipliers(self,scores):
+        """Apply after filter_rows: missing scores have already been masked out.
+
+        NaN also denotes ungated birth-depth rows, whose precision stays intact.
+        Scale the final robust precision, never the residual/Jacobians or Huber.
+        """
+        scores=np.asarray(scores);weights=np.ones(scores.shape,dtype=float)
+        if self.mode=='soft':
+            valid=np.isfinite(scores)&(scores>=0)&(scores<=1)
+            weights[valid]=scores[valid]**self.power
+        return weights
 
     def record(self,points,frames,xy,confidence,*,prediction):
         points=np.asarray(points);frames=np.asarray(frames);xy=np.asarray(xy);confidence=np.asarray(confidence)

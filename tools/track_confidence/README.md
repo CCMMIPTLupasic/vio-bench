@@ -41,6 +41,7 @@ Append these options to an otherwise unchanged qualified SP+CT3 command:
 | --- | --- |
 | Record-only control | `--record-track-confidence --save-front-cache` |
 | Candidate | `--track-depth-confidence-min 0.9 --track-depth-confidence-scope missing-birth` |
+| Soft weight | `--track-depth-confidence-mode soft --track-depth-confidence-power 1` |
 | Broader ablation | `--track-depth-confidence-min 0.9 --track-depth-confidence-scope all` |
 
 Both require `--tracker cotracker3 --track-filter common`. Depth gating additionally
@@ -48,6 +49,18 @@ requires `--depth-source registered --rgbd-depth-observations tracked`.
 Image-coordinate refinement is rejected until its confidence association is
 qualified. `--record-track-confidence` alone does not write disk caches:
 use the existing `--save-front-cache` option for that.
+
+In soft mode the **final robust depth precision** is multiplied by
+`confidence ** power` (positive, configurable; default 1). Residuals, Jacobians,
+the original depth precision cap and Huber normalization are preserved. A minimum
+threshold can optionally be combined with soft weighting; omitted minimum means
+0. Confidence 0 gives zero factor weight. The scope remains `missing-birth`
+unless explicitly changed to `all`. Missing/invalid/pixel-mismatched confidence
+still rejects eligible observations; unqueried birth-depth observations retain
+their original precision. `comparison-policies.json` defines the record-only
+control, soft linear candidate and four thresholds .3/.5/.7/.9. All reuse one
+confidence-bearing measurement cache, with separate output directories and the
+same frame/query/depth configuration. These are presets, not measured winners.
 
 For native BA replay, retain the same dataset, frame range, seeds, depth settings
 and source queries. Both variants read the **new** track cache:

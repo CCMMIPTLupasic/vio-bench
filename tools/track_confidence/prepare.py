@@ -79,6 +79,11 @@ def patch_depth(s):
     s=replace(s,"        self.latest['birth_depth_available']=birth_available",
         """        self.latest['birth_depth_available']=birth_available
         if confidence_filter is not None:self.latest['tracker_confidence']=confidence_scores""")
+    anchor='        effective=torch.where(mask,prec*robust,torch.zeros_like(prec))'
+    s=replace(s,anchor,anchor+'''
+        if confidence_filter is not None:
+            multipliers=confidence_filter.precision_multipliers(confidence_scores)
+            effective=effective*torch.as_tensor(multipliers,device=pred.device,dtype=pred.dtype)''')
     return s
 
 
@@ -89,6 +94,8 @@ def patch_runner(s,project_root):
         '''    ap.add_argument('--record-track-confidence',action='store_true',help='Expose/cache raw CoTracker3 confidence; no visual-weight change')
     ap.add_argument('--track-depth-confidence-min',type=float,default=None,help='Opt-in target-depth gate; score is not calibrated geometric precision')
     ap.add_argument('--track-depth-confidence-scope',choices=('missing-birth','all'),default='missing-birth')
+    ap.add_argument('--track-depth-confidence-mode',choices=('threshold','soft'),default='threshold',help='Soft multiplies final robust depth precision by confidence**power')
+    ap.add_argument('--track-depth-confidence-power',type=float,default=1.)
     a = ap.parse_args()''')
     s=replace(s,"    if a.depth_source == 'registered':\n        # Keep the early",'''    from confidence_depth import validate_options
     validate_options(a)

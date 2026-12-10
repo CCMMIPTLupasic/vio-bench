@@ -49,6 +49,21 @@ class CaptureTests(unittest.TestCase):
 
 
 class BankTests(unittest.TestCase):
+    def test_soft_precision_scales_scores_without_fabricating_missing_values(self):
+        bank=ConfidenceBank(0.,mode='soft',power=2.)
+        np.testing.assert_allclose(bank.precision_multipliers(np.array([.2,.5,1.,np.nan])),[.04,.25,1.,1.])
+        for power in [0.,-1.,float('nan')]:
+            with self.assertRaises(ValueError):ConfidenceBank(0.,mode='soft',power=power)
+
+    def test_soft_mode_requests_capture_and_gate_without_threshold(self):
+        args=SimpleNamespace(tracker='cotracker3',track_filter='common',track_depth_confidence_min=None,
+            record_track_confidence=False,track_depth_confidence_mode='soft',track_depth_confidence_power=1.,
+            track_depth_confidence_scope='missing-birth',depth_source='registered',rgbd_depth_observations='tracked')
+        validate_options(args);slam=SimpleNamespace(frontend_stats={},tracked_depth=SimpleNamespace())
+        configure_slam(slam,args)
+        self.assertIs(slam.tracked_depth.confidence_filter,slam.track_confidence)
+        self.assertIn('track_confidence',track_cache_identity({},args))
+
     def test_explicit_policy_and_cache_contract(self):
         args=SimpleNamespace(tracker='cotracker3',track_filter='common',track_depth_confidence_min=None,
             record_track_confidence=False,track_depth_confidence_scope='missing-birth',

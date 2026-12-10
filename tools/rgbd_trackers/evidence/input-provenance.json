@@ -1,0 +1,26 @@
+{
+  "source": "/Users/higz/higz/reports/vio-new-inputs-20261209/fomo-mini.npz",
+  "source_sha256": "5f624e98debd4c2468947a881871b5f2f01e1d71ff3777806fe94c86a449af18",
+  "frames": 10,
+  "duration_s": 2.667437,
+  "queries": 8,
+  "source_points": "Shi-Tomasi CPU smoke; not a matched SuperPoint comparison",
+  "image_channels": "saved grayscale repeated in RGB channels",
+  "depth": "SGBM with independent left-right check; holes retained as zero",
+  "stereo_settings": {
+    "minDisparity": 0,
+    "numDisparities": 128,
+    "blockSize": 5,
+    "P1": 200,
+    "P2": 800,
+    "uniquenessRatio": 10,
+    "speckleWindowSize": 100,
+    "speckleRange": 2,
+    "disp12MaxDiff": 1,
+    "mode": 2
+  },
+  "measured_depth_fraction": 0.6457574652777778,
+  "CPU_wall_s": 1.35910525,
+  "GPU_jobs": 0,
+  "GT_inputs": false
+}
