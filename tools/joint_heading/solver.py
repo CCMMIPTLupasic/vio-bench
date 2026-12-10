@@ -1,0 +1,134 @@
+"""Bounded raw-factor reference BA. Recomputed prefixes use original priors only.
+
+No accelerometer or finished-pose measurement factors. The seed is initialization,
+not an independent observation. Curvature is nominal and may be unavailable.
+"""
+import time
+import numpy as np
+from scipy import linalg,sparse
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation
+from .geometry import pixel_covariance,initialize_points,marginal_covariance
+from .gyro import Gyro,heading_residual,heading_noise_variance
+
+
+def robust(r,delta):
+    a=np.abs(r)
+    return np.sign(r)*np.sqrt(np.where(a<=delta,r*r,2*delta*a-delta**2))
+
+
+def solve(packet,cfg,mode='bias',seed=None):
+    if mode not in ('visual','fixed','bias','bias_gain'):raise ValueError('Unknown optimizer mode')
+    started=time.perf_counter();p=packet;F=len(p.timestamps_s)
+    if F<2 or F>cfg.max_frames:raise ValueError('Reference prefix frame bound exceeded')
+    allids=sorted(set(p.point_ids.tolist()))[:cfg.max_points];rows=[];Cs=[];depth_weights=[]
+    for i,pid in enumerate(p.point_ids):
+        if pid not in allids:continue
+        c=float(p.confidence[i]);query=bool(p.is_query[i])
+        if not query and np.isfinite(c) and c<cfg.confidence_min:continue
+        C=pixel_covariance(p.data.get('pixel_covariance',None)[i] if 'pixel_covariance' in p.data else None,c,cfg.pixel_sigma,cfg.confidence_power,cfg.confidence_mode,query)
+        if C is None:continue
+        rows.append(i);Cs.append(C)
+        depth_weights.append(1. if query or np.isnan(c) else c**cfg.depth_confidence_power)
+    rows=np.asarray(rows,int)
+    ids=sorted(set(p.point_ids[rows].tolist()));P=len(ids)
+    if P<cfg.min_points:raise ValueError('Insufficient supported visual points')
+    mapping={pid:i for i,pid in enumerate(ids)};obsid=np.array([mapping[x] for x in p.point_ids[rows]],int)
+    frames=p.obs_frame[rows];uv=p.uv[rows];rho=p.rho[rows];precision=p.rho_precision[rows]*np.array(depth_weights)
+    ambiguous=p.data.get('depth_ambiguous',np.zeros(len(p.uv),bool))[rows]
+    precision=np.where(ambiguous,0,precision);depth=precision>0
+    gradients=p.data.get('depth_gradient',np.zeros_like(p.uv))[rows]
+    initial=initialize_points(p.seed_Twc,p.intrinsics,frames,p.point_ids[rows],uv,rho,precision,cfg.nominal_initial_depth_m)
+    P0=np.array([initial[pid] for pid in ids]);pose_end=6*(F-1);point_end=pose_end+3*P
+    estimate=mode in ('bias','bias_gain');gain_est=mode=='bias_gain';D=point_end+3*F*estimate+gain_est
+    x0=np.zeros(D);lower=np.full(D,-np.inf);upper=np.full(D,np.inf)
+    if estimate:lower[point_end:point_end+3*F]=-cfg.bias_bound_rad_s;upper[point_end:point_end+3*F]=cfg.bias_bound_rad_s
+    if gain_est:lower[-1]=-cfg.gain_bound-cfg.gain_prior_mean;upper[-1]=cfg.gain_bound-cfg.gain_prior_mean
+    b0=np.asarray(cfg.bias_prior_mean,float)
+    gyro=None;intervals=[];Rbc=np.asarray(p.metadata['T_body_camera'])[:3,:3];up=p.metadata['up_world'];forward=p.metadata['forward_body']
+    if mode!='visual':
+        gyro=Gyro(p.gyro_timestamps_s,p.gyro_omega_rad_s,cfg.gyro_max_gap_s,cfg.imu_time_offset_s)
+        for k in range(F-1):
+            a,b=p.timestamps_s[k:k+2];dt,w,latest=gyro.samples(a,b)
+            mat,_=gyro.integrate(a,b,b0,cfg.gain_prior_mean)
+            try:variance=heading_noise_variance(p.seed_Twc[k,:3,:3],mat,Rbc,up,forward,cfg.gyro_noise_density,cfg.rotation_floor_rad,b-a)
+            except ValueError:continue # Input degeneracy only; factor membership is frozen.
+            intervals.append((k,dt,w,np.sqrt(variance),latest))
+    chol=np.linalg.cholesky(np.array(Cs));whitener=np.linalg.inv(chol)
+
+    def decode(x):
+        T=p.seed_Twc.copy();d=x[:pose_end].reshape(F-1,6)
+        T[1:,:3,:3]=T[1:,:3,:3]@Rotation.from_rotvec(d[:,:3]).as_matrix();T[1:,:3,3]+=d[:,3:]
+        points=P0+x[pose_end:point_end].reshape(P,3)
+        bias=np.tile(b0,(F,1))+(x[point_end:point_end+3*F].reshape(F,3) if estimate else 0)
+        gain=cfg.gain_prior_mean+(x[-1] if gain_est else 0)
+        return T,points,bias,gain
+
+    def residual(x,priors=True):
+        T,points,bias,gain=decode(x)
+        local=np.einsum('nji,nj->ni',T[frames,:3,:3],points[obsid]-T[frames,:3,3])
+        z=np.maximum(local[:,2],cfg.z_min_m);pred=local[:,:2]/z[:,None]*np.diag(p.intrinsics)[:2]+p.intrinsics[:2,2]
+        ru=pred-uv;pix=np.einsum('nij,nj->ni',whitener,ru)
+        rd=(1/z[depth]-rho[depth]-np.sum(gradients[depth]*ru[depth],axis=1))*np.sqrt(precision[depth])
+        barrier=np.maximum(0,cfg.z_min_m-local[:,2])/cfg.z_min_m
+        pieces=[robust(pix,cfg.huber_sigma).ravel(),robust(rd,cfg.huber_sigma),barrier]
+        for k,dt,w,sigma,_ in intervals:
+            delta=np.eye(3)
+            for mat in Rotation.from_rotvec((w-bias[k])/(1+gain)*dt[:,None]).as_matrix():delta=delta@mat
+            # Trial degeneracy is an explicit optimizer failure, never zero residual.
+            gr=heading_residual(T[k,:3,:3],T[k+1,:3,:3],delta,Rbc,up,forward)/sigma
+            pieces.append(np.atleast_1d(robust(gr,cfg.huber_sigma)))
+        if priors and estimate:
+            pieces.append((bias[0]-b0)/cfg.bias_prior_sigma)
+            pieces.append(((bias[1:]-bias[:-1])/(cfg.bias_walk*np.sqrt(np.diff(p.timestamps_s))[:,None])).ravel())
+        if priors and gain_est:pieces.append(np.atleast_1d((gain-cfg.gain_prior_mean)/cfg.gain_prior_sigma))
+        return np.concatenate(pieces)
+
+    # Exact structural sparsity, including source uncertainty through world points.
+    ndata=len(residual(x0,False));nres=len(residual(x0));pattern=sparse.lil_matrix((nres,D),dtype=int)
+    M=len(rows);drows=np.flatnonzero(depth)
+    for i,(frame,pid) in enumerate(zip(frames,obsid)):
+        rr=[2*i,2*i+1,2*M+len(drows)+i]
+        if depth[i]:rr.append(2*M+int(np.searchsorted(drows,i)))
+        cols=list(range(pose_end+3*pid,pose_end+3*pid+3))
+        if frame>0:cols+=list(range(6*(frame-1),6*frame))
+        pattern[np.ix_(rr,cols)]=1
+    start=2*M+len(drows)+M
+    for j,(k,*_) in enumerate(intervals):
+        cols=[]
+        for f in (k,k+1):
+            if f>0:cols+=list(range(6*(f-1),6*f))
+        if estimate:cols+=list(range(point_end+3*k,point_end+3*k+3))
+        if gain_est:cols+=[D-1]
+        pattern[start+j,cols]=1
+    r=start+len(intervals)
+    if estimate:
+        pattern[r:r+3,point_end:point_end+3]=np.eye(3,dtype=int);r+=3
+        for k in range(F-1):
+            pattern[r:r+3,point_end+3*k:point_end+3*k+3]=np.eye(3,dtype=int)
+            pattern[r:r+3,point_end+3*(k+1):point_end+3*(k+1)+3]=np.eye(3,dtype=int);r+=3
+    if gain_est:pattern[r,D-1]=1
+    before=residual(x0);fit=least_squares(residual,x0,jac_sparsity=pattern.tocsr(),bounds=(lower,upper),x_scale='jac',max_nfev=cfg.max_nfev,ftol=1e-7,xtol=1e-7,gtol=1e-7)
+    T,points,bias,gain=decode(fit.x)
+    covariance,status=(marginal_covariance(fit.jac,np.arange(D),cfg.covariance_rcond) if D<=cfg.max_covariance_dimension else (None,'dimension_limit'))
+    J=fit.jac.toarray() if sparse.issparse(fit.jac) else fit.jac
+    calinfo=np.zeros((4 if gain_est else 3,)*2);calrank=0
+    if estimate and intervals:
+        # Data-only tangent diagnostic for one common bias + optional gain.
+        # It is not a claim that every RW bias node is independently observable.
+        Jn=J[:ndata,:point_end];Jb=J[:ndata,point_end:point_end+3*F].reshape(ndata,F,3).sum(1)
+        if gain_est:Jb=np.column_stack([Jb,J[:ndata,-1]])
+        scale=np.r_[np.full(3,cfg.bias_prior_sigma),[cfg.gain_prior_sigma] if gain_est else []]
+        Jb=Jb*scale
+        projected=Jb-linalg.blas.dgemm(1.,Jn,linalg.lstsq(Jn,Jb,cond=cfg.covariance_rcond)[0])
+        calinfo=linalg.blas.dgemm(1.,projected,projected,trans_a=True);values=linalg.eigvalsh(calinfo)
+        calrank=int(np.sum(values>max(cfg.min_calibration_information,values[-1]*1e-8)))
+    hit_bounds=bool(np.any(fit.x-lower<1e-6)|np.any(upper-fit.x<1e-6))
+    birth_missing=sum(not np.any((p.point_ids==pid)&p.is_query&(p.rho_precision>0)) for pid in ids)
+    return dict(success=bool(fit.success and np.isfinite(fit.x).all()),message=fit.message,poses=T,points=points,point_ids=np.array(ids),bias=bias,gain=float(gain),
+        objective_before=float(.5*before@before),objective_after=float(fit.cost),nfev=int(fit.nfev),used_points=P,used_observations=M,
+        points_without_birth_depth=int(birth_missing),gyro_factors=len(intervals),nominal_confidence_rows=int(np.sum(~np.isfinite(p.confidence[rows])&~p.is_query[rows])),
+        covariance=covariance,covariance_status=status,last_pose_indices=list(range(6*(F-2),6*(F-1))),calibration_start=point_end,
+        calibration_data_information=calinfo,calibration_data_rank=calrank,calibration_observability_scope='data-only common-bias tangent after pose/point elimination, not per-node RW observability',
+        bounds_reached=hit_bounds,max_gyro_time_used_s=max([r[-1] for r in intervals],default=None),CPU_s=time.perf_counter()-started,
+        initial_prior_reused_as_original=True,posterior_recycled=False,mode=mode)
