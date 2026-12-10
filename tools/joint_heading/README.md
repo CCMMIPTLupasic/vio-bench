@@ -1,5 +1,34 @@
 # Joint visual + gyro-heading: CPU reference
 
+## Совместная модель скрытого heading (10.12.2026)
+
+`angular_joint.py` отдельно проверяет шум обоих угловых сигналов: скрытые
+heading, gyro bias, общий visual drift и постоянный angular gain. Это
+диагностическая модель записанных потоков; она не заменяет raw BA ниже.
+Поддерживаются отдельные режимы шума heading и increments, Student-t и
+совместная маргинальная Gauss–Newton covariance. Robust covariance использует
+замороженные IRLS веса; её калибровка не предполагается.
+
+Исследование и сопоставление со статьями:
+[angular-fusion-literature](../../docs/research/2026-12-10-angular-fusion-literature.md).
+Воспроизводимый CPU Monte Carlo без датасетов и inference:
+
+```bash
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+python -m tools.joint_heading.night_study --out runs/angular-night \
+  --seeds 500 --samples 480 --max-seconds 21600
+```
+
+500 seeds × 6 сценариев × 7 моделей. `progress.json` содержит PID и счётчик,
+`trials/` — результаты включая отказы, `summary.json` и `RESULTS.md` — сводки,
+`complete.json` — завершение/лимит. Лимит проверяется между ограниченными
+trials и может быть превышен на длительность одного trial. Повтор той же команды
+продолжает незавершённые jobs, проверяя source hashes и весь протокол.
+Synthetic quality берётся из генератора шума, это не CT3 confidence.
+
+Общий bias и visual drift по двум сигналам могут быть неоднозначны. Небольшой
+residual и численная сходимость сами по себе не доказывают правильную калибровку.
+
 Экспериментальный решатель по сырым пиксельным, depth- и gyro-факторам.
 Общие переменные: позы камеры, 3D-точки, медленно меняющийся bias гироскопа;
 в `bias_gain` дополнительно постоянная ошибка масштаба угловой скорости.

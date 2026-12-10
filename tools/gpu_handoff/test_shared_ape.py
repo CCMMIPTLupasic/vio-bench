@@ -27,5 +27,14 @@ class APETests(unittest.TestCase):
         b=a.copy();b[1,0]=0
         with self.assertRaises(ValueError):compare(a,{'duplicate':b},.02,0.)
 
+    def test_long_route_alignment_preserves_known_se3_without_fp_warnings(self):
+        t=np.linspace(0,120,1191)
+        xyz=np.column_stack([800*t/120,20*np.sin(t/10),10*np.cos(t/7)])
+        rotation=np.array([[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]])
+        est=np.einsum('ij,nj->ni',rotation,xyz)+[10.,20.,30.]
+        with np.errstate(all='raise'):
+            result=compare(np.column_stack([t,xyz]),{'est':np.column_stack([t,est])},1e-8,0.)
+        self.assertLess(result['variants']['est']['ape_rmse_m'],1e-9)
+
 
 if __name__=='__main__':unittest.main()

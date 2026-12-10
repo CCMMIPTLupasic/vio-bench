@@ -30,10 +30,12 @@ def compare(gt,estimates,max_diff,t_offset):
     target=gt[shared,1:4];target_mean=target.mean(0);variants={}
     for label,a in associations.items():
         est=arrays[label][[a[i] for i in shared],1:4];est_mean=est.mean(0)
-        u,_,vt=np.linalg.svd((est-est_mean).T@(target-target_mean))
+        # Explicit contraction avoids spurious Accelerate BLAS floating-point
+        # flags on long N-by-3 arrays (NumPy 2 / macOS). Same SE3 objective.
+        u,_,vt=np.linalg.svd(np.einsum('ni,nj->ij',est-est_mean,target-target_mean))
         if np.linalg.det(vt.T@u.T)<0:vt[-1]*=-1
         rotation=vt.T@u.T;translation=target_mean-rotation@est_mean
-        errors=np.linalg.norm(est@rotation.T+translation-target,axis=1)
+        errors=np.linalg.norm(np.einsum('ij,nj->ni',rotation,est)+translation-target,axis=1)
         variants[label]=dict(ape_rmse_m=float(np.sqrt(np.mean(errors**2))),ape_median_m=float(np.median(errors)),
             matched_before_common=len(a),estimate_samples=len(arrays[label]),rotation=rotation.tolist(),translation_m=translation.tolist())
     return dict(schema=1,metric='position APE, SE3 alignment per variant on identical GT support',alignment_scale=1.,
