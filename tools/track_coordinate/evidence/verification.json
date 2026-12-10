@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-10",
+  "GPU_jobs": 0,
+  "GPU_host_contact": false,
+  "CUDA_execution": false,
+  "new_neural_inference": false,
+  "targeted_tests": 67,
+  "full_suite": {
+    "passed": 73,
+    "failed": 1,
+    "existing_failure": "DBA-Fusion test_patch_build fixture lacks dispatch.h"
+  },
+  "native_integration": "CPU actual patched BA prefix with projection input double, actual depth sampling and confidence association; full CUDA/ABI untested",
+  "synthetic": {
+    "observations": 9,
+    "accepted": 9,
+    "expected_image_delta_px": [
+      -3,
+      2
+    ],
+    "measured_median_px": [
+      -3.0008277893066406,
+      1.9992790222167969
+    ]
+  },
+  "saved_images": {
+    "reference": "existing SceneTracker CPU output, not CT3",
+    "observations": 72,
+    "accepted": 0,
+    "thresholds_unchanged": true,
+    "accuracy_claim": false
+  },
+  "review": "Independent read-only review found4Important issues; RED/GREEN regressions verify fixes, no CUDA re-review",
+  "method_limits": [
+    "finite image-supported block/IRLS, not simultaneous delta CUDA system",
+    "standard registered tracked-depth BA only; frozen GraphVIO/old refiner rejected",
+    "reindexed native buffers require explicit mapping and fail closed",
+    "source ray/depth conditioned; photometric patches translation only",
+    "raw confidence reused only with original association, not recalibrated",
+    "temporal predictor uses only available first admissions; shared images/context limit interpretation"
+  ]
+}

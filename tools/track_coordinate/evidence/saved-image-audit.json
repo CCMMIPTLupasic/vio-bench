@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "GPU_jobs": 0,
+  "frames": 10,
+  "queries": 8,
+  "observations": 72,
+  "accepted": 0,
+  "reasons": {
+    "no_appearance_match": 36,
+    "lk_outside_image_basin": 2,
+    "border_or_nonfinite": 34
+  },
+  "reference": "external raw tracker; not assumed to be CT3",
+  "visibility_available": false,
+  "input_sha256": "09df2a6cac84bf528aacc53c942555cd752ccddce3d08b301253115ee6b8162c",
+  "config_sha256": "c4d8faeb62775859960d48b41eb24c21153bfccfa8acb0ee739c3dde951728a0",
+  "tracks_sha256": "82bd4d54950409d6fd3056bab739343e2cdcdcdfba9b173f24168e196cc675df",
+  "scope": "Image-only audit; zero geometric weight, no depth/pose optimization or native VIO accuracy",
+  "code_sha256": {
+    "audit.py": "9a4a990b4fceb5c31fb14402e7a476559e1023287591b5577b5bd3c8b5016445",
+    "coordinate_image.py": "a90ea617b85c36213cae35aa3571f5b6c42b7da47cbd965d634de11e180c82ee",
+    "coordinate_factor.py": "1bf1f98404083c73f85452d64990a78c090efb26be7730f08827e4ec31d25209",
+    "coordinate_runtime.py": "10ddb829a2ffb8244dd368e55b6b611f0ff218c5191cf7971cd919cf3e61a8ac",
+    "temporal.py": "04bc5813a57f66af45599aece9c77eef02ca2867a36aad3d58ce139c0bf20f0c"
+  },
+  "external_track_binding": "IDs/queries/timestamps; adjacent receipt is not verified by this CLI",
+  "temporal": {
+    "schema": 1,
+    "GPU_jobs": 0,
+    "input_rows": 72,
+    "accepted_rows": 0,
+    "unique_observations": 0,
+    "future_revisions_ignored": 0,
+    "eligible_tracks": 0,
+    "adjacent_pairs": 0,
+    "min_observations": 5,
+    "lag_units": "consecutive selected-camera frame indices, not a fixed duration",
+    "lag1": null,
+    "demeaned_lag1": null,
+    "time_permutation_mean": null,
+    "permutations": 20,
+    "seed": 20261210,
+    "prediction": {
+      "zero_mse": null,
+      "first3_mean_mse": null,
+      "scored_tracks": 0,
+      "scored_observations": 0,
+      "unavailable_future_observations": 0
+    },
+    "status": "insufficient_support",
+    "scope": "first-admitted image-confirmed offsets; not correspondence GT, calibrated uncertainty or VIO improvement",
+    "limits": [
+      "Shared source/target images and matcher errors may correlate.",
+      "Only accepted image matches enter temporal statistics; selection bias remains.",
+      "Raw neural tracks may use future window context; not end-to-end causal proof."
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "jobs": 15,
+  "execution_requested": false,
+  "GPU_jobs": 0,
+  "torch_clearml_imports": false
+}

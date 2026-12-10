@@ -23,6 +23,10 @@ def collect(plan,root):
             elif job['kind']=='evaluation':
                 data=json.loads(Path(job['outputs'][0]).read_text())
                 row.update(common_samples=data['common_samples'],ape_rmse_m={k:v['ape_rmse_m'] for k,v in data['variants'].items()})
+            elif job['kind']=='coordinate-analysis':
+                data=json.loads(Path(job['outputs'][0]).read_text())
+                row.update(coordinate_support=data['status'],eligible_tracks=data['eligible_tracks'],
+                           image_offset_lag1=data['lag1'],image_offset_prediction=data['prediction'])
         records.append(row)
     result=dict(schema=1,jobs=records,all_done=all(r['status']=='done' and not r['logging_error'] for r in records))
     root.mkdir(parents=True,exist_ok=True);(root/'summary.json').write_text(json.dumps(result,indent=2)+'\n')

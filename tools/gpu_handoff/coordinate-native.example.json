@@ -1,0 +1,39 @@
+{
+  "output": "{repo}/runs/native-coordinate-smoke",
+  "raw_python": "{repo}/.venv-trackers/bin/python",
+  "native_python": "/SET/EXISTING_QUALIFIED_ENV/bin/python",
+  "runtime_source": "/SET/QUALIFIED_PROJECT/methods/leapvo",
+  "project_root": "/SET/QUALIFIED_PROJECT",
+  "device": "cuda:0",
+  "cuda_memory_limit_mib": 6000,
+  "timeout_s": 600,
+  "stop_on_failure": true,
+  "clearml_project": "vio-bench/rgbd-tracker-confidence",
+  "raw_trials": [],
+  "native_trials": [
+    {
+      "id": "m3ed-short",
+      "args_file": "{repo}/tools/gpu_handoff/native-args.example.json",
+      "gt": "/SET/GT_MATCHING_OUTPUT_FRAME.txt",
+      "max_diff": 0.02,
+      "t_offset": 0.0
+    }
+  ],
+  "coordinate_variants": [
+    {
+      "name": "patch-coordinate",
+      "config": "{repo}/tools/track_coordinate/patch.json",
+      "policy": "record-control"
+    },
+    {
+      "name": "patch-coordinate-soft",
+      "config": "{repo}/tools/track_coordinate/patch.json",
+      "policy": "soft-linear"
+    },
+    {
+      "name": "patch-coordinate-history-soft",
+      "config": "{repo}/tools/track_coordinate/patch-history.json",
+      "policy": "soft-linear"
+    }
+  ]
+}

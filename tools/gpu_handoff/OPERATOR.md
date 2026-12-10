@@ -23,3 +23,9 @@ Known existing full-suite failure: DBA-Fusion `test_patch_build` fixture lacks
 `thirdparty/lietorch/lietorch/include/dispatch.h`. Do not spend this GPU session
 repairing that unrelated test. CUDA execution/target driver compatibility was
 not verified during preparation.
+
+Coordinate extension: use `coordinate-native.example.json`, read
+`../track_coordinate/README.md`, keep baseline noise/Huber fixed. Do not repair
+reindexed-frame mapping or switch to frozen GraphVIO silently to get a run.
+Return rejection/support reasons as well as APE. Coordinate CPU audit is separate
+from native VIO, and history uses image-only offsets, never fitted residuals.

@@ -28,6 +28,21 @@ class PlanTests(unittest.TestCase):
             soft=next(j for j in native if j['id'].endswith('soft-linear'))
             self.assertIn('soft',soft['argv']);self.assertIn('--track-depth-confidence-power',soft['argv'])
             self.assertEqual(plan[-1]['kind'],'evaluation');self.assertEqual(len(plan[-1]['dependencies']),7)
+            coordinate=root/'coordinate.json';coordinate.write_text('{}')
+            cfg['coordinate_variants']=[dict(name='image',config=str(coordinate),policy='record-control'),
+                                        dict(name='image-soft',config=str(coordinate),policy='soft-linear')]
+            extended=jobs.build_plan(cfg,root)
+            candidates=[j for j in extended if j.get('role')=='coordinate']
+            self.assertEqual(len(candidates),2)
+            for job in candidates:
+                self.assertIn('--track-coordinate-config',job['argv'])
+                self.assertIn(str(coordinate),job['inputs'])
+                self.assertEqual(job['dependencies'],['m3ed-capture'])
+            self.assertEqual(len([j for j in extended if j['kind']=='coordinate-analysis']),2)
+            self.assertIn(str(root/'tools/track_coordinate'),extended[0]['inputs'])
+            self.assertIn(str(coordinate),extended[0]['inputs'])
+            coordinate.write_text('{"depth_huber_sigma":2}')
+            with self.assertRaisesRegex(ValueError,'Huber'):jobs.build_plan(cfg,root)
 
     def test_raw_trials_use_same_input_and_explicit_device(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "search_radius": 20,
+  "patch_radius": 5,
+  "image_basin_radius": 2.0,
+  "min_texture_std": 5.0,
+  "min_eigen_ratio": 0.02,
+  "min_ncc": 0.85,
+  "uniqueness_gap": 0.02,
+  "uniqueness_exclusion": 3.0,
+  "max_fb_px": 0.75,
+  "lk_levels": 2,
+  "photo_weight": 50.0,
+  "correction_precision": 0.01,
+  "history_precision": 0.5,
+  "history_min_samples": 2,
+  "history_samples": 3,
+  "history_frames": 128,
+  "depth_huber_sigma": 3.0
+}

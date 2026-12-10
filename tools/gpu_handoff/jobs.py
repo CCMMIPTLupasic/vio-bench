@@ -41,13 +41,13 @@ def build_plan(config,repo):
         runtime=Path(output)/'native-runtime';source=path(config['runtime_source']);helpers=path(config['project_root'])
         helper_files=[Path(helpers)/'landmarks'/name for name in ('flowcache.py','cams.py')]
         prep=add('prepare-native','prepare',[raw_python,str(repo/'tools/track_confidence/prepare.py'),'--source',source,
-            '--out',runtime,'--project-root',helpers],[source,repo/'tools/track_confidence']+helper_files,[runtime])
+            '--out',runtime,'--project-root',helpers],[source,repo/'tools/track_confidence',repo/'tools/track_coordinate']+helper_files,[runtime])
         prep['work_dir']=str(runtime)
         policies=json.loads((HERE.parent/'track_confidence/comparison-policies.json').read_text())['variants']
         for trial in native:
             name=ident(trial['id']);args_path=Path(path(trial['args_file']));args=json.loads(args_path.read_text())
             if not isinstance(args,list) or not all(isinstance(x,str) for x in args):raise ValueError('Native args_file must be a JSON argv list')
-            reserved={'--out','--tracker','--cache-in','--points-in','--save-front-cache','--record-track-confidence','--cuda-memory-limit-mib','--cache-noise-ablation','--preflight-only'}
+            reserved={'--out','--tracker','--cache-in','--points-in','--save-front-cache','--record-track-confidence','--cuda-memory-limit-mib','--cache-noise-ablation','--preflight-only','--track-coordinate-config'}
             for arg in args:
                 flag=arg.split('=',1)[0]
                 if flag in reserved or flag.startswith('--track-depth-confidence-'):raise ValueError('Managed flag in baseline args: '+flag)
@@ -86,6 +86,36 @@ def build_plan(config,repo):
                         [dest/'traj_tum.txt',dest/'run_stats.json'],[cap['id']])
                 job.update(work_dir=str(dest),role='cached')
                 estimates[label]=str(dest/'traj_tum.txt');dependencies.append(job['id'])
+            coordinate_variants=trial.get('coordinate_variants',config.get('coordinate_variants',[]))
+            policy_by_name={p['name']:p for p in policies}
+            for candidate in coordinate_variants:
+                label=candidate['name']
+                if label in estimates:raise ValueError('Duplicate coordinate variant: '+label)
+                job_id=ident(name+'-'+label)
+                policy_name=candidate.get('policy','soft-linear')
+                if policy_name not in policy_by_name:raise ValueError('Unknown confidence policy: '+policy_name)
+                if any(x.split('=',1)[0] in ('--graph-imu-config','--graph-gyro-config','--track-image-refine') for x in args):
+                    raise ValueError('Coordinate variants require standard BA without old refiner/GraphVIO')
+                profile=path(candidate['config'])
+                profile_data=json.loads(Path(profile).read_text())
+                if not isinstance(profile_data,dict):raise ValueError('Coordinate profile must be a JSON object')
+                if profile_data.get('depth_huber_sigma',3.)!=float(value('--track-depth-huber-sigma') or 3.):
+                    raise ValueError('Coordinate Huber sigma must match the baseline before capture')
+                if profile not in prep['inputs']:
+                    prep['inputs'].append(profile);prep['argv']+=['--coordinate-config',profile]
+                dest=Path(output)/name/label
+                policy_args=[x for x in policy_by_name[policy_name]['argv'] if x!='--record-track-confidence']
+                argv=prefix+['--out',dest,'--tracker','cached','--points-in',capture/'query_points',
+                    '--cache-in',capture/'track_cache','--record-track-confidence','--track-coordinate-config',profile]+policy_args
+                job=add(job_id,'native',argv,input_files+[profile,capture/'query_points',capture/'track_cache'],
+                        [dest/'traj_tum.txt',dest/'run_stats.json',dest/'coordinate_factor'],[cap['id']])
+                job.update(work_dir=str(dest),role='coordinate')
+                estimates[label]=str(dest/'traj_tum.txt');dependencies.append(job['id'])
+                analysis=Path(output)/name/(label+'-analysis')
+                audit=add(ident(job_id+'-temporal'),'coordinate-analysis',
+                    [raw_python,repo/'tools/track_coordinate/temporal.py','--records',dest/'coordinate_factor','--out',analysis/'temporal.json'],
+                    [repo/'tools/track_coordinate',dest/'coordinate_factor'],[analysis/'temporal.json'],[job['id']])
+                audit['work_dir']=str(analysis)
             if trial.get('gt'):
                 target=Path(output)/name/'shared-ape.json';gt=path(trial['gt'])
                 argv=[raw_python,str(repo/'tools/gpu_handoff/shared_ape.py'),'--gt',gt,'--out',target,

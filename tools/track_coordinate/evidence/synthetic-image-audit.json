@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "GPU_jobs": 0,
+  "frames": 10,
+  "queries": 1,
+  "observations": 9,
+  "accepted": 9,
+  "reasons": {
+    "image_supported_coordinate_block": 9
+  },
+  "reference": "external raw tracker; not assumed to be CT3",
+  "visibility_available": false,
+  "input_sha256": "d24b047c52b54884a74d0973aa578bc0dab35642e838099853f50f598a590a2a",
+  "config_sha256": "c4d8faeb62775859960d48b41eb24c21153bfccfa8acb0ee739c3dde951728a0",
+  "tracks_sha256": "8b78fbb448956f62c7b20d3ad9d96b2777848336f1eb0dedf22f265f29caf8a2",
+  "scope": "Image-only audit; zero geometric weight, no depth/pose optimization or native VIO accuracy",
+  "temporal": {
+    "schema": 1,
+    "GPU_jobs": 0,
+    "input_rows": 9,
+    "accepted_rows": 9,
+    "unique_observations": 9,
+    "future_revisions_ignored": 0,
+    "eligible_tracks": 1,
+    "adjacent_pairs": 8,
+    "min_observations": 5,
+    "lag_units": "consecutive selected-camera frame indices, not a fixed duration",
+    "lag1": 1.0,
+    "demeaned_lag1": 0.0,
+    "time_permutation_mean": 0.0,
+    "permutations": 200,
+    "seed": 20261210,
+    "prediction": {
+      "zero_mse": 13.002084029751131,
+      "first3_mean_mse": 0.0,
+      "scored_tracks": 1,
+      "scored_observations": 6,
+      "unavailable_future_observations": 0
+    },
+    "status": "descriptive_support",
+    "scope": "first-admitted image-confirmed offsets; not correspondence GT, calibrated uncertainty or VIO improvement",
+    "limits": [
+      "Shared source/target images and matcher errors may correlate.",
+      "Only accepted image matches enter temporal statistics; selection bias remains.",
+      "Raw neural tracks may use future window context; not end-to-end causal proof."
+    ]
+  }
+}

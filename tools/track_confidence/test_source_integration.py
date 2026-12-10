@@ -28,6 +28,79 @@ class IntegrationTests(unittest.TestCase):
 
     def tearDown(self):self.temp.cleanup()
 
+    def test_real_ba_prefix_corrects_pixel_and_samples_depth_with_original_confidence(self):
+        sys.path.insert(0,str(HERE.parent/'track_coordinate'))
+        from coordinate_runtime import CoordinateRuntime
+        from coordinate_image import Config
+        import cv2
+        rng=np.random.default_rng(42)
+        image=cv2.GaussianBlur(rng.integers(40,190,(112,112),dtype=np.uint8),(3,3),.6)
+        target_image=cv2.warpAffine(image,np.array([[1.,0,4.],[0,1.,-3.]]),(112,112))
+        maps=np.full((112,112),.2);maps[51:54,58:61]=.5;maps[50,62]=.7
+        depth=self.depth.TrackedDepth(lambda frame:(maps,np.full_like(maps,100.)))
+        bank=ConfidenceBank(0.,scope='all',mode='soft')
+        bank.record(np.array([0]),np.array([1]),np.array([[[62.,50.]]]),np.array([[.5]]),prediction=2)
+        depth.confidence_filter=bank
+        factor=CoordinateRuntime(lambda f:image if f==0 else target_image,depth,Config(search_radius=12),
+                                 confidence_bank=bank,depth_gate=bank)
+        depth.coordinate_factor=factor
+        slam=SimpleNamespace(counter=2,frontend_prediction_frame=2,tlist=[0.,1.],depth_prior=True,
+                             dprior_w_=torch.zeros(1),tracked_depth=depth,coordinate_factor=factor)
+        tree=ast.parse((self.out/'leap_stereo.py').read_text())
+        make=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='make_ba')
+        ba=next(n for n in make.body if isinstance(n,ast.FunctionDef) and n.name=='BA')
+        prefix=[]
+        for node in ba.body:
+            if isinstance(node,ast.Assign) and any(isinstance(n,ast.Name) and n.id=='wJiT' for n in ast.walk(node.targets[0])):break
+            prefix.append(node)
+        ba.body=prefix+[ast.Return(ast.Tuple(elts=[ast.Name(id=n,ctx=ast.Load()) for n in ('targets','r','weights')],ctx=ast.Load()))]
+        coords=torch.tensor([[[[[59.,52.]]]]]);v=torch.ones(1,1)
+        pops=SimpleNamespace(transform=lambda *a,**k:(coords.clone(),v.clone(),(torch.zeros(1,1,2,6),torch.zeros(1,1,2,6),torch.zeros(1,1,2,1))))
+        ns=dict(torch=torch,np=np,slam=slam,pops=pops,kernel_w=lambda r,loss:torch.ones_like(r),joint_imu_active=lambda *a:False)
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[ba],type_ignores=[])),'actual_native_BA_prefix','exec'),ns)
+        poses=torch.eye(4).repeat(1,2,1,1);poses[0,1,:3,3]=torch.tensor([.2,-.15,0.])
+        patches=torch.tensor([[[[[55.]],[[55.]],[[.5]]]]])
+        intr=torch.tensor([[[40.,40.,55.,55.],[40.,40.,55.,55.]]])
+        raw=torch.tensor([[[62.,50.]]]);before=raw.clone()
+        with patch.dict(sys.modules,{'temporal_depth':self.depth}):
+            corrected,residual,weights=ns['BA'](poses,patches,intr,raw,torch.ones_like(raw),torch.tensor(1.),
+                torch.tensor([0]),torch.tensor([1]),torch.tensor([0]),[0.,0.,112.,112.])
+        torch.testing.assert_close(raw,before,rtol=0,atol=0)
+        torch.testing.assert_close(corrected,torch.tensor([[[59.,52.]]]),rtol=0,atol=.25)
+        self.assertAlmostEqual(float(depth.latest['observed_z_m'][0]),2.)
+        self.assertAlmostEqual(float(weights[0,0,2,0]),50.)
+        self.assertAlmostEqual(float(residual[0,0,2,0]),0.,places=5)
+        slam.frontend_prediction_frame=3
+        with patch.dict(sys.modules,{'temporal_depth':self.depth}):
+            unchanged,_,_=ns['BA'](poses,patches,intr,raw,torch.ones_like(raw),torch.tensor(1.),
+                torch.tensor([0]),torch.tensor([1]),torch.tensor([0]),[0.,0.,112.,112.],structure_only=True)
+        torch.testing.assert_close(unchanged,raw,rtol=0,atol=0)
+        self.assertAlmostEqual(float(depth.latest['observed_z_m'][0]),1/.7,places=5)
+        slam.frontend_prediction_frame=4
+        ns['pops'].transform=lambda *a,**k:(coords.repeat(1,2,1,1,1),v.repeat(1,2),
+            (torch.zeros(1,2,2,6),torch.zeros(1,2,2,6),torch.zeros(1,2,2,1)))
+        with patch.dict(sys.modules,{'temporal_depth':self.depth}):
+            ns['BA'](poses,patches,intr,raw.repeat(1,2,1),torch.tensor([[[1.,1.],[0.,0.]]]),torch.tensor(1.),
+                torch.tensor([0,0]),torch.tensor([1,1]),torch.tensor([0,0]),[0.,0.,112.,112.])
+        self.assertFalse(factor.last[(0,1)]['depth_used'])
+        self.assertFalse(depth.latest['factor_accepted'].any())
+        ns['pops'].transform=lambda *a,**k:(coords.clone(),v.clone(),
+            (torch.zeros(1,1,2,6),torch.zeros(1,1,2,6),torch.zeros(1,1,2,1)))
+        slam.frontend_prediction_frame=5
+        slam.dprior_w_=torch.zeros(2)
+        with patch.dict(sys.modules,{'temporal_depth':self.depth}):
+            ns['BA'](poses,patches.repeat(1,2,1,1,1),intr,raw,torch.ones_like(raw),torch.tensor(1.),
+                torch.tensor([0]),torch.tensor([1]),torch.tensor([1]),[0.,0.,50.,112.])
+        self.assertFalse(factor.last[(1,1)]['accepted'])
+        self.assertNotIn(1,factor.history.records)
+        maps[51:54,58:61]=.6;slam.frontend_prediction_frame=6
+        slam.gyro_track_filter=SimpleNamespace(weights=lambda kk,jj:torch.full_like(kk,.2,dtype=torch.float))
+        with patch.dict(sys.modules,{'temporal_depth':self.depth}):
+            _,_,gyro_weights=ns['BA'](poses,patches,intr,raw,torch.ones_like(raw),torch.tensor(1.),
+                torch.tensor([0]),torch.tensor([1]),torch.tensor([0]),[0.,0.,112.,112.])
+        self.assertAlmostEqual(factor.last[(0,1)]['cost_depth'],.05,places=5)
+        self.assertAlmostEqual(float(gyro_weights[0,0,2,0]),10.,places=5)
+
     def test_real_depth_rows_gate_confidence_but_preserve_visual_and_existing_birth(self):
         maps=np.ones((12,12));depth=self.depth.TrackedDepth(lambda frame:(maps,maps))
         bank=ConfidenceBank(.9);depth.confidence_filter=bank
@@ -111,6 +184,34 @@ class IntegrationTests(unittest.TestCase):
         original=(self.source/'frontends.py').read_text();(self.source/'frontends.py').write_text(original.replace('tracks,vis,{}','tracks,vis,{"unsupported":1}'))
         with self.assertRaises(ValueError):prepare.prepare(self.source,self.root/'bad')
         self.assertFalse((self.root/'bad').exists())
+
+    def test_missing_coordinate_module_does_not_leave_partial_runtime(self):
+        original=Path.read_bytes
+        def read(path):
+            if path.name=='coordinate_image.py':raise FileNotFoundError('missing packaged dependency')
+            return original(path)
+        with patch.object(Path,'read_bytes',read):
+            with self.assertRaises(FileNotFoundError):prepare.prepare(self.source,self.root/'incomplete')
+        self.assertFalse((self.root/'incomplete').exists())
+
+    def test_coordinate_graph_incompatibility_is_rejected_by_real_parser_before_data_io(self):
+        tree=ast.parse((self.out/'leap_stereo.py').read_text())
+        main=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main')
+        body=[]
+        for node in main.body:
+            if isinstance(node,ast.If) and ast.unparse(node.test)=="a.depth_source == 'registered'":break
+            body.append(node)
+        main.body=body+[ast.Return(ast.Name(id='a',ctx=ast.Load()))]
+        config=self.root/'coordinate.json';config.write_text('{}')
+        namespace=dict(argparse=argparse,GYRO_SIGMA_RAD=.002)
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[main],type_ignores=[])),'actual_parser','exec'),namespace)
+        argv=['runner','--asl','nonexistent','--mode','rgbd','--tracker','cached','--track-filter','common',
+              '--rgbd-depth-observations','tracked','--track-coordinate-config',str(config),'--graph-gyro-config','nonexistent']
+        sys.path.insert(0,str(self.out))
+        try:
+            with patch.object(sys,'argv',argv):
+                with self.assertRaisesRegex(ValueError,'GraphVIO'):namespace['main']()
+        finally:sys.path.remove(str(self.out))
 
     def test_confidence_validation_uses_actual_runner_normalized_rgbd_mode(self):
         tree=ast.parse((self.out/'leap_stereo.py').read_text())

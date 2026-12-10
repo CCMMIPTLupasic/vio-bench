@@ -15,6 +15,7 @@
 | Как менялась идея и что предлагал автор? | [История идей и гипотез](docs/research/IDEAS.md) |
 | Какие данные и GT используются? | [Датасеты и ограничения метрик](docs/research/DATASETS.md) |
 | Как проверить цифры и повторить запуск? | [Воспроизводимость](docs/research/REPRODUCIBILITY.md) |
+| Как подготовлена поправка ошибки трекера по изображению? | [Код, проверки и ограничения](tools/track_coordinate/README.md) |
 | Как запустить SceneTracker/DELTA и сравнение confidence на GPU? | [Готовый пакет запуска](tools/gpu_handoff/README.md), [краткая инструкция исполнителю](tools/gpu_handoff/OPERATOR.md) |
 | Где источник каждого вывода? | [Происхождение данных и KG](docs/research/SOURCES.md) |
 | Как запустить ранние baseline? | [Исторический OpenVINS / ORB-SLAM3 / DBA-Fusion](docs/legacy-baselines.md) |

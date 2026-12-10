@@ -1,5 +1,5 @@
 """Prepare confidence-aware copies of an existing qualified runtime, no inference."""
-import argparse,hashlib,json,shutil
+import argparse,hashlib,json,shutil,sys
 from pathlib import Path
 
 HERE=Path(__file__).parent
@@ -73,7 +73,11 @@ def patch_depth(s):
     s=replace(s,anchor,anchor+'''
         confidence_filter=getattr(self,'confidence_filter',None)
         if confidence_filter is not None:
-            accepted,confidence_scores=confidence_filter.filter_rows(point,dst,xy,accepted,
+            confidence_xy=xy
+            coordinate_factor=getattr(self,'coordinate_factor',None)
+            if coordinate_factor is not None:
+                confidence_xy=coordinate_factor.raw_associations(point,dst,xy,frame=int(frame))
+            accepted,confidence_scores=confidence_filter.filter_rows(point,dst,confidence_xy,accepted,
                 cpu(birth_weights) if birth_weights is not None else None,frame=int(frame))
             self.summary['track_confidence']=confidence_filter.summary''')
     s=replace(s,"        self.latest['birth_depth_available']=birth_available",
@@ -102,24 +106,53 @@ def patch_runner(s,project_root):
     ap.add_argument('--track-depth-confidence-scope',choices=('missing-birth','all'),default='missing-birth')
     ap.add_argument('--track-depth-confidence-mode',choices=('threshold','soft'),default='threshold',help='Soft multiplies final robust depth precision by confidence**power')
     ap.add_argument('--track-depth-confidence-power',type=float,default=1.)
+    ap.add_argument('--track-coordinate-config',help='Opt-in bounded image-supported coordinate block; JSON options')
     a = ap.parse_args()''')
     s=replace(s,"    if a.depth_source == 'registered':\n        # Keep the early",'''    from confidence_depth import validate_options
     validate_options(a)
+    if a.track_coordinate_config:
+        from coordinate_runtime import validate_options as validate_coordinate_options
+        validate_coordinate_options(a)
     if a.depth_source == 'registered':
         # Keep the early''')
     s=replace(s,'        install_queries(slam, a, LV, torch, frontend_identity)',
         '''        install_queries(slam, a, LV, torch, frontend_identity)
         from confidence_depth import configure_slam
-        configure_slam(slam,a)''')
+        configure_slam(slam,a)
+        if a.track_coordinate_config:
+            from coordinate_runtime import install as install_coordinates
+            install_coordinates(slam,a,rows,H,Wd)''')
+    s=replace(s,'        audit_payload = None',
+        '''        coordinate_factor=getattr(slam,'coordinate_factor',None)
+        if coordinate_factor is not None:
+            if structure_only:
+                coordinate_factor.uncorrected(int(getattr(slam,'frontend_prediction_frame',slam.counter)))
+            else:
+                # Coordinate block at fixed geometry, followed by existing BA.
+                targets=coordinate_factor.adjust(poses,patches,intrinsics,targets,weights[...,0],ii,jj,kk,
+                    projection=c,depth_multipliers=gyro_track_weights,
+                    frame=int(getattr(slam,'frontend_prediction_frame',slam.counter)),
+                    birth_weights=slam.dprior_w_[kk] if slam.depth_prior else None)
+                r=(v[...,None]*(targets-c)).unsqueeze(dim=-1)
+        audit_payload = None''')
     return s
 
 
-def prepare(source,out,runner='leap_stereo.py',project_root=None):
+def prepare(source,out,runner='leap_stereo.py',project_root=None,coordinate_configs=()):
     source=Path(source).resolve();out=Path(out).absolute()
     if out.exists() or out.is_symlink() or source==out or source in out.parents:
         raise ValueError('Output must be a new directory outside the source runtime')
     if Path(runner).name!=runner:raise ValueError('Runner must be a local filename')
     project_root=Path(project_root).resolve() if project_root else source.parent.parent
+    coordinate_config_hashes={}
+    if coordinate_configs:
+        sys.path.insert(0,str(HERE.parent/'track_coordinate'))
+        try:
+            from coordinate_image import load_config
+            for path in coordinate_configs:
+                load_config(path)
+                coordinate_config_hashes[str(Path(path).resolve())]=hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        finally:sys.path.pop(0)
     transformers={'frontends.py':patch_frontend,'temporal_depth.py':patch_depth,
                   runner:lambda s:patch_runner(s,project_root)}
     if len(transformers)!=3:raise ValueError('Runner cannot shadow a frontend/depth module')
@@ -130,6 +163,10 @@ def prepare(source,out,runner='leap_stereo.py',project_root=None):
     files=list(source.glob('*.py'))
     for p in files:
         if not p.is_file() or p.stat().st_size>1_000_000:raise ValueError('Unexpected Python source: '+p.name)
+    coordinate_data={}
+    for name in ('coordinate_image.py','coordinate_factor.py','coordinate_runtime.py'):
+        data=(HERE.parent/'track_coordinate'/name).read_bytes()
+        compile(data,name,'exec');coordinate_data[name]=data
     out.mkdir(parents=True)
     # Copy source modules, never images, weights or model repos. Shared project
     # helpers retain their original root; moving this directory must not import
@@ -138,8 +175,14 @@ def prepare(source,out,runner='leap_stereo.py',project_root=None):
         shutil.copyfile(p,out/p.name)
     for name,text in patched.items():(out/name).write_text(text)
     shutil.copyfile(HERE/'confidence_depth.py',out/'confidence_depth.py')
+    coordinate_hashes={}
+    for name,data in coordinate_data.items():
+        (out/name).write_bytes(data)
+        coordinate_hashes[name]=hashlib.sha256(data).hexdigest()
     receipt=dict(schema=1,patched=hashes,confidence_module_sha256=hashlib.sha256((out/'confidence_depth.py').read_bytes()).hexdigest(),
-                 source=str(source),project_helpers_root=str(project_root),default_gate='off',GPU_jobs=0)
+                 source=str(source),project_helpers_root=str(project_root),default_gate='off',
+                 coordinate_modules_sha256=coordinate_hashes,default_coordinate_factor='off',GPU_jobs=0)
+    receipt['coordinate_config_sha256']=coordinate_config_hashes
     (out/'confidence_preparation.json').write_text(json.dumps(receipt,indent=2));return receipt
 
 
@@ -147,4 +190,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',required=True);parser.add_argument('--out',required=True);parser.add_argument('--runner',default='leap_stereo.py')
     parser.add_argument('--project-root',help='Original project helpers root; defaults to source/../..')
-    a=parser.parse_args();print(json.dumps(prepare(a.source,a.out,a.runner,a.project_root),indent=2))
+    parser.add_argument('--coordinate-config',action='append',default=[],help='Validate profile before any native GPU job')
+    a=parser.parse_args();print(json.dumps(prepare(a.source,a.out,a.runner,a.project_root,a.coordinate_config),indent=2))

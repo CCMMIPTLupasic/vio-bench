@@ -125,3 +125,13 @@ python3 tools/gpu_handoff/collect.py --root runs/native-confidence-smoke
 
 The collector labels raw geometry validity separately from tracking correctness
 and native VIO accuracy. Historical CPU evidence is in `tools/rgbd_trackers/evidence`.
+
+## Image-supported coordinate factors
+
+See [the coordinate-factor guide](../track_coordinate/README.md) and
+`coordinate-native.example.json`. Added variants keep raw caches fixed and compare
+image correction, image+soft confidence and image+causal image-offset history.
+The coordinate block is inside standard BA; target depth follows the selected
+pixel. Frozen GraphVIO, the old refiner and unverified reindexed frame mappings
+are explicitly unsupported. This is prepared experimental code, not measured
+CUDA performance or VIO accuracy. CPU audit/temporal CLIs also run without torch.
