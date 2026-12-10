@@ -13,6 +13,7 @@ def pixel_covariance(provided,confidence,sigma,power,mode,is_query):
         raise ValueError('Raw target confidence required')
     if not 0<=confidence<=1:raise ValueError('Invalid confidence')
     if confidence==0:return None
+    if provided is not None:return C.copy() # Already a measurement covariance.
     return C/(float(confidence)**power)
 
 
@@ -49,10 +50,15 @@ def initialize_points(Twc,K,frames,ids,uv,rho,precision,nominal_depth):
 def marginal_covariance(jacobian,indices,rcond=1e-10):
     J=jacobian.toarray() if hasattr(jacobian,'toarray') else np.asarray(jacobian,float)
     if J.ndim!=2 or not np.isfinite(J).all():return None,'nonfinite_information'
-    H=linalg.blas.dgemm(1.,J,J,trans_a=True)
+    # Rank is checked after column equilibration: metres/radians/bias units must
+    # not turn a well-determined large variance into a false numerical nullspace.
+    scale=np.sqrt(np.sum(J*J,axis=0))
+    if np.any(scale<=0) or not np.isfinite(scale).all():return None,'singular_undamped_information'
+    normalized=J/scale
+    H=linalg.blas.dgemm(1.,normalized,normalized,trans_a=True)
     vals,vecs=linalg.eigh(H)
     if len(vals)==0 or vals[-1]<=0 or vals[0]<=rcond*vals[-1]:return None,'singular_undamped_information'
     idx=np.asarray(indices,int);v=vecs[idx,:]
-    C=linalg.blas.dgemm(1.,v/vals,v,trans_b=True)
+    C=linalg.blas.dgemm(1.,v/vals,v,trans_b=True)/np.outer(scale[idx],scale[idx])
     if not np.isfinite(C).all():return None,'nonfinite_information'
     return .5*(C+C.T),'local_undamped_curvature_not_calibrated_posterior'

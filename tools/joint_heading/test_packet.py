@@ -1,7 +1,7 @@
 import json
 import numpy as np
 import pytest
-from .packet import load_packet, save_packet
+from .packet import load_packet, save_packet, validate
 
 
 def arrays():
@@ -21,6 +21,12 @@ def test_roundtrip_is_immutable_and_preserves_no_birth_depth(tmp_path):
     with pytest.raises(ValueError):packet.uv[0,0]=2
     assert packet.metadata['pose_frame']=='camera'
     with pytest.raises(ValueError,match='exists'):save_packet(p,arrays(),metadata())
+
+
+def test_integer_identity_seeds_are_normalized_before_float_pose_updates():
+    a=arrays();a['seed_Twc']=a['seed_Twc'].astype(np.int64)
+    p=validate(a,metadata())
+    assert p.seed_Twc.dtype.kind=='f'
 
 
 @pytest.mark.parametrize('change',[lambda a:a.update(obs_frame=np.array([0,0])),lambda a:a.update(available_after_s=np.array([0.,.5])),lambda a:a.update(rho_precision=np.array([-1.,100.])),lambda a:a.update(timestamps_s=np.array([1.,0.])),lambda a:a.update(seed_Twc=np.zeros((2,4,4)))])

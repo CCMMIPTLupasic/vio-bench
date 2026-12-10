@@ -54,6 +54,31 @@ class PlanTests(unittest.TestCase):
                 self.assertIn(str(root/'clip.npz'),job['argv']);self.assertIn('cuda:0',job['argv'])
                 self.assertIn('--cuda-memory-limit-mib',job['argv'])
 
+    def test_joint_heading_adds_cpu_export_and_matched_reference_variants(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp).resolve();args=root/'args.json';profile=root/'profile.json';profile.write_text('{}')
+            args.write_text(json.dumps(['--asl',str(root/'asl'),'--mode','rgbd','--rgbd-depth-observations','tracked','--track-filter','common','--select','superpoint','--z-max','40','--max-frames','160','--seed','0','--initial-depth-seed','0','--output-frame','imu']))
+            settings=dict(imu_config=str(root/'imu.json'),imu_csv=str(root/'imu.csv'),imu_timestamp_unit='ns',trajectory_frame='body',up_world=[0,0,1],max_frames=96,
+                          variants=[dict(name='reference-visual',mode='visual',config=str(profile)),dict(name='reference-bias',mode='bias',config=str(profile))])
+            cfg=dict(output=str(root/'out'),runtime_source=str(root/'runtime'),project_root=str(root/'project'),native_trials=[dict(id='case',args_file=str(args),gt=str(root/'gt'),joint_heading=settings)])
+            plan=jobs.build_plan(cfg,root)
+            export=next(j for j in plan if j['kind']=='joint-export')
+            self.assertEqual(export['dependencies'],['case-capture'])
+            self.assertIn('--trajectory-frame',export['argv'])
+            candidates=[j for j in plan if j['kind']=='joint-reference'];self.assertEqual(len(candidates),2)
+            for j in candidates:
+                self.assertEqual(j['dependencies'],[export['id']]);self.assertIn('--output-frame',j['argv'])
+                self.assertIn(str(root/'out/case/joint-input.npz'),j['argv'])
+                self.assertIn(str(root/'tools/joint_heading'),j['inputs'])
+            self.assertTrue(any('reference-bias=' in str(x) for x in plan[-1]['argv']))
+            settings['trajectory_frame']='camera'
+            with self.assertRaisesRegex(ValueError,'frame'):jobs.build_plan(cfg,root)
+            settings['trajectory_frame']='body'
+            settings['up_world']=[0,0,0]
+            with self.assertRaises(ValueError):jobs.build_plan(cfg,root)
+            settings['up_world']=[0,0,float('nan')]
+            with self.assertRaises(ValueError):jobs.build_plan(cfg,root)
+
     def test_ids_and_reserved_baseline_flags_fail_before_planning(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)

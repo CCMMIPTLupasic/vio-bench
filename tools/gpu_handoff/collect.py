@@ -27,6 +27,10 @@ def collect(plan,root):
                 data=json.loads(Path(job['outputs'][0]).read_text())
                 row.update(coordinate_support=data['status'],eligible_tracks=data['eligible_tracks'],
                            image_offset_lag1=data['lag1'],image_offset_prediction=data['prediction'])
+            elif job['kind']=='joint-reference':
+                data=json.loads(Path(job['outputs'][1]).read_text())
+                row.update(reference_mode=data['mode'],emitted_poses=data['emitted_poses'],joint_output_poses=data['joint_output_poses'],
+                           CPU_wall_s=data['CPU_wall_s'],metric_scope='bounded CPU reference; APE only from separate evaluation')
         records.append(row)
     result=dict(schema=1,jobs=records,all_done=all(r['status']=='done' and not r['logging_error'] for r in records))
     root.mkdir(parents=True,exist_ok=True);(root/'summary.json').write_text(json.dumps(result,indent=2)+'\n')

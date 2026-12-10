@@ -30,6 +30,11 @@ def test_covariance_rejects_non_spd_and_does_not_invent_weight_for_zero_confiden
     assert pixel_covariance(None,0.,1.,1.,'required',False) is None
 
 
+def test_supplied_pixel_covariance_is_authoritative_not_confidence_scaled_again():
+    C=np.diag([4.,9.])
+    np.testing.assert_array_equal(pixel_covariance(C,.5,2.,2.,'required',False),C)
+
+
 def test_unknown_birth_depth_can_triangulate_without_creating_measurement():
     K=np.array([[100.,0,50.],[0,100.,50.],[0,0,1.]])
     T=np.tile(np.eye(4),(2,1,1));T[1,0,3]=1
@@ -42,3 +47,9 @@ def test_rank_deficiency_is_not_damped_into_confidence():
     assert cov is None and 'singular' in status
     cov,status=marginal_covariance(np.array([[2.,0.],[0.,4.]]),[0])
     assert np.allclose(cov,[[.25]])
+
+
+def test_rank_check_is_invariant_to_parameter_units_without_damping():
+    C,status=marginal_covariance(np.diag([1e-6,1e6]),[0,1])
+    assert C is not None
+    assert np.allclose(C,np.diag([1e12,1e-12]))

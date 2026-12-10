@@ -1,0 +1,32 @@
+{
+  "output": "{repo}/runs/joint-heading-reference",
+  "raw_python": "{repo}/.venv-trackers/bin/python",
+  "native_python": "/SET/EXISTING_QUALIFIED_ENV/bin/python",
+  "runtime_source": "/SET/QUALIFIED_PROJECT/methods/leapvo",
+  "project_root": "/SET/QUALIFIED_PROJECT",
+  "device": "cuda:0",
+  "cuda_memory_limit_mib": 6000,
+  "timeout_s": 1200,
+  "stop_on_failure": true,
+  "clearml_project": "vio-bench/joint-heading-reference",
+  "native_confidence_variants": [],
+  "native_trials": [{
+    "id": "m3ed-prefix",
+    "args_file": "/SET/SUCCESSFUL_BASELINE_ARGS_WITH_LONG_ENOUGH_PREFIX.json",
+    "joint_heading": {
+      "imu_config": "/SET/CALIBRATED_IMU_SIDECAR.json",
+      "imu_csv": "/SET/NUMERIC_TIMESTAMP_GX_GY_GZ.csv",
+      "imu_timestamp_unit": "ns",
+      "trajectory_frame": "camera",
+      "up_world": [0, 0, 1],
+      "max_frames": 96,
+      "allow_nominal_confidence": false,
+      "variants": [
+        {"name": "reference-visual", "mode": "visual", "config": "{repo}/tools/joint_heading/reference.example.json"},
+        {"name": "reference-fixed", "mode": "fixed", "config": "{repo}/tools/joint_heading/reference.example.json"},
+        {"name": "reference-bias", "mode": "bias", "config": "{repo}/tools/joint_heading/reference.example.json"},
+        {"name": "reference-bias-gain", "mode": "bias_gain", "config": "{repo}/tools/joint_heading/reference.example.json"}
+      ]
+    }
+  }]
+}

@@ -1,5 +1,5 @@
 """Pure job planning. Never imports torch, probes hardware or runs subprocesses."""
-import json,re,sys
+import json,math,re,sys
 from pathlib import Path
 
 HERE=Path(__file__).parent
@@ -44,6 +44,11 @@ def build_plan(config,repo):
             '--out',runtime,'--project-root',helpers],[source,repo/'tools/track_confidence',repo/'tools/track_coordinate']+helper_files,[runtime])
         prep['work_dir']=str(runtime)
         policies=json.loads((HERE.parent/'track_confidence/comparison-policies.json').read_text())['variants']
+        requested_policies=config.get('native_confidence_variants')
+        all_policies=policies
+        if requested_policies is not None:
+            if not isinstance(requested_policies,list) or len(requested_policies)!=len(set(requested_policies)) or any(x not in {p['name'] for p in policies} for x in requested_policies):raise ValueError('Unknown/duplicate native confidence variants')
+            policies=[p for p in policies if p['name'] in requested_policies]
         for trial in native:
             name=ident(trial['id']);args_path=Path(path(trial['args_file']));args=json.loads(args_path.read_text())
             if not isinstance(args,list) or not all(isinstance(x,str) for x in args):raise ValueError('Native args_file must be a JSON argv list')
@@ -87,7 +92,7 @@ def build_plan(config,repo):
                 job.update(work_dir=str(dest),role='cached')
                 estimates[label]=str(dest/'traj_tum.txt');dependencies.append(job['id'])
             coordinate_variants=trial.get('coordinate_variants',config.get('coordinate_variants',[]))
-            policy_by_name={p['name']:p for p in policies}
+            policy_by_name={p['name']:p for p in all_policies}
             for candidate in coordinate_variants:
                 label=candidate['name']
                 if label in estimates:raise ValueError('Duplicate coordinate variant: '+label)
@@ -116,6 +121,43 @@ def build_plan(config,repo):
                     [raw_python,repo/'tools/track_coordinate/temporal.py','--records',dest/'coordinate_factor','--out',analysis/'temporal.json'],
                     [repo/'tools/track_coordinate',dest/'coordinate_factor'],[analysis/'temporal.json'],[job['id']])
                 audit['work_dir']=str(analysis)
+            joint=trial.get('joint_heading')
+            if joint:
+                allowed={'imu_config','imu_csv','imu_timestamp_unit','trajectory_frame','up_world','max_frames','allow_nominal_confidence','variants'}
+                if not isinstance(joint,dict) or set(joint)-allowed:raise ValueError('Unknown joint_heading settings')
+                up=joint.get('up_world',[])
+                if not isinstance(up,list) or len(up)!=3 or any(type(x) not in (int,float) or not math.isfinite(x) for x in up) or abs(sum(x*x for x in up)-1)>1e-6:raise ValueError('joint_heading needs an explicit unit up_world')
+                if joint.get('trajectory_frame') not in ('camera','body') or joint.get('imu_timestamp_unit') not in ('s','ns'):raise ValueError('Explicit joint seed frame and IMU units required')
+                if value('--output-frame')!={'camera':'camera','body':'imu'}[joint['trajectory_frame']]:raise ValueError('Explicit native output frame must match joint trajectory frame')
+                if type(joint.get('allow_nominal_confidence',False)) is not bool:raise ValueError('allow_nominal_confidence must be a boolean')
+                limit=joint.get('max_frames',96)
+                if type(limit) is not int or not 2<=limit<=256:raise ValueError('Bounded joint max_frames required')
+                sensor=path(joint['imu_config']);imu_csv=path(joint['imu_csv']);packet=Path(output)/name/'joint-input.npz'
+                export_id=ident(name+'-joint-export')
+                argv=[raw_python,repo/'tools/joint_heading/export_native.py','--runtime-source',runtime,'--asl',asl,'--capture',capture,
+                      '--imu-config',sensor,'--imu-csv',imu_csv,'--out',packet,'--trajectory-frame',joint['trajectory_frame'],
+                      '--imu-timestamp-unit',joint['imu_timestamp_unit'],'--max-frames',limit,'--up-world']+up
+                if joint.get('allow_nominal_confidence',False):argv+=['--allow-nominal-confidence']
+                export=add(export_id,'joint-export',argv,[runtime,repo/'tools/joint_heading',sensor,imu_csv,capture/'traj_tum.txt',capture/'run_stats.json',capture/'query_points',capture/'track_cache']+input_files,[packet],[cap['id']])
+                variants=joint.get('variants',[])
+                if not variants:raise ValueError('joint_heading variants required')
+                for variant in variants:
+                    if set(variant)!={'name','mode','config'} or variant['mode'] not in ('visual','fixed','bias','bias_gain'):raise ValueError('Invalid joint reference variant')
+                    label=variant['name'];job_id=ident(name+'-'+label)
+                    if label in estimates:raise ValueError('Duplicate joint variant label')
+                    profile=path(variant['config'])
+                    # The policy validator is stdlib-only: no torch, NumPy or model import.
+                    import importlib.util
+                    spec=importlib.util.spec_from_file_location('vio_joint_policy',HERE.parent/'joint_heading/config.py')
+                    module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+                    module.Config.from_dict(json.loads(Path(profile).read_text()))
+                    dest=Path(output)/name/label
+                    argv=[raw_python,repo/'tools/joint_heading/replay.py','--input',packet,'--config',profile,'--mode',variant['mode'],
+                          '--output-frame',joint['trajectory_frame'],'--out',dest]
+                    candidate=add(job_id,'joint-reference',argv,[repo/'tools/joint_heading',profile,packet],
+                        [dest/'traj_tum.txt',dest/'summary.json',dest/'receipt.json'],[export['id']])
+                    candidate.update(work_dir=str(dest),role='bounded-cpu-reference')
+                    estimates[label]=str(dest/'traj_tum.txt');dependencies.append(job_id)
             if trial.get('gt'):
                 target=Path(output)/name/'shared-ape.json';gt=path(trial['gt'])
                 argv=[raw_python,str(repo/'tools/gpu_handoff/shared_ape.py'),'--gt',gt,'--out',target,

@@ -1,5 +1,9 @@
 # GPU handoff: SceneTracker, DELTA and CT3 confidence
 
+Joint visual + gyro-heading reference: [CPU guide](../joint_heading/README.md),
+[capture/export/four-mode manifest](joint-heading.example.json). These added
+replays use CPU and raw-factor BA; native capture remains a separate GPU job.
+
 Prepared code only: **no GPU host was contacted and no CUDA computation was run**.
 CUDA paths were checked with PyTorch meta tensors and API doubles; real pretrained
 regression checks use CPU. Actual CUDA compatibility/performance remains unverified.

@@ -51,7 +51,10 @@ def validate(arrays,metadata):
         if a.shape!=(3,) or not np.isfinite(a).all() or abs(np.linalg.norm(a)-1)>1e-6:raise ValueError('Unit '+key+' required')
     for key in ('seed_provenance','confidence_provenance'):
         if not isinstance(metadata.get(key),str) or not metadata[key]:raise ValueError('Explicit '+key+' required')
-    a={k:np.asarray(v).copy() for k,v in arrays.items()};t=a['timestamps_s'];M=len(a['obs_frame']);F=len(t)
+    a={k:np.asarray(v).copy() for k,v in arrays.items()}
+    for key in set(a)-{'obs_frame','point_ids','is_query','depth_ambiguous'}:
+        a[key]=np.asarray(a[key],dtype=float)
+    t=a['timestamps_s'];M=len(a['obs_frame']);F=len(t)
     if t.ndim!=1 or F<2 or not np.isfinite(t).all() or not (np.diff(t)>0).all():raise ValueError('Increasing finite camera times required')
     K=a['intrinsics']
     if K.shape!=(3,3) or not np.isfinite(K).all() or K[0,0]<=0 or K[1,1]<=0 or not np.allclose(K[2],[0,0,1]):raise ValueError('Invalid pinhole intrinsics')

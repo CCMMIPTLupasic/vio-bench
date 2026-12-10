@@ -17,13 +17,34 @@ def robust(r,delta):
     return np.sign(r)*np.sqrt(np.where(a<=delta,r*r,2*delta*a-delta**2))
 
 
+def select_points(frames,point_ids,frame_count,budget,min_support):
+    """Deterministic temporal coverage before filling the remaining point budget.
+
+    Adjacent-camera overlap is a conservative qualification for this reference,
+    not a general characterization of graph connectivity or pose rank.
+    """
+    ids=np.unique(point_ids)
+    observed=[np.unique(frames[point_ids==pid]) for pid in ids]
+    eligible=[i for i,f in enumerate(observed) if len(f)>=2]
+    ids=ids[eligible];observed=[observed[i] for i in eligible]
+    cover=np.array([np.isin(np.arange(frame_count-1),f)&np.isin(np.arange(1,frame_count),f) for f in observed],int)
+    if not len(ids):raise ValueError('Insufficient track coverage')
+    counts=np.zeros(frame_count-1,int);selected=[];remaining=set(range(len(ids)))
+    while remaining and len(selected)<budget:
+        deficits=np.maximum(0,min_support-counts)
+        best=max(sorted(remaining),key=lambda i:(int(cover[i]@deficits),len(observed[i]),-int(ids[i])))
+        selected.append(best);remaining.remove(best);counts+=cover[best]
+    if np.any(counts<min_support):
+        raise ValueError('Insufficient adjacent-frame track coverage under max_points; increase budget or shorten prefix')
+    return set(ids[selected].tolist())
+
+
 def solve(packet,cfg,mode='bias',seed=None):
     if mode not in ('visual','fixed','bias','bias_gain'):raise ValueError('Unknown optimizer mode')
     started=time.perf_counter();p=packet;F=len(p.timestamps_s)
     if F<2 or F>cfg.max_frames:raise ValueError('Reference prefix frame bound exceeded')
-    allids=sorted(set(p.point_ids.tolist()))[:cfg.max_points];rows=[];Cs=[];depth_weights=[]
+    rows=[];Cs=[];depth_weights=[]
     for i,pid in enumerate(p.point_ids):
-        if pid not in allids:continue
         c=float(p.confidence[i]);query=bool(p.is_query[i])
         if not query and np.isfinite(c) and c<cfg.confidence_min:continue
         C=pixel_covariance(p.data.get('pixel_covariance',None)[i] if 'pixel_covariance' in p.data else None,c,cfg.pixel_sigma,cfg.confidence_power,cfg.confidence_mode,query)
@@ -31,6 +52,9 @@ def solve(packet,cfg,mode='bias',seed=None):
         rows.append(i);Cs.append(C)
         depth_weights.append(1. if query or np.isnan(c) else c**cfg.depth_confidence_power)
     rows=np.asarray(rows,int)
+    selected=select_points(p.obs_frame[rows],p.point_ids[rows],F,cfg.max_points,cfg.min_points)
+    keep=np.array([pid in selected for pid in p.point_ids[rows]])
+    rows=rows[keep];Cs=np.asarray(Cs)[keep];depth_weights=np.asarray(depth_weights)[keep]
     ids=sorted(set(p.point_ids[rows].tolist()));P=len(ids)
     if P<cfg.min_points:raise ValueError('Insufficient supported visual points')
     mapping={pid:i for i,pid in enumerate(ids)};obsid=np.array([mapping[x] for x in p.point_ids[rows]],int)
@@ -42,7 +66,9 @@ def solve(packet,cfg,mode='bias',seed=None):
     P0=np.array([initial[pid] for pid in ids]);pose_end=6*(F-1);point_end=pose_end+3*P
     estimate=mode in ('bias','bias_gain');gain_est=mode=='bias_gain';D=point_end+3*F*estimate+gain_est
     x0=np.zeros(D);lower=np.full(D,-np.inf);upper=np.full(D,np.inf)
-    if estimate:lower[point_end:point_end+3*F]=-cfg.bias_bound_rad_s;upper[point_end:point_end+3*F]=cfg.bias_bound_rad_s
+    if estimate:
+        lower[point_end:point_end+3*F]=np.tile(-cfg.bias_bound_rad_s-np.asarray(cfg.bias_prior_mean),F)
+        upper[point_end:point_end+3*F]=np.tile(cfg.bias_bound_rad_s-np.asarray(cfg.bias_prior_mean),F)
     if gain_est:lower[-1]=-cfg.gain_bound-cfg.gain_prior_mean;upper[-1]=cfg.gain_bound-cfg.gain_prior_mean
     b0=np.asarray(cfg.bias_prior_mean,float)
     gyro=None;intervals=[];Rbc=np.asarray(p.metadata['T_body_camera'])[:3,:3];up=p.metadata['up_world'];forward=p.metadata['forward_body']
@@ -108,7 +134,8 @@ def solve(packet,cfg,mode='bias',seed=None):
             pattern[r:r+3,point_end+3*k:point_end+3*k+3]=np.eye(3,dtype=int)
             pattern[r:r+3,point_end+3*(k+1):point_end+3*(k+1)+3]=np.eye(3,dtype=int);r+=3
     if gain_est:pattern[r,D-1]=1
-    before=residual(x0);fit=least_squares(residual,x0,jac_sparsity=pattern.tocsr(),bounds=(lower,upper),x_scale='jac',max_nfev=cfg.max_nfev,ftol=1e-7,xtol=1e-7,gtol=1e-7)
+    before=residual(x0);fit=least_squares(residual,x0,jac_sparsity=pattern.tocsr(),bounds=(lower,upper),x_scale='jac',max_nfev=cfg.max_nfev,ftol=1e-7,xtol=1e-7,gtol=1e-7,
+        tr_options={'atol':cfg.linear_tolerance,'btol':cfg.linear_tolerance,'maxiter':cfg.linear_max_iterations})
     T,points,bias,gain=decode(fit.x)
     covariance,status=(marginal_covariance(fit.jac,np.arange(D),cfg.covariance_rcond) if D<=cfg.max_covariance_dimension else (None,'dimension_limit'))
     J=fit.jac.toarray() if sparse.issparse(fit.jac) else fit.jac
@@ -126,9 +153,9 @@ def solve(packet,cfg,mode='bias',seed=None):
     hit_bounds=bool(np.any(fit.x-lower<1e-6)|np.any(upper-fit.x<1e-6))
     birth_missing=sum(not np.any((p.point_ids==pid)&p.is_query&(p.rho_precision>0)) for pid in ids)
     return dict(success=bool(fit.success and np.isfinite(fit.x).all()),message=fit.message,poses=T,points=points,point_ids=np.array(ids),bias=bias,gain=float(gain),
-        objective_before=float(.5*before@before),objective_after=float(fit.cost),nfev=int(fit.nfev),used_points=P,used_observations=M,
+        objective_before=float(.5*np.einsum('i,i->',before,before,optimize=False)),objective_after=float(fit.cost),nfev=int(fit.nfev),used_points=P,used_observations=M,
         points_without_birth_depth=int(birth_missing),gyro_factors=len(intervals),nominal_confidence_rows=int(np.sum(~np.isfinite(p.confidence[rows])&~p.is_query[rows])),
-        covariance=covariance,covariance_status=status,last_pose_indices=list(range(6*(F-2),6*(F-1))),calibration_start=point_end,
+        covariance=covariance,covariance_status=status,last_pose_indices=list(range(6*(F-2),6*(F-1))),calibration_start=point_end,pose_corrections=np.vstack([np.zeros((1,6)),fit.x[:pose_end].reshape(F-1,6)]),
         calibration_data_information=calinfo,calibration_data_rank=calrank,calibration_observability_scope='data-only common-bias tangent after pose/point elimination, not per-node RW observability',
         bounds_reached=hit_bounds,max_gyro_time_used_s=max([r[-1] for r in intervals],default=None),CPU_s=time.perf_counter()-started,
         initial_prior_reused_as_original=True,posterior_recycled=False,mode=mode)
