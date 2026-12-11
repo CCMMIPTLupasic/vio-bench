@@ -47,15 +47,22 @@ def select_points(frames,point_ids,frame_count,budget,min_support):
     return set(ids[selected].tolist())
 
 
-def solve(packet,cfg,mode='bias',seed=None):
+def solve(packet,cfg,mode='bias',seed=None,*,pixel_regularizer='component_huber',confidence_free=False):
     if mode not in ('visual','fixed','bias','bias_gain'):raise ValueError('Unknown optimizer mode')
+    if pixel_regularizer not in ('component_huber','track_l21'):raise ValueError('Unknown pixel regularizer')
+    track_l21=pixel_regularizer=='track_l21'
+    if type(confidence_free) is not bool:raise ValueError('Boolean confidence-free switch required')
+    confidence_free=confidence_free or track_l21
+    if track_l21 and cfg.visual_factor!='pixel_depth':raise ValueError('Track L21 requires pixel/depth factors')
+    if confidence_free and (cfg.confidence_power!=0 or cfg.depth_confidence_power!=0 or cfg.confidence_min!=0):
+        raise ValueError('Confidence-free solve requires confidence powers and threshold zero')
     started=time.perf_counter();p=packet;F=len(p.timestamps_s)
     if F<2 or F>cfg.max_frames:raise ValueError('Reference prefix frame bound exceeded')
     rows=[];Cs=[];depth_weights=[]
     for i,pid in enumerate(p.point_ids):
         c=float(p.confidence[i]);query=bool(p.is_query[i])
         if not query and np.isfinite(c) and c<cfg.confidence_min:continue
-        C=pixel_covariance(p.data.get('pixel_covariance',None)[i] if 'pixel_covariance' in p.data else None,c,cfg.pixel_sigma,cfg.confidence_power,cfg.confidence_mode,query)
+        C=pixel_covariance(p.data.get('pixel_covariance',None)[i] if 'pixel_covariance' in p.data else None,1. if confidence_free and not query else c,cfg.pixel_sigma,cfg.confidence_power,cfg.confidence_mode,query)
         if C is None:continue
         rows.append(i);Cs.append(C)
         depth_weights.append(1. if query or np.isnan(c) else c**cfg.depth_confidence_power)
@@ -124,7 +131,11 @@ def solve(packet,cfg,mode='bias',seed=None):
         ru=pred-uv;pix=np.einsum('nij,nj->ni',whitener,ru)
         rd=(1/z[depth]-rho[depth]-np.sum(gradients[depth]*ru[depth],axis=1))*np.sqrt(precision[depth])
         barrier=np.maximum(0,cfg.z_min_m-local[:,2])/cfg.z_min_m
+        raw_pix=pix
         pix=robust(pix,cfg.huber_sigma);rd=robust(rd,cfg.huber_sigma)
+        if track_l21:
+            target=~p.is_query[rows]
+            pix[target]=robust_block(raw_pix[target],cfg.huber_sigma)
         if np.any(metric):
             mr=np.einsum('nij,nj->ni',metric_whiteners[metric],local[metric]-metric_points[metric]);mr=robust_block(mr,cfg.huber_sigma)
             pix[metric]=mr[:,:2];rd[metric_depth]=mr[:,2]
@@ -174,6 +185,17 @@ def solve(packet,cfg,mode='bias',seed=None):
     before=residual(x0);fit=least_squares(residual,x0,jac_sparsity=pattern.tocsr(),bounds=(lower,upper),x_scale='jac',max_nfev=cfg.max_nfev,ftol=1e-7,xtol=1e-7,gtol=1e-7,
         tr_options={'atol':cfg.linear_tolerance,'btol':cfg.linear_tolerance,'maxiter':cfg.linear_max_iterations})
     T,points,bias,gain=decode(fit.x)
+    track_correction=None
+    if track_l21:
+        from .track_error import profile_pixel_shift
+        local=np.einsum('nji,nj->ni',T[frames,:3,:3],points[obsid]-T[frames,:3,3])
+        z=np.maximum(local[:,2],cfg.z_min_m)
+        pred=local[:,:2]/z[:,None]*np.diag(p.intrinsics)[:2]+p.intrinsics[:2,2]
+        profiled=profile_pixel_shift(pred-uv,whitener,cfg.huber_sigma,is_query=p.is_query[rows])
+        track_correction=dict(rows=rows.copy(),point_ids=p.point_ids[rows].copy(),obs_frame=frames.copy(),raw_uv=uv.copy(),
+            delta_px=profiled['delta_px'],corrected_uv=uv+profiled['delta_px'],
+            target_profiled_cost=profiled['profiled_cost'][~p.is_query[rows]],
+            tracker_mutated=False,depth_resampled=False,scope=profiled['scope'])
     covariance,status=(marginal_covariance(fit.jac,np.arange(D),cfg.covariance_rcond) if D<=cfg.max_covariance_dimension else (None,'dimension_limit'))
     J=fit.jac.toarray() if sparse.issparse(fit.jac) else fit.jac
     common_size=layout.common_map.shape[1]
@@ -206,4 +228,5 @@ def solve(packet,cfg,mode='bias',seed=None):
         bias_parameter_count=B,bias_model=cfg.bias_model,bias_parameter_basis=layout.basis if estimate else np.zeros((F,3,0)),
         calibration_common_basis=layout.common_basis,gain_conditional_data_information=gain_info,
         bounds_reached=hit_bounds,max_gyro_time_used_s=max([r[-1] for r in intervals],default=None),CPU_s=time.perf_counter()-started,
-        initial_prior_reused_as_original=True,posterior_recycled=False,mode=mode)
+        initial_prior_reused_as_original=True,posterior_recycled=False,mode=mode,
+        pixel_regularizer=pixel_regularizer,confidence_free=confidence_free,track_correction=track_correction)
