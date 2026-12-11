@@ -32,7 +32,7 @@ def run(packet,cfg,out,mode='bias',regularizer='track_l21'):
     np.savetxt(out/'camera_traj_tum.txt',np.c_[packet.timestamps_s,T[:,:3,3],Rotation.from_matrix(T[:,:3,:3]).as_quat()],fmt='%.12f')
     if correction is not None:
         np.savez_compressed(out/'conditional_pixel_shifts.npz',**{k:v for k,v in correction.items() if isinstance(v,np.ndarray)})
-    selected=['success','message','objective_before','objective_after','nfev','used_points','used_observations','points_without_birth_depth','gyro_factors','gyro_residual_dimension','covariance_status','bounds_reached','calibration_data_rank','CPU_s','gain','pixel_regularizer','confidence_free']
+    selected=['success','message','objective_before','objective_after','nfev','optimality','termination_status','jacobian_evaluations','used_points','used_observations','points_without_birth_depth','gyro_factors','gyro_residual_dimension','covariance_status','bounds_reached','calibration_data_rank','CPU_s','gain','pixel_regularizer','confidence_free']
     row={k:result[k] for k in selected};row.update(mode=mode,qualified=bool(result['success'] and not result['bounds_reached'] and result['covariance'] is not None),scope=protocol['scope'])
     if correction is not None:
         target=~packet.is_query[correction['rows']];delta=np.linalg.norm(correction['delta_px'][target],axis=1)

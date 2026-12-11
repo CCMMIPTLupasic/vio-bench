@@ -217,7 +217,8 @@ def solve(packet,cfg,mode='bias',seed=None,*,pixel_regularizer='component_huber'
     hit_bounds=bool(np.any(fit.x-lower<1e-6)|np.any(upper-fit.x<1e-6))
     birth_missing=sum(not np.any((p.point_ids==pid)&p.is_query&(p.rho_precision>0)) for pid in ids)
     return dict(success=bool(fit.success and np.isfinite(fit.x).all()),message=fit.message,poses=T,points=points,point_ids=np.array(ids),bias=bias,gain=float(gain),
-        objective_before=float(.5*np.einsum('i,i->',before,before,optimize=False)),objective_after=float(fit.cost),nfev=int(fit.nfev),used_points=P,used_observations=M,
+        objective_before=float(.5*np.einsum('i,i->',before,before,optimize=False)),objective_after=float(fit.cost),nfev=int(fit.nfev),
+        optimality=float(fit.optimality),termination_status=int(fit.status),jacobian_evaluations=int(fit.njev or 0),used_points=P,used_observations=M,
         points_without_birth_depth=int(birth_missing),gyro_factors=len(intervals),nominal_confidence_rows=int(np.sum(~np.isfinite(p.confidence[rows])&~p.is_query[rows])),
         metric_3d_observations=int(metric.sum()),pixel_observations=int((~metric).sum()),gyro_residual_dimension=gyro_dim*len(intervals),
         visual_factor=cfg.visual_factor,gyro_factor=cfg.gyro_factor,
