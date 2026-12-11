@@ -19,13 +19,16 @@ def packet_hash(packet):
 
 def make_bank(packet,multiview,gyro,*,metadata=None,base_config=None):
     M=len(packet.uv);q2=np.asarray(multiview,float);q3=np.asarray(gyro,float);cfg=base_config or Config()
+    seed_time=packet.metadata.get('seed_available_after_s',float(packet.timestamps_s[-1]))
+    if isinstance(seed_time,bool) or not isinstance(seed_time,(int,float)) or not np.isfinite(seed_time):raise ValueError('Finite seed availability required')
+    prediction_time=max(float(packet.timestamps_s[-1]),float(seed_time))
     for q in (q2,q3):
         if q.shape!=(M,) or not np.isfinite(q).all() or np.any(q<=0) or np.any(q>1) or np.any(q[packet.is_query]!=1):raise ValueError('Positive bounded target-only precision multipliers required')
     meta=dict(metadata or {},schema='vio-bench.track-geometry.v1',packet_content_sha256=packet_hash(packet),
-        prediction_time_s=float(packet.timestamps_s[-1]),combination='min, not independent probability product',
+        prediction_time_s=prediction_time,combination='min, not independent probability product',
         observation_policy={key:getattr(cfg,key) for key in POLICY_KEYS})
     return dict(metadata=meta,obs_frame=packet.obs_frame.copy(),point_ids=packet.point_ids.copy(),raw_uv=packet.uv.copy(),
-        available_after_s=np.maximum(packet.available_after_s,packet.timestamps_s[-1]),multiview=q2.copy(),gyro=q3.copy(),combined=np.minimum(q2,q3))
+        available_after_s=np.maximum(packet.available_after_s,prediction_time),multiview=q2.copy(),gyro=q3.copy(),combined=np.minimum(q2,q3))
 
 
 def validate_bank(bank):

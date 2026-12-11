@@ -36,3 +36,13 @@ def test_future_bank_and_wrong_packet_cannot_change_observations():
     assert packet_hash(other)!=packet_hash(packet)
     with pytest.raises(ValueError,match='packet|association'):
         apply_bank(other,bank,'combined',Config(),at_time_s=packet.timestamps_s[-1])
+
+
+def test_full_route_seed_availability_is_retained_by_window_bank():
+    p=synthetic();end=float(p.timestamps_s[-1]+20)
+    p=validate(dict(p.data),dict(p.metadata,seed_available_after_s=end))
+    q=np.where(p.is_query,1.,.2);bank=make_bank(p,q,q)
+    assert bank['metadata']['prediction_time_s']==end
+    assert np.all(bank['available_after_s']>=end)
+    early=apply_bank(p,bank,'combined',Config(),at_time_s=p.timestamps_s[-1])
+    assert set(early.data)==set(p.data)

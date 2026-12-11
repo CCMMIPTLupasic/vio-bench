@@ -83,3 +83,22 @@ class RGBDSequence:
     packet=load_packet(out)
     assert len(packet.timestamps_s)==2 and len(packet.uv)==4
     np.testing.assert_allclose(packet.gyro_timestamps_s[-1],1.)
+
+
+def test_seed_span_can_export_a_fixed_later_window_without_interpolation():
+    t=np.arange(6,dtype=float);traj=np.column_stack([t,np.zeros((6,6)),np.ones(6)])
+    first,end,T=seed_span(t,traj,3,np.eye(4),'camera',start_frame=2)
+    assert (first,end,len(T))==(2,5,3)
+
+
+def test_latest_revision_is_bounded_by_window_end(tmp_path):
+    capture(tmp_path)
+    q=np.array([[[0.,1.,1.],[0.,2.,1.]]]);xy=np.array([[[[1.,1.],[2.,1.]],[[5.,1.],[6.,1.]],[[7.,1.],[8.,1.]]]])
+    np.savez(tmp_path/'track_cache/frame_000003.npz',queries=q,tracks=xy,visibility=np.ones((1,3,2),bool),confidence=np.full((1,3,2),.7))
+    args=(tmp_path,np.arange(3,dtype=float),0,3,2,lambda f,xy:(.2,100.),False)
+    earliest,_=collect_observations(*args)
+    latest,_=collect_observations(*args,latest_at_window_end=True)
+    np.testing.assert_allclose(earliest['uv'][earliest['obs_frame']==1,0],[1.5,2.5])
+    np.testing.assert_allclose(latest['uv'][latest['obs_frame']==1,0],[5.,6.])
+    bounded,_=collect_observations(tmp_path,np.arange(3,dtype=float),0,2,2,lambda f,xy:(.2,100.),False,latest_at_window_end=True)
+    np.testing.assert_allclose(bounded['uv'][bounded['obs_frame']==1,0],[1.5,2.5])

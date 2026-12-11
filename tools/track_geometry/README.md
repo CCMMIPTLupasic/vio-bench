@@ -1,4 +1,4 @@
-# Cross-fit geometric reliability (CPU reference)
+# Cross-fit geometric reliability
 
 Two configurable, GT-free target-observation **precision multipliers**:
 
@@ -56,8 +56,9 @@ The driver produces:
   these matched replays have **no added gyro pose factors**.
 - Protocol/source hashes and a completion marker. GT is not an accepted input.
 
-Scores become available at the **end of the whole exported window**. This is
-an offline fixed-lag experiment, not an online or native CUDA runtime claim.
+Scores become available at the **end of the whole exported window**, or later
+if the seed poses used later capture context. This is an offline experiment,
+not an online VIO claim.
 Future-admitted observations are rejected by the driver. If present, export an
 available prefix first. Score banks cannot be reused with changed UV, IDs,
 config observation policy or another packet. Weighted prefixes before score
@@ -85,17 +86,49 @@ existing native exporter, with actual paths and calibrated up direction:
 never infer their truth from improved APE. The exporter checks declared frame,
 extrinsics, cache identity, raw confidence and unique timestamp associations.
 Do not enable nominal-confidence fallback for a confidence ablation. The
-current exporter may preserve future-admitted cache rows: explicitly prefix to
-an availability-qualified interval before running the driver when necessary.
+exporter supports `--start-frame` and `--latest-at-window-end` for fixed later
+windows. Full-capture seed availability remains explicit. Scores-only export
+can retain offline scores but omits weighted packet replays that would precede
+their availability; it does not silently replace such weights with 1.
 
 Then use the CPU command above. Evaluate GT separately with
 `tools.gpu_handoff.shared_ape` on identical support and scale fixed1. Preserve all
 failed/non-converged windows and compare baseline parity before interpreting APE.
 
-A native CUDA adapter for these new geometry scores is **not implemented or
-qualified**. The commands export and score real caches, then run CPU reference
-BA; they do not activate a hypothetical native backend flag. Native integration,
-causal latency and full-route APE remain a subsequent hardware task.
+A native standard-BA adapter is implemented in `native.py`. Prepare a new copy
+of the qualified confidence-bearing runtime:
+
+```sh
+.venv/bin/python -m tools.track_geometry.prepare_native \
+  --source /absolute/path/confidence-runtime \
+  --out /absolute/path/new-geometry-runtime
+```
+
+Frozen native banks use schema `vio-bench.native-track-geometry.v1`, exact
+capture file hashes, global point/frame IDs and raw target pixels. The prepared
+runner accepts `--native-geometry-bank`, `--native-geometry-variant`
+(`control`, `multiview`, `gyro`, `combined`),
+`--native-geometry-components` (`pixel`, `depth`, `joint`) and the required
+`--allow-offline-geometry`. Use original capture query/track caches and the
+original baseline arguments. There is no implicit GPU execution permission.
+
+On 11 December 2026 the actual CUDA runner passed capture-to-cached parity on
+seven prefixes and per-case neutral-hook parity on six calibrated prefixes:
+M3ED, FoMo winter/summer, Rosario, ROVER Garden/Park. Translations were identical;
+rotation differences stayed below 1e-6 rad. This qualifies the adapter/control
+path for these inputs, not general solver convergence or online operation.
+Method APE is evaluated separately, and no dataset-wide gain is established.
+
+Only exact scored revisions are weighted. Unknown observations and changed
+target pixels remain neutral; reindexed buffers and wrong source associations
+are rejected. Report actual `matched_rows`, `coordinate_mismatch_rows`,
+`downweighted_rows` and total `requests` from `frontend.native_geometry`;
+bank coverage alone overstates the fraction of native BA rows affected.
+These are repeated BA row events, not independent samples. TerraSentia has
+raw IMU but no verified camera/IMU extrinsics in this preparation. The current
+unified packet interface cannot qualify its geometric bank, including its
+visual-only arm; this is an adapter limitation, not a physical IMU requirement
+for multi-view scoring.
 
 Proposed capture matrix: M3ED moving + weak-parallax segments; FoMo winter and
 summer; Rosario; three TerraSentia runs; ROVER. Equal routes/windows/seed/budget

@@ -21,6 +21,8 @@ from .scoring import compute_scores
 def run(packet,cfg,out,policy=Policy(),*,methods=('multiview','gyro'),replay=True):
     if cfg.visual_factor!='pixel_depth':raise ValueError('Matched pixel_depth baseline required')
     if np.any(packet.available_after_s>packet.timestamps_s[-1]+1e-9):raise ValueError('Future observations not available at replay time; export an available prefix first')
+    future_seed=packet.metadata.get('seed_available_after_s',packet.timestamps_s[-1])>packet.timestamps_s[-1]+1e-9
+    if future_seed and replay:raise ValueError('Full-route seed is unavailable at window end; use scores-only for explicit offline native replay or export the whole supported packet')
     out=Path(out)
     if out.exists():raise ValueError('New output directory required')
     out.mkdir(parents=True)
@@ -34,10 +36,12 @@ def run(packet,cfg,out,policy=Policy(),*,methods=('multiview','gyro'),replay=Tru
     start=perf_counter();bank=compute_scores(packet,cfg,policy,methods=methods)
     save_bank(out/'scores.npz',bank)
     (out/'diagnostics.json').write_text(json.dumps(bank['metadata'],indent=2,allow_nan=False))
-    summary=dict(scoring_wall_s=perf_counter()-start,scores=bank['metadata']['summary'],fits={})
+    summary=dict(scoring_wall_s=perf_counter()-start,scores=bank['metadata']['summary'],fits={},skipped_variants={})
     variants=['baseline']+[name for name in ('multiview','gyro') if name in methods]
     if set(methods)=={'multiview','gyro'}:variants+=['combined']
     for variant in variants:
+        if future_seed and variant!='baseline':
+            summary['skipped_variants'][variant]='Weights unavailable at window end: full-route seed context';continue
         weighted=packet if variant=='baseline' else apply_bank(packet,bank,variant,cfg,at_time_s=float(packet.timestamps_s[-1]))
         save_packet(out/(variant+'.npz'),weighted.data,dict(weighted.metadata))
         if replay:summary['fits'][variant]=run_batch(weighted,cfg,out/variant,mode='visual')

@@ -27,3 +27,14 @@ def test_driver_rejects_future_admitted_measurements_before_creating_output(tmp_
     with pytest.raises(ValueError,match='Future observations'):
         run(future,Config(),out,replay=False)
     assert not out.exists()
+
+
+def test_full_route_seed_cannot_silently_create_neutral_weighted_replays(tmp_path):
+    p=synthetic();future=validate(dict(p.data),dict(p.metadata,seed_available_after_s=float(p.timestamps_s[-1]+20)))
+    with pytest.raises(ValueError,match='Full-route seed'):
+        run(future,Config(),tmp_path/'replay')
+    out=tmp_path/'scores'
+    summary=run(future,Config(),out,Policy(ransac_trials=8),methods=('gyro',),replay=False)
+    assert (out/'scores.npz').exists() and (out/'baseline.npz').exists()
+    assert not (out/'gyro.npz').exists()
+    assert summary['skipped_variants']['gyro'].startswith('Weights unavailable')
