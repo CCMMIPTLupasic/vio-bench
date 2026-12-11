@@ -65,3 +65,31 @@ Final: minor (deferred): gyro backend does not enforce declaredIMUSHA; independe
 read-only hash evidence recorded, no backend validation change in this session.
 Ruling: report end-of-run retained poses and processing throughput, not as-emitted
 online accuracy/latency; those artifacts were not collected.
+
+Progress14:35UTC: all6prefixes qualified7112/7112jointsteps. Independentevo
+maxdifference9.95e-12m. FoMowinterprefix-6.08%, summer+2.59%; no overallgain.
+GenericfullM3ED1027/123.12s qualifiedcomputationally butAPE47.3372m, unsuitable
+as our bestvisual backbone. Winterfull1122completedAPE13.0110m, no matchedfull
+visualcomparison so no regression/gain attribution.
+Ruling: restore frozen qualified originalM3EDlive_late visual/depth/controlled
+upstream with originalSP/CT3cache; same sharedgyrobiasbackend/timefix. Cost:
+this is a dataset-specific previouslyselectedpreset, not unseenvalidation;
+generic47m and allfailed/interrupted attempts remain in evidence.
+Ruling: originalcoordinator stoppedatwinterfullboundary; resumedcoordinator
+753773 uses original16:15:57UTCdeadline, no additional budget. Remainder full
+summer/Rosario/Garden/Park. NewM3EDcached allocator1GiB, below10GiB grant.
+RestoredM3EDcomplete1027inputs/993append-onlyposes4.08..123.12s/188.9s;
+3868/3868steps, warmup25poses before7s exactlysavedoriginalvisual dp0/dR0.
+Ruling: reuse originalcausal0..4s gyro calibration for M3ED, activateafter7s;
+otherdatasetnominalstartup unchanged. Biasprior notcalibratedfromvisual7s.
+Important clarification: prior2.657m included savedcausal scale stage; native
+originalvisual18.77316m/newjoint18.77165m under currentuniqueGTpolicy.
+Sameoriginalsavedgains give2.681998m/2.700842m, +0.70%joint (no benefit).
+Ruling: frozen gain replay is labelled secondaryconditionalreference comparison,
+not internallyestimatedscale, not self-containedonlinejointvalidation. Source
+SHA163ba5fe... verified, no newgain/GTfit, no headingpostcorrection.
+Final: fixed restoration packaging dependencyonline_depth.py missing fromhelper
+output: actualmissingfiletestRED, packagedexactSHA5a1ae88... andcopyGREEN.
+Localfullsuite162tests pass8.03s; restorednative11GTSAMCPUtests pass8.87s.
+Newrestoration adapter self-reviewed againstimmutablefrozenvisualhashes and
+exactwarmupgate; sharedcorealreadyindependentreviewed, no secondreviewdispatch.
