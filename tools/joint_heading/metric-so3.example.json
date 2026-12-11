@@ -1,0 +1,9 @@
+{
+  "visual_factor": "metric3d",
+  "gyro_factor": "so3",
+  "bias_model": "constant",
+  "confidence_mode": "required",
+  "max_frames": 96,
+  "max_points": 24,
+  "max_nfev": 160
+}

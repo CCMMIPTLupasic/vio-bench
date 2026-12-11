@@ -7,8 +7,10 @@ import numpy as np
 
 REQUIRED=('timestamps_s','intrinsics','seed_Twc','obs_frame','point_ids','uv','rho','rho_precision',
           'is_query','available_after_s','confidence','gyro_timestamps_s','gyro_omega_rad_s')
-OPTIONAL=('pixel_covariance','depth_gradient','depth_ambiguous')
-OBS=('obs_frame','point_ids','uv','rho','rho_precision','is_query','available_after_s','confidence')+OPTIONAL
+OBS_OPTIONAL=('pixel_covariance','depth_gradient','depth_ambiguous')
+INTERVALS=('bias_dynamics_A','bias_dynamics_c','bias_dynamics_Q','bias_dynamics_available_after_s')
+OPTIONAL=OBS_OPTIONAL+INTERVALS+('gyro_measurement_Q',)
+OBS=('obs_frame','point_ids','uv','rho','rho_precision','is_query','available_after_s','confidence')+OBS_OPTIONAL
 
 
 def transform(T,label):
@@ -30,7 +32,8 @@ class Packet:
     def prefix(self,frame):
         if not isinstance(frame,(int,np.integer)) or frame<0 or frame>=len(self.timestamps_s):raise ValueError('Invalid prefix frame')
         mask=(self.obs_frame<=frame)&(self.available_after_s<=self.timestamps_s[frame]+1e-9)
-        data={k:(v[mask] if k in OBS else v[:frame+1] if k in ('timestamps_s','seed_Twc') else v).copy() for k,v in self.data.items()}
+        data={k:(v[mask] if k in OBS else v[:frame+1] if k in ('timestamps_s','seed_Twc') else v[:frame] if k in INTERVALS else v).copy() for k,v in self.data.items()}
+        if 'bias_dynamics_available_after_s' in data and np.any(data['bias_dynamics_available_after_s']>self.timestamps_s[frame]+1e-9):raise ValueError('Future bias dynamics not yet available')
         # A late source query cannot be bypassed by an earlier target admission.
         query_ids=set(data['point_ids'][data['is_query']].tolist())
         mask=np.array([int(p) in query_ids for p in data['point_ids']],bool)
@@ -78,6 +81,17 @@ def validate(arrays,metadata):
         if len(q)!=1 or np.any(a['obs_frame'][mask]<a['obs_frame'][q[0]]):raise ValueError('Exactly one source query per point required')
     gt=a['gyro_timestamps_s'];w=a['gyro_omega_rad_s']
     if gt.ndim!=1 or len(gt)<2 or w.shape!=(len(gt),3) or not np.isfinite(gt).all() or not np.isfinite(w).all() or not (np.diff(gt)>0).all():raise ValueError('Invalid gyro time/rate arrays')
+    from .metric_inertial import spd
+    if any(key in a for key in INTERVALS):
+        if not all(key in a for key in INTERVALS):raise ValueError('Complete bias dynamics fields required')
+        if metadata.get('bias_dynamics_scope')!='conditional_affine_process' or not metadata.get('bias_dynamics_provenance'):raise ValueError('Explicit bias dynamics scope/provenance required')
+        if a['bias_dynamics_A'].shape!=(F-1,3,3) or a['bias_dynamics_c'].shape!=(F-1,3) or not np.isfinite(np.r_[a['bias_dynamics_A'].ravel(),a['bias_dynamics_c'].ravel()]).all():raise ValueError('Finite interval dynamics required')
+        spd(a['bias_dynamics_Q'],(F-1,3,3),'bias process density')
+        available=a['bias_dynamics_available_after_s']
+        if available.shape!=(F-1,) or not np.isfinite(available).all() or np.any(available<t[1:]-1e-9) or np.any(available>t[-1]+1e-9):raise ValueError('Invalid dynamics availability')
+    if 'gyro_measurement_Q' in a:
+        if metadata.get('gyro_covariance_scope')!='continuous_measurement_noise_density' or not metadata.get('gyro_covariance_provenance'):raise ValueError('Explicit gyro covariance scope/provenance required')
+        spd(a['gyro_measurement_Q'],(len(gt),3,3),'gyro measurement density')
     if 'depth_gradient' in a and (a['depth_gradient'].shape!=(M,2) or not np.isfinite(a['depth_gradient']).all()):raise ValueError('Invalid depth gradient')
     if 'depth_ambiguous' in a and (a['depth_ambiguous'].shape!=(M,) or a['depth_ambiguous'].dtype.kind!='b'):raise ValueError('Invalid surface mask')
     if 'pixel_covariance' in a:

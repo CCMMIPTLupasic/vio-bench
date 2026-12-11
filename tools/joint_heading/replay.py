@@ -55,6 +55,7 @@ def heading_diagnostics(p,cfg,visual,joint):
 
 
 def run(packet,cfg,out,mode='bias',output_frame='camera'):
+    if cfg.gyro_factor=='so3':raise ValueError('SO3 factors require metric_replay; scalar heading readiness is not valid for this model')
     out=Path(out)
     if out.exists():raise ValueError('Output exists; use a new experiment directory')
     if mode not in ('visual','fixed','bias','bias_gain') or output_frame not in ('camera','body'):raise ValueError('Invalid mode/frame')

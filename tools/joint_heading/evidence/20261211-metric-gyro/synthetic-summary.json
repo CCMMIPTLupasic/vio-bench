@@ -1,0 +1,182 @@
+[
+  {
+    "case": "gyro_bias",
+    "model": "visual",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.02711827550662711,
+    "finite_mean_rotation_rmse_deg": 0.28422247812164053,
+    "finite_mean_bias_rmse_mrad_s": 4.08248290463863
+  },
+  {
+    "case": "gyro_bias",
+    "model": "uniform_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.015294781784062439,
+    "finite_mean_rotation_rmse_deg": 0.13832669990547733,
+    "finite_mean_bias_rmse_mrad_s": 0.7828324894981792
+  },
+  {
+    "case": "gyro_bias",
+    "model": "cov_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.015156853237927766,
+    "finite_mean_rotation_rmse_deg": 0.13782074141154912,
+    "finite_mean_bias_rmse_mrad_s": 0.782458712674412
+  },
+  {
+    "case": "gyro_bias",
+    "model": "smooth_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.016957620323952746,
+    "finite_mean_rotation_rmse_deg": 0.1554848985283164,
+    "finite_mean_bias_rmse_mrad_s": 1.2403372407178912
+  },
+  {
+    "case": "gyro_bias",
+    "model": "oracle_dynamics",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.015158183962283606,
+    "finite_mean_rotation_rmse_deg": 0.1378255042405874,
+    "finite_mean_bias_rmse_mrad_s": 0.782447432675411
+  },
+  {
+    "case": "noisy_visual",
+    "model": "visual",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.040520257221203566,
+    "finite_mean_rotation_rmse_deg": 0.4361064719573225,
+    "finite_mean_bias_rmse_mrad_s": 4.08248290463863
+  },
+  {
+    "case": "noisy_visual",
+    "model": "uniform_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.03830096554062499,
+    "finite_mean_rotation_rmse_deg": 0.3664274669743388,
+    "finite_mean_bias_rmse_mrad_s": 2.027160956633622
+  },
+  {
+    "case": "noisy_visual",
+    "model": "cov_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.02375183605486556,
+    "finite_mean_rotation_rmse_deg": 0.22466291834278498,
+    "finite_mean_bias_rmse_mrad_s": 1.2601700320531861
+  },
+  {
+    "case": "noisy_visual",
+    "model": "smooth_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.025281815029320153,
+    "finite_mean_rotation_rmse_deg": 0.24237814909091548,
+    "finite_mean_bias_rmse_mrad_s": 1.6288662151482638
+  },
+  {
+    "case": "noisy_visual",
+    "model": "oracle_dynamics",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.023752969451606935,
+    "finite_mean_rotation_rmse_deg": 0.22467394609145205,
+    "finite_mean_bias_rmse_mrad_s": 1.2601586210419309
+  },
+  {
+    "case": "both",
+    "model": "visual",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.040520257221203566,
+    "finite_mean_rotation_rmse_deg": 0.4361064719573225,
+    "finite_mean_bias_rmse_mrad_s": 5.0515674135196225
+  },
+  {
+    "case": "both",
+    "model": "uniform_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.03834766841311483,
+    "finite_mean_rotation_rmse_deg": 0.3672690291968385,
+    "finite_mean_bias_rmse_mrad_s": 2.1692697624051935
+  },
+  {
+    "case": "both",
+    "model": "cov_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.024056594245285546,
+    "finite_mean_rotation_rmse_deg": 0.22686615527018453,
+    "finite_mean_bias_rmse_mrad_s": 1.442282540539937
+  },
+  {
+    "case": "both",
+    "model": "smooth_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.025270092452811702,
+    "finite_mean_rotation_rmse_deg": 0.24143619020743542,
+    "finite_mean_bias_rmse_mrad_s": 1.6387116412943463
+  },
+  {
+    "case": "both",
+    "model": "oracle_dynamics",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.023752988600138622,
+    "finite_mean_rotation_rmse_deg": 0.22467459929897726,
+    "finite_mean_bias_rmse_mrad_s": 1.2601625942642172
+  },
+  {
+    "case": "coherent",
+    "model": "visual",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.0440223958741292,
+    "finite_mean_rotation_rmse_deg": 1.1394009261509506,
+    "finite_mean_bias_rmse_mrad_s": 5.0515674135196225
+  },
+  {
+    "case": "coherent",
+    "model": "uniform_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.041614843359229846,
+    "finite_mean_rotation_rmse_deg": 1.1413866540667077,
+    "finite_mean_bias_rmse_mrad_s": 6.434058289686848
+  },
+  {
+    "case": "coherent",
+    "model": "cov_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.03117087095695539,
+    "finite_mean_rotation_rmse_deg": 1.0239177925858378,
+    "finite_mean_bias_rmse_mrad_s": 5.784741898284043
+  },
+  {
+    "case": "coherent",
+    "model": "smooth_joint",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.031982619332170455,
+    "finite_mean_rotation_rmse_deg": 1.0371664160488223,
+    "finite_mean_bias_rmse_mrad_s": 5.852107781649661
+  },
+  {
+    "case": "coherent",
+    "model": "oracle_dynamics",
+    "qualified": 12,
+    "attempted": 12,
+    "finite_mean_position_rmse_m": 0.03159837908654419,
+    "finite_mean_rotation_rmse_deg": 1.0212483528958491,
+    "finite_mean_bias_rmse_mrad_s": 5.723568150359867
+  }
+]

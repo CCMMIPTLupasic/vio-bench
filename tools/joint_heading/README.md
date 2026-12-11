@@ -1,5 +1,56 @@
 # Joint visual + gyro-heading: CPU reference
 
+## Metric visual + full SO(3) gyro (11.12.2026)
+
+Первый совместный CPU-прототип механизмов MAC-VO/LBDU, **без обученных весов**.
+Состояния — общие camera poses, world landmarks и body-frame gyro bias.
+Опциональный `metric3d` переносит covariance `[u,v,inverse depth]` в 3D с cross
+terms; исходный `pixel_depth` остаётся доступен. Точки без depth сохраняют
+pixel factors. Это first-order inverse-depth approximation, не точная модель
+распределения depth и не автоматическая калибровка CT3 confidence.
+
+`gyro_factor="so3"` использует все оси, интерполирует bias внутри интервала
+и распространяет measurement covariance в right-local rotation tangent.
+Bias uncertainty учитывается через общие состояния. Measurement covariance
+заморожена при исходном bias/gain; posterior curvature остаётся номинальной.
+
+Одно offline-окно запускается отдельной командой:
+
+```bash
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+python -m tools.joint_heading.metric_replay --input /path/to/packet.npz \
+  --config tools/joint_heading/metric-so3.example.json --mode bias \
+  --out runs/metric-so3
+```
+
+Старый prefix runner `replay` отклоняет SO(3): его scalar heading readiness
+не предназначена для новой модели. Новая команда выдаёт offline raw solve,
+а не обещание online/full-route VIO. Seed используется только для инициализации.
+
+Bias-модели: `constant`, `random_walk`, `smooth` и `dynamics`.
+`smooth` задаёт proper covariance от начального bias, неопределённой начальной
+скорости bias, random walk его скорости и исходной bias diffusion.
+`dynamics` принимает экспорт локальной модели `db/dt = A b + c`:
+
+| Optional packet field | Shape / meaning |
+|---|---|
+| `bias_dynamics_A` | `(F-1,3,3)`, derivative Jacobian, 1/s |
+| `bias_dynamics_c` | `(F-1,3)`, affine bias rate offset, rad/s² |
+| `bias_dynamics_Q` | `(F-1,3,3)`, SPD continuous bias process density |
+| `bias_dynamics_available_after_s` | `(F-1,)`, actual prediction availability |
+| `gyro_measurement_Q` | `(N_gyro,3,3)`, SPD continuous measurement density |
+
+Dynamics fields нужны вместе; metadata требует `bias_dynamics_scope` =
+`conditional_affine_process` и `bias_dynamics_provenance`. Для gyro Q нужны
+`gyro_covariance_scope` = `continuous_measurement_noise_density` и provenance.
+Total posterior covariance сюда не подходит. Prefix отклоняет недоступные
+предсказания. Пока это интерфейс для будущих learned predictions: author networks
+не загружались, полный LBDU использует также акселерометр, которого в packet нет.
+
+Результаты и отрицательные абляции:
+[metric-gyro-fusion](../../docs/research/2026-12-11-metric-gyro-fusion-results.md).
+Смена поверхности остаётся вне этого эксперимента.
+
 ## Совместная модель скрытого heading (10.12.2026)
 
 `angular_joint.py` отдельно проверяет шум обоих угловых сигналов: скрытые
