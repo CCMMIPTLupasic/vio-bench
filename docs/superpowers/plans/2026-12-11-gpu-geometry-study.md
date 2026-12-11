@@ -56,8 +56,8 @@ requesting-code-review of new code. Do not duplicate old completed tracker smoke
 - [x] Add tested fixed-window export, actual confidence, seed-availability contracts.
 - [x] Add strict native bank and standard BA hook; independent review,110 CPU tests.
 - [x] Export/score across datasets, preserve all unsupported windows and source hashes.
-- [ ] Run native cached control/parity and matched candidates; record actual effects.
-- [ ] Separate GT evaluation, report PDF/plots/source archive and commit final code.
+- [x] Run native cached control/parity and matched candidates; 46 replays done,14 not run for calibration/budget; original deadline unchanged.
+- [x] Separate GT evaluation, report PDF/plots/source archive and commit final code. Cold reconstruction reproduces native/CPU metrics and all9 PNG pages exactly.
 
 Remote root `/home/andreyostanin/vb/track-geometry-20261211-090236`.
 Local evidence `/Users/higz/higz/reports/vio-gpu-session-20261211`.

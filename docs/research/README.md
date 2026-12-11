@@ -12,3 +12,7 @@
 6. [Источники](SOURCES.md) — KG, диалог, метрики, хеши и уровни проверки.
 
 [Машиночитаемые доказательства](evidence/) содержат полный CSV из 210 CPU replay, контрольные проверки, сводки bias-экспериментов и выбранные записи KG. Сырые изображения, веса и приватный KG целиком сюда не экспортируются.
+
+Идея Андрея: [совместные поправки треков и gyro](JOINT_TRACK_CORRECTIONS.md), [формулы и CPU-проверки PDF](reports/joint-track-gyro-model-20261211.pdf), [CPU-код без confidence](../../tools/joint_heading/TRACK_ERROR.md).
+
+[GPU-проверка 11 декабря](GPU_GEOMETRY_20261211.md) и [PDF отчёта](reports/gpu-geometry-20261211.pdf).
