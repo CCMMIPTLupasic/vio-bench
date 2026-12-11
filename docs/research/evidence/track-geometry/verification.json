@@ -1,0 +1,11 @@
+{
+  "tests": 103,
+  "test_command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m pytest -q tools/track_geometry tools/joint_heading tools/gpu_handoff",
+  "exit_code": 0,
+  "independent_code_review": "No remaining Critical, Important or Minor findings in geometry, bank, scoring, runner, availability and handoff README",
+  "fixed_findings": ["Parallax guard now uses accepted inliers and their actual pixel covariance", "Runner rejects future-admitted observations before output creation", "Pose covariance chart conversion uses cubic staged contractions", "Gyro query/inactive diagnostic labels corrected"],
+  "GPU_jobs": 0,
+  "neural_inference": false,
+  "surface_change_work": false,
+  "CPU_thread_limit": 2
+}

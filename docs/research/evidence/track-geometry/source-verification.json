@@ -1,0 +1,42 @@
+[
+  {
+    "window": "w971",
+    "source_hashes_match": true,
+    "failures": []
+  },
+  {
+    "window": "w1025",
+    "source_hashes_match": true,
+    "failures": []
+  },
+  {
+    "window": "w901",
+    "source_hashes_match": true,
+    "failures": []
+  },
+  {
+    "window": "w301",
+    "source_hashes_match": true,
+    "failures": []
+  },
+  {
+    "window": "w171",
+    "source_hashes_match": true,
+    "failures": []
+  },
+  {
+    "window": "w201",
+    "source_hashes_match": true,
+    "failures": []
+  },
+  {
+    "window": "w751",
+    "source_hashes_match": true,
+    "failures": []
+  },
+  {
+    "window": "w501",
+    "source_hashes_match": true,
+    "failures": []
+  }
+]

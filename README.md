@@ -17,6 +17,7 @@
 | Как проверить цифры и повторить запуск? | [Воспроизводимость](docs/research/REPRODUCIBILITY.md) |
 | Как подготовлена поправка ошибки трекера по изображению? | [Код, проверки и ограничения](tools/track_coordinate/README.md) |
 | Как проверить совместную модель visual + gyro-heading с bias/confidence? | [CPU-решатель, демо и протокол запуска](tools/joint_heading/README.md) |
+| Как ограничивать ошибку трека геометрией нескольких кадров и gyro? | [Отложенные проверки, CPU-сравнение и GPU handoff](tools/track_geometry/README.md) |
 | Как запустить SceneTracker/DELTA и сравнение confidence на GPU? | [Готовый пакет запуска](tools/gpu_handoff/README.md), [краткая инструкция исполнителю](tools/gpu_handoff/OPERATOR.md) |
 | Где источник каждого вывода? | [Происхождение данных и KG](docs/research/SOURCES.md) |
 | Как запустить ранние baseline? | [Исторический OpenVINS / ORB-SLAM3 / DBA-Fusion](docs/legacy-baselines.md) |

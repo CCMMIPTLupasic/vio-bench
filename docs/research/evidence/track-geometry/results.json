@@ -1,0 +1,478 @@
+{
+  "metric": "local-window position APE SE3 alignment, scale fixed1; equal timestamp support per window",
+  "scope": "8 disjoint1.32s M3ED windows, not full route",
+  "predefined_six_from_previous_baseline": [
+    201,
+    301,
+    501,
+    751,
+    901,
+    971
+  ],
+  "all_qualified_intersection": [
+    201,
+    301,
+    501,
+    751,
+    901,
+    971
+  ],
+  "evo_max_absolute_difference_m": 3.5083047578154947e-14,
+  "native_seed_predefined_six_ape_rmse_m": 0.2990471187973344,
+  "summary": [
+    {
+      "variant": "baseline",
+      "qualified": 6,
+      "attempted": 8,
+      "all_attempts": {
+        "windows": [
+          171,
+          201,
+          301,
+          501,
+          751,
+          901,
+          971,
+          1025
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.8958249287709007
+      },
+      "predefined_six": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.615319019103059
+      },
+      "all_qualified_intersection": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.615319019103059
+      }
+    },
+    {
+      "variant": "multiview",
+      "qualified": 6,
+      "attempted": 8,
+      "all_attempts": {
+        "windows": [
+          171,
+          201,
+          301,
+          501,
+          751,
+          901,
+          971,
+          1025
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.5987350840088507
+      },
+      "predefined_six": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.6600284010423031
+      },
+      "all_qualified_intersection": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.6600284010423031
+      }
+    },
+    {
+      "variant": "gyro",
+      "qualified": 6,
+      "attempted": 8,
+      "all_attempts": {
+        "windows": [
+          171,
+          201,
+          301,
+          501,
+          751,
+          901,
+          971,
+          1025
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.9065912046752601
+      },
+      "predefined_six": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.6383601817293713
+      },
+      "all_qualified_intersection": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.6383601817293713
+      }
+    },
+    {
+      "variant": "combined",
+      "qualified": 6,
+      "attempted": 8,
+      "all_attempts": {
+        "windows": [
+          171,
+          201,
+          301,
+          501,
+          751,
+          901,
+          971,
+          1025
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.600341438911425
+      },
+      "predefined_six": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.6619549795614694
+      },
+      "all_qualified_intersection": {
+        "windows": [
+          201,
+          301,
+          501,
+          751,
+          901,
+          971
+        ],
+        "qualified": 6,
+        "ape_rmse_m": 0.6619549795614694
+      }
+    }
+  ],
+  "rows": [
+    {
+      "window": 171,
+      "variant": "baseline",
+      "qualified": false,
+      "ape_rmse_m": 2.0367407235229473,
+      "nfev": 160
+    },
+    {
+      "window": 171,
+      "variant": "multiview",
+      "qualified": false,
+      "ape_rmse_m": 0.5040277650162696,
+      "nfev": 160
+    },
+    {
+      "window": 171,
+      "variant": "gyro",
+      "qualified": false,
+      "ape_rmse_m": 2.0322986719152154,
+      "nfev": 160
+    },
+    {
+      "window": 171,
+      "variant": "combined",
+      "qualified": false,
+      "ape_rmse_m": 0.5041544394468195,
+      "nfev": 160
+    },
+    {
+      "window": 171,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.42300903581101557,
+      "nfev": 0
+    },
+    {
+      "window": 201,
+      "variant": "baseline",
+      "qualified": true,
+      "ape_rmse_m": 0.8456255962506769,
+      "nfev": 78
+    },
+    {
+      "window": 201,
+      "variant": "multiview",
+      "qualified": true,
+      "ape_rmse_m": 0.998965437589751,
+      "nfev": 37
+    },
+    {
+      "window": 201,
+      "variant": "gyro",
+      "qualified": true,
+      "ape_rmse_m": 0.9334777041280233,
+      "nfev": 41
+    },
+    {
+      "window": 201,
+      "variant": "combined",
+      "qualified": true,
+      "ape_rmse_m": 1.000214815116955,
+      "nfev": 38
+    },
+    {
+      "window": 201,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.42511178604901634,
+      "nfev": 0
+    },
+    {
+      "window": 301,
+      "variant": "baseline",
+      "qualified": true,
+      "ape_rmse_m": 0.20902710904809454,
+      "nfev": 23
+    },
+    {
+      "window": 301,
+      "variant": "multiview",
+      "qualified": true,
+      "ape_rmse_m": 0.21864579838865336,
+      "nfev": 25
+    },
+    {
+      "window": 301,
+      "variant": "gyro",
+      "qualified": true,
+      "ape_rmse_m": 0.2056063334975768,
+      "nfev": 20
+    },
+    {
+      "window": 301,
+      "variant": "combined",
+      "qualified": true,
+      "ape_rmse_m": 0.21896927104553218,
+      "nfev": 24
+    },
+    {
+      "window": 301,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.28491165218159575,
+      "nfev": 0
+    },
+    {
+      "window": 501,
+      "variant": "baseline",
+      "qualified": true,
+      "ape_rmse_m": 0.29521861630996427,
+      "nfev": 14
+    },
+    {
+      "window": 501,
+      "variant": "multiview",
+      "qualified": true,
+      "ape_rmse_m": 0.29347828794518305,
+      "nfev": 14
+    },
+    {
+      "window": 501,
+      "variant": "gyro",
+      "qualified": true,
+      "ape_rmse_m": 0.29585201805527717,
+      "nfev": 14
+    },
+    {
+      "window": 501,
+      "variant": "combined",
+      "qualified": true,
+      "ape_rmse_m": 0.2937801709521378,
+      "nfev": 14
+    },
+    {
+      "window": 501,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.30168350624087614,
+      "nfev": 0
+    },
+    {
+      "window": 751,
+      "variant": "baseline",
+      "qualified": true,
+      "ape_rmse_m": 1.154398286807344,
+      "nfev": 18
+    },
+    {
+      "window": 751,
+      "variant": "multiview",
+      "qualified": true,
+      "ape_rmse_m": 1.176472506642799,
+      "nfev": 18
+    },
+    {
+      "window": 751,
+      "variant": "gyro",
+      "qualified": true,
+      "ape_rmse_m": 1.1629331654528612,
+      "nfev": 18
+    },
+    {
+      "window": 751,
+      "variant": "combined",
+      "qualified": true,
+      "ape_rmse_m": 1.1817567530792725,
+      "nfev": 18
+    },
+    {
+      "window": 751,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.34732561685025953,
+      "nfev": 0
+    },
+    {
+      "window": 901,
+      "variant": "baseline",
+      "qualified": true,
+      "ape_rmse_m": 0.295790513734293,
+      "nfev": 20
+    },
+    {
+      "window": 901,
+      "variant": "multiview",
+      "qualified": true,
+      "ape_rmse_m": 0.30360375833021597,
+      "nfev": 17
+    },
+    {
+      "window": 901,
+      "variant": "gyro",
+      "qualified": true,
+      "ape_rmse_m": 0.2928775359699211,
+      "nfev": 20
+    },
+    {
+      "window": 901,
+      "variant": "combined",
+      "qualified": true,
+      "ape_rmse_m": 0.3036093468152156,
+      "nfev": 17
+    },
+    {
+      "window": 901,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.20471183256033584,
+      "nfev": 0
+    },
+    {
+      "window": 971,
+      "variant": "baseline",
+      "qualified": true,
+      "ape_rmse_m": 0.07515667803654522,
+      "nfev": 19
+    },
+    {
+      "window": 971,
+      "variant": "multiview",
+      "qualified": true,
+      "ape_rmse_m": 0.07546326251231529,
+      "nfev": 18
+    },
+    {
+      "window": 971,
+      "variant": "gyro",
+      "qualified": true,
+      "ape_rmse_m": 0.07515667803654522,
+      "nfev": 19
+    },
+    {
+      "window": 971,
+      "variant": "combined",
+      "qualified": true,
+      "ape_rmse_m": 0.07546326251231529,
+      "nfev": 18
+    },
+    {
+      "window": 971,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.14534592849776673,
+      "nfev": 0
+    },
+    {
+      "window": 1025,
+      "variant": "baseline",
+      "qualified": false,
+      "ape_rmse_m": 0.0008231540755769871,
+      "nfev": 160
+    },
+    {
+      "window": 1025,
+      "variant": "multiview",
+      "qualified": false,
+      "ape_rmse_m": 0.0008231540755769871,
+      "nfev": 160
+    },
+    {
+      "window": 1025,
+      "variant": "gyro",
+      "qualified": false,
+      "ape_rmse_m": 0.0008231540755769871,
+      "nfev": 160
+    },
+    {
+      "window": 1025,
+      "variant": "combined",
+      "qualified": false,
+      "ape_rmse_m": 0.0008231540755769871,
+      "nfev": 160
+    },
+    {
+      "window": 1025,
+      "variant": "native_seed",
+      "qualified": true,
+      "ape_rmse_m": 0.0008953376213561297,
+      "nfev": 0
+    }
+  ]
+}

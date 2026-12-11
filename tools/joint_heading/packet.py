@@ -31,6 +31,7 @@ class Packet:
 
     def prefix(self,frame):
         if not isinstance(frame,(int,np.integer)) or frame<0 or frame>=len(self.timestamps_s):raise ValueError('Invalid prefix frame')
+        if self.timestamps_s[frame]+1e-9<self.metadata.get('offline_geometry_weighting_available_after_s',-np.inf):raise ValueError('Future offline geometry weights not yet available; use the original packet for earlier prefixes')
         mask=(self.obs_frame<=frame)&(self.available_after_s<=self.timestamps_s[frame]+1e-9)
         data={k:(v[mask] if k in OBS else v[:frame+1] if k in ('timestamps_s','seed_Twc') else v[:frame] if k in INTERVALS else v).copy() for k,v in self.data.items()}
         if 'bias_dynamics_available_after_s' in data and np.any(data['bias_dynamics_available_after_s']>self.timestamps_s[frame]+1e-9):raise ValueError('Future bias dynamics not yet available')
@@ -59,6 +60,8 @@ def validate(arrays,metadata):
         a[key]=np.asarray(a[key],dtype=float)
     t=a['timestamps_s'];M=len(a['obs_frame']);F=len(t)
     if t.ndim!=1 or F<2 or not np.isfinite(t).all() or not (np.diff(t)>0).all():raise ValueError('Increasing finite camera times required')
+    weight_time=metadata.get('offline_geometry_weighting_available_after_s')
+    if weight_time is not None and (not isinstance(weight_time,(int,float)) or not np.isfinite(weight_time) or weight_time>t[-1]+1e-9):raise ValueError('Invalid geometry weight availability')
     K=a['intrinsics']
     if K.shape!=(3,3) or not np.isfinite(K).all() or K[0,0]<=0 or K[1,1]<=0 or not np.allclose(K[2],[0,0,1]):raise ValueError('Invalid pinhole intrinsics')
     if a['seed_Twc'].shape!=(F,4,4):raise ValueError('Pose shape mismatch')
