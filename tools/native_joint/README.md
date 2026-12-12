@@ -162,7 +162,7 @@ Rosario и ROVER также подготовлены с `raw_stride=3`. FoMo —
 ```bash
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m tools.native_joint.run_landmarks \
   --plan /home/andreyostanin/vb/joint-revision-cross-20261212/plan.json \
-  --dataset m3ed --out /tmp/vio-m3ed-joint-replay
+  --dataset m3ed --motion-groups --out /tmp/vio-m3ed-joint-replay
 ```
 
 Параметр `--visual-only` выключает гироскоп на тех же блоках и точках. Параметр `--detector-segments` ограничивает поддержку трека следующим кадром детекции. Параметр `--runtime-root` задаёт папку с замороженными загрузчиками `runtime/` и `late/`. При переносе на другую машину пути в плане должны указывать на соответствующие исходные данные и калибровки.

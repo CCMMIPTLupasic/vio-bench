@@ -18,6 +18,26 @@ from .motion_groups import fit_groups
 from . import landmark_block
 
 
+def cached_packets(cache, frames):
+    """Validate the declared LEAP prediction cadence over the requested prefix."""
+    manifest = json.loads((cache / "manifest.json").read_text())
+    cadence = int(manifest["kf_stride"])
+    if frames < 2 or cadence < 1:
+        raise ValueError(
+            "A positive tracker cadence and at least two input frames are required"
+        )
+    expected = range(1, frames + 1, cadence)
+    packets = []
+    for fid in expected:
+        path = cache / f"frame_{fid:06d}.npz"
+        if not path.is_file():
+            raise ValueError(
+                f"Missing tracker packet {fid} of {expected[-1]} in {cache}"
+            )
+        packets.append(path)
+    return packets, expected[-1] - 1
+
+
 def run(
     c,
     out,
@@ -58,6 +78,11 @@ def run(
         sigma_disp_px=0.5,
     )
     stamps = np.array([int(t) * 1.0e-9 for t, _ in seq.rows[: c["frames"]]])
+    if len(stamps) != c["frames"] or not np.all(np.diff(stamps) > 0):
+        raise ValueError(
+            "Requested input coverage requires a complete increasing camera clock"
+        )
+    packets, expected_last = cached_packets(cache, len(stamps))
     cal = seq.intrinsics
     H, W = seq.shape
     K = np.array([[cal["fx"], 0, cal["cx"]], [0, cal["fy"], cal["cy"]], [0, 0, 1.0]])
@@ -158,10 +183,8 @@ def run(
         block.clear()
         indices.clear()
 
-    for path in sorted(cache.glob("frame_*.npz")):
+    for path in packets:
         fid = int(path.stem.split("_")[-1])
-        if fid > len(stamps):
-            break
         with np.load(path) as data:
             q = data["queries"][0]
             tracks = data["tracks"][0]
@@ -262,6 +285,10 @@ def run(
             if len(block) >= 6:
                 flush()
     flush()
+    if not segments or segments[-1][0] + 1 != expected_last:
+        raise ValueError(
+            f"Estimator failed to reach the declared final input {expected_last}"
+        )
     tr = np.asarray(trajectory)
     assert len(tr) > 2 and np.all(np.diff(tr[:, 0]) > 0) and np.isfinite(tr).all()
     np.savetxt(out / "traj_tum.txt", tr, fmt="%.12f")
