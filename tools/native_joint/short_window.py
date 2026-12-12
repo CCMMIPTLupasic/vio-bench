@@ -34,6 +34,7 @@ class Pair:
     target_extra: np.ndarray = None
     scene_weight: np.ndarray = None
     scene_seed: np.ndarray = None
+    gyro_xy_only: bool = False
 
 
 def gyro_measurement(pair, bias, camera_to_body):
@@ -143,13 +144,26 @@ def pixel_linearization(pair, T, K):
     )
 
 
+def gyro_residual(pair, camera_rotation, measured, camera_to_body):
+    """Rotation innovation in the chronological target frame for the IMU-XY factor."""
+    if pair.gyro_xy_only and pair.backward:
+        camera_rotation, measured = camera_rotation.T, measured.T
+    error = (
+        Rotation.from_matrix(camera_rotation @ measured.T).as_rotvec() / pair.gyro_sigma
+    )
+    return (camera_to_body @ error)[:2] if pair.gyro_xy_only else error
+
+
 def gyro_jacobians(pair, T, bias, camera_to_body):
     M = gyro_measurement(pair, bias, camera_to_body)
-    residual = lambda R, G: Rotation.from_matrix(R @ G.T).as_rotvec() / pair.gyro_sigma
+
+    def residual(R, G):
+        return gyro_residual(pair, R, G, camera_to_body)
+
     e = residual(T[:3, :3], M)
     eps = 1.0e-6
-    J = np.zeros((3, 6))
-    B = np.empty((3, 3))
+    J = np.zeros((len(e), 6))
+    B = np.empty((len(e), 3))
     for k, v in enumerate(np.eye(3) * eps):
         J[:, 3 + k] = (
             residual(Rotation.from_rotvec(v).as_matrix() @ T[:3, :3], M) - e
@@ -227,11 +241,11 @@ def solve_block(
                     * np.log1p(np.einsum("ni,ni->n", r, r) / 4.0)
                 )
                 if use_gyro:
-                    e = (
-                        Rotation.from_matrix(
-                            T[:3, :3] @ gyro_measurement(pair, b, camera_to_body).T
-                        ).as_rotvec()
-                        / pair.gyro_sigma
+                    e = gyro_residual(
+                        pair,
+                        T[:3, :3],
+                        gyro_measurement(pair, b, camera_to_body),
+                        camera_to_body,
                     )
                     trial += 0.5 * e @ e
             if trial <= cost + 1e-10:

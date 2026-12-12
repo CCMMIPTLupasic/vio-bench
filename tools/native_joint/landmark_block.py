@@ -170,7 +170,7 @@ def linearize(poses, points, bias, obs, imu, K, camera_to_body, mean, prior, gyr
             rel = np.eye(4)
             rel[:3, :3] = poses[i + 1][:3, :3] @ poses[i][:3, :3].T
             e, A, B = gyro_jacobians(pair, rel, bias, camera_to_body)
-            J = np.zeros((3, size))
+            J = np.zeros((len(e), size))
             J[:, 6 * i + 3 : 6 * i + 6] = A[:, 3:]
             if i:
                 J[:, 6 * i - 3 : 6 * i] = -A[:, 3:] @ rel[:3, :3]
@@ -210,12 +210,10 @@ def solve(
     *,
     query_pixels=None,
 ):
-    from scipy.spatial.transform import Rotation
-
     if __package__:
-        from .short_window import gyro_measurement
+        from .short_window import gyro_measurement, gyro_residual
     else:
-        from short_window import gyro_measurement
+        from short_window import gyro_measurement, gyro_residual
     poses = [np.eye(4)]
     for pair in pairs:
         seed, _ = initial_pose(pair, K)
@@ -258,11 +256,11 @@ def solve(
             if use_gyro:
                 for i, pair in enumerate(imu):
                     rg = gyro_measurement(pair, b, camera_to_body)
-                    err = (
-                        Rotation.from_matrix(
-                            cams[i + 1][:3, :3] @ cams[i][:3, :3].T @ rg.T
-                        ).as_rotvec()
-                        / pair.gyro_sigma
+                    err = gyro_residual(
+                        pair,
+                        cams[i + 1][:3, :3] @ cams[i][:3, :3].T,
+                        rg,
+                        camera_to_body,
                     )
                     trial += 0.5 * err @ err
             if trial <= cost + 1e-10:

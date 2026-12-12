@@ -45,6 +45,8 @@ def run(
     gyro_enabled,
     detector_segments=False,
     motion_groups=False,
+    gyro_xy_only=False,
+    legacy_rosario_depth=False,
     RGBDSequence,
     OnlineDepthSequence,
     sample_maps,
@@ -63,7 +65,14 @@ def run(
         raise ValueError("IMU measurements differ from the frozen input")
     imu = np.loadtxt(raw, delimiter=",", comments="#", ndmin=2)
     timestamps = imu[:, 0] * 1e-9 + cfg["time_offset_s"]
-    provider = OnlineDepthSequence if ds == "m3ed" else RGBDSequence
+    calibrated_models = {
+        "m3ed": "m3ed_tree_tunnel_disparity_plus_1.5px_v1",
+        "rosario": "rosario_sequence03_rectified_rays_v1",
+    }
+    expected = (
+        None if ds == "rosario" and legacy_rosario_depth else calibrated_models.get(ds)
+    )
+    provider = OnlineDepthSequence if expected else RGBDSequence
     seq = provider(
         str(root),
         z_min=0.3,
@@ -77,6 +86,8 @@ def run(
         noise_model="disparity",
         sigma_disp_px=0.5,
     )
+    if expected and seq.identity.get("depth_geometry") != expected:
+        raise ValueError(f"{ds} depth manifest did not activate {expected}")
     stamps = np.array([int(t) * 1.0e-9 for t, _ in seq.rows[: c["frames"]]])
     if len(stamps) != c["frames"] or not np.all(np.diff(stamps) > 0):
         raise ValueError(
@@ -270,6 +281,7 @@ def run(
                 np.diff(knots),
                 sigma,
                 backward,
+                gyro_xy_only=gyro_xy_only,
             )
             if motion_groups:
                 weights, seed, split = fit_groups(pair, K, W, H)
@@ -294,6 +306,11 @@ def run(
     np.savetxt(out / "traj_tum.txt", tr, fmt="%.12f")
     (out / "blocks.json").write_text(json.dumps(blocks))
     scope = dict(
+        depth_geometry=expected or "raw",
+        depth_manifest_sha256=seq.identity["manifest_sha256"],
+        gyro_factor_axes=("imu_xy" if gyro_xy_only else "xyz")
+        if gyro_enabled
+        else "off",
         first_input=int(segments[0][0]),
         last_input=int(segments[-1][0] + 1),
         poses=len(tr),
@@ -326,7 +343,18 @@ def main():
     )
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--visual-only", action="store_true")
+    gyro = parser.add_mutually_exclusive_group()
+    gyro.add_argument("--visual-only", action="store_true")
+    gyro.add_argument(
+        "--gyro-xy-only",
+        action="store_true",
+        help="Project the relative rotation innovation onto IMU X and Y; integrate the original three-axis samples.",
+    )
+    parser.add_argument(
+        "--legacy-rosario-depth",
+        action="store_true",
+        help="Replay the original uncorrected Rosario depth maps.",
+    )
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--motion-groups",
@@ -360,6 +388,8 @@ def main():
         gyro_enabled=not args.visual_only,
         detector_segments=args.detector_segments,
         motion_groups=args.motion_groups,
+        gyro_xy_only=args.gyro_xy_only,
+        legacy_rosario_depth=args.legacy_rosario_depth,
         RGBDSequence=RGBDSequence,
         OnlineDepthSequence=OnlineDepthSequence,
         sample_maps=sample_maps,

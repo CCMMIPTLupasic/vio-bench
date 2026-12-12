@@ -161,3 +161,35 @@ def test_two_endpoint_depth_missing_rows_and_frozen_projection_derivative():
             L, ((measure(d) - measure(-d)) / (2.0e-6))[:, :, None]
         )[:, :, 0]
         np.testing.assert_allclose(numerical, J[:, :, k], atol=2.0e-7)
+
+
+def test_xy_factor_uses_imu_axes_and_canonical_time_direction():
+    from dataclasses import replace
+    from .short_window import Pair, gyro_residual, gyro_jacobians
+
+    C = Rotation.from_rotvec([0.8, -1.1, 0.2]).as_matrix()
+    measured = Rotation.from_rotvec([0.1, 0.04, -0.15]).as_matrix()
+    pair = Pair(
+        None,
+        None,
+        None,
+        None,
+        np.zeros((2, 3)),
+        np.array([0.01, 0.01]),
+        0.4,
+        gyro_xy_only=True,
+    )
+    for axis in np.eye(3):
+        camera = Rotation.from_rotvec(C.T @ axis * 0.2).as_matrix() @ measured
+        expected = axis[:2] * 0.5
+        np.testing.assert_allclose(
+            gyro_residual(pair, camera, measured, C), expected, atol=1e-14
+        )
+        np.testing.assert_allclose(
+            gyro_residual(replace(pair, backward=True), camera.T, measured.T, C),
+            expected,
+            atol=1e-14,
+        )
+    e, J, B = gyro_jacobians(pair, np.eye(4), np.zeros(3), C)
+    assert e.shape == (2,) and J.shape == (2, 6) and B.shape == (2, 3)
+    np.testing.assert_allclose(B[:, 2], 0, atol=1e-9)
