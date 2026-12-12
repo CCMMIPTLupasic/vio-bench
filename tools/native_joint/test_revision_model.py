@@ -1,0 +1,199 @@
+"""CPU checks of the shared nonlinear measurement/step contract, no neural model."""
+
+from types import SimpleNamespace
+import torch
+import numpy as np
+import pytest
+from tools.native_joint.revision_model import RevisionModel
+from tools.native_joint.revisions_torch import TensorObservations
+from tools.native_joint.uncertainty_torch import student_t_torch
+
+D = torch.float64
+
+
+def block(A, B):
+    b, n, m, p, q = A.shape
+    _, _, k, r, s = B.shape
+    return (
+        (
+            A.permute(0, 1, 3, 2, 4).reshape(b, n * p, m * q)
+            @ B.permute(0, 1, 3, 2, 4).reshape(b, m * r, k * s)
+        )
+        .reshape(b, n, p, k, s)
+        .permute(0, 1, 3, 2, 4)
+    )
+
+
+def pose_retract(T, dx, ids):
+    out = T.clone()
+    out[0, ids, :3, 3] += dx[0, :, :3]
+    return out
+
+
+def depth_retract(rho, dz, ids):
+    out = rho.clone()
+    out[:, ids] += dz
+    return out
+
+
+def project(T, P, K, ii, jj, kk):
+    # This fixture permits translation increments; analytic native SO3 Jacobians
+    # have separate runtime tests. The point is joint pose/depth step consistency.
+    p = P[0, kk, :, 0, 0]
+    ray = torch.stack((p[:, 0], p[:, 1], torch.ones_like(p[:, 0])), -1)
+    X = ray / p[:, 2, None] + T[0, jj, :3, 3] - T[0, ii, :3, 3]
+    xy = X[:, :2] / X[:, 2, None]
+    return xy[None, :, None, None, :], (X[:, 2] > 0)[None].to(D)
+
+
+def geometry(T, P, K, ii, jj, kk):
+    p = P[0, kk, :, 0, 0]
+    z = 1 / p[:, 2] + T[0, jj, 2, 3] - T[0, ii, 2, 3]
+    rho = 1 / z
+    Z = torch.zeros((len(z), 6), dtype=D)
+    return rho, Z, Z, torch.zeros((len(z), 1), dtype=D), z > 0
+
+
+def fixture():
+    m = object.__new__(RevisionModel)
+    m.slam = SimpleNamespace(n=2)
+    m.nu = 4.0
+    m.backtracks = 12
+    m.out = None
+    m.steps = 0
+    m.summary = {}
+    m.ii = torch.tensor([0])
+    m.jj = torch.tensor([1])
+    m.kk = torch.tensor([0])
+    m.targets = torch.tensor([[[1.5, 1.0]]], dtype=D)
+    m.rho = torch.tensor([0.2], dtype=D)
+    m.geometry = geometry
+    m.M = torch.eye(3, dtype=D)[None]
+    m.pixel_support = torch.tensor([True])
+    m.depth_support = torch.tensor([True])
+    m.dims = torch.tensor([3])
+    T = torch.eye(4, dtype=D).repeat(1, 2, 1, 1)
+    P = torch.tensor([[[[[1.0]], [[1.0]], [[0.2]]]]], dtype=D)
+    K = torch.ones((1, 2, 4), dtype=D)
+    E = torch.zeros((1, 1, 1, 6, 1), dtype=D)
+    E[0, 0, 0, 0, 0] = 0.5
+    Q = torch.ones((1, 1, 1, 1), dtype=D)
+    w = torch.ones_like(Q) * 0.1
+    m.birth(
+        torch.tensor([0]),
+        torch.tensor([0.2], dtype=D),
+        torch.tensor([0.2], dtype=D),
+        torch.tensor([100.0], dtype=D),
+    )
+    m.bind_objective(
+        T,
+        P,
+        K,
+        1,
+        E,
+        Q,
+        w,
+        bounds=[0.0, 0.0, 100.0, 100.0],
+        project=project,
+        pose_retract=pose_retract,
+        depth_retract=depth_retract,
+        block_matmul=block,
+    )
+    return m, T, P, E, Q, w
+
+
+def test_exact_cost_uses_joint_uniform_pose_and_depth_step():
+    m, T, P, E, Q, w = fixture()
+    dx = torch.tensor([2.0, 0, 0, 0, 0, 0], dtype=D).reshape(1, 1, 1, 6, 1)
+    alpha = 0.125
+    # Independent explicit state update. Depth and pose BOTH use alpha.
+    full_dz = 0.1 - 0.5 * 2.0
+    rhonew = 0.2 + alpha * full_dz
+    xy = torch.tensor([1.0 + alpha * 2 * rhonew, 1.0], dtype=D)
+    residual = torch.cat((m.targets[0, 0] - xy, torch.tensor([0.2 - rhonew], dtype=D)))
+    expected = (
+        student_t_torch(residual[None], m.dims)[0].sum()
+        + student_t_torch(
+            torch.tensor([[10 * (0.2 - rhonew)]], dtype=D), torch.tensor([1])
+        )[0].sum()
+    )
+    assert m.energy(alpha, dx) == pytest.approx(float(expected), rel=1e-12)
+    assert torch.equal(T, torch.eye(4, dtype=D).repeat(1, 2, 1, 1))
+    assert P[0, 0, 2, 0, 0] == 0.2
+
+
+def test_true_cost_backtracking_scales_depth_together_and_never_uses_quadratic_as_cost():
+    m, _, _, _, _, _ = fixture()
+    dx = torch.tensor([2.0, 0, 0, 0, 0, 0], dtype=D).reshape(1, 1, 1, 6, 1)
+    before = m.energy(0.0, dx)
+    result = m.visual_step(dx)
+    assert 0 < m.step_alpha < 1
+    assert torch.equal(result, m.step_alpha * dx)
+    assert m.energy(m.step_alpha, dx) <= before
+
+
+def test_candidate_cannot_reduce_error_by_dropping_an_original_factor():
+    m, _, _, _, _, _ = fixture()
+    dx = torch.tensor([0.0, 0, -100.0, 0, 0, 0], dtype=D)
+    assert m.energy(1.0, dx) == float("inf")
+
+
+def test_rejected_nonfinite_current_objective_fails_explicitly():
+    m, _, _, _, _, _ = fixture()
+    m.targets[:] = float("nan")
+    with pytest.raises((FloatingPointError, ValueError)):
+        m.visual_step(torch.zeros(6, dtype=D))
+
+
+def test_joint_rows_match_direct_correlated_factor_and_robust_depth_suppression():
+    m, T, P, _, _, _ = fixture()
+    m._measurements = lambda: None
+    m.o = TensorObservations(
+        torch.tensor([0]),
+        torch.eye(2, dtype=D)[None],
+        torch.tensor([3]),
+        torch.tensor([3]),
+    )
+    m.raw = torch.ones((1, 2), dtype=D)
+    m.precision = torch.tensor([10000.0], dtype=D)
+    m.gradient = torch.tensor([[0.02, -0.01]], dtype=D)
+    m.extra = torch.zeros(1, dtype=D)
+    m.map_unknown_fraction = 0.0
+    m.buffer = SimpleNamespace(summary={})
+    m.rho = torch.tensor([0.2], dtype=D)
+    K = torch.ones((1, 2, 4), dtype=D)
+    J = torch.ones((1, 1, 2, 6), dtype=D)
+    Jz = J[..., :1]
+    rows = m.rows(
+        T,
+        P,
+        K,
+        torch.tensor([[[40.0, 0.0]]], dtype=D),
+        J,
+        J,
+        Jz,
+        torch.ones((1, 1), dtype=D),
+    )
+    r, Ji, Jj, Jz, w = rows
+    assert r.shape == (1, 1, 3, 1) and Ji.shape == (1, 1, 3, 6)
+    assert r[0, 0, 2, 0] == -80  # 100 * (rD - g^T rU)
+    assert w.max() < 0.002  # Bad pixel link weakens ALL three coordinates.
+
+
+def test_native_validity_is_patch_shaped_and_checked_at_center():
+    m, *_ = fixture()
+    old = m.project
+
+    def patch_project(*args):
+        xy, v = old(*args)
+        return xy.expand(1, 1, 3, 3, 2), v[:, :, None, None].expand(1, 1, 3, 3)
+
+    m.project = patch_project
+    assert np.isfinite(m.energy(0.0, torch.zeros(6, dtype=D)))
+
+
+def test_predicted_pixel_outside_image_remains_in_objective_without_barrier():
+    m, *_ = fixture()
+    dx = torch.tensor([-100.0, 0, 0, 0, 0, 0], dtype=D)
+    cost = m.energy(1.0, dx)
+    assert np.isfinite(cost) and cost > m.energy(0.0, dx)
