@@ -163,6 +163,10 @@ def prepare(source, out):
     (out / "gyro_bias_ba.py").write_text(gyro)
     for name in [
         "revision_model.py",
+        "packet_motion.py",
+        "motion_groups.py",
+        "short_window.py",
+        "paired_depth.py",
         "revisions_torch.py",
         "uncertainty.py",
         "uncertainty_torch.py",

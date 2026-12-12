@@ -38,7 +38,19 @@ class RevisionModel:
                 "Valid nominal noise scales and backtracking limit required"
             )
         self.slam = slam
-        self.buffer = install_revision_buffer(slam, sigma_floor_px=self.sigma)
+        measure_packet = None
+        enabled = c.get("packet_motion", False)
+        if not isinstance(enabled, bool):
+            raise ValueError("packet_motion must be a boolean")
+        if enabled:
+            if __package__:
+                from .packet_motion import measure_packet
+            else:
+                from packet_motion import measure_packet
+        self.membership = None
+        self.buffer = install_revision_buffer(
+            slam, sigma_floor_px=self.sigma, measure_packet=measure_packet
+        )
         self.geometry = depth_geometry
         self.out = Path(out) if out else None
         self.data_version = -1
@@ -73,6 +85,9 @@ class RevisionModel:
             raise ValueError(
                 "Revision model requires common binary visibility, without learned confidence weights"
             )
+        if self.buffer.motion is not None:
+            self.membership = self.buffer.motion[idx]
+            self.summary["packet_motion"] = self.buffer.motion_stats.copy()
         return self.ii, self.jj, self.kk, self.targets, self.raw[None]
 
     def _measurements(self):
@@ -126,6 +141,9 @@ class RevisionModel:
             matrices.append(M @ torch.cat((P, D[:, None, :]), dim=1))
         dims = pixel.to(torch.int64) * 2 + depth.to(torch.int64)
         cost, weight = student_t_torch(res, dims, degrees_of_freedom=self.nu)
+        if self.membership is not None:
+            cost = cost * self.membership
+            weight = weight * self.membership
         self.M = M
         self.pixel_support = pixel
         self.depth_support = depth
@@ -223,6 +241,8 @@ class RevisionModel:
             (self.birth_precision > 0).to(torch.int64),
             degrees_of_freedom=self.nu,
         )
+        if self.membership is not None:
+            cost = cost * self.membership
         return float(cost.double().sum() + birth.double().sum())
 
     def visual_step(self, dx):

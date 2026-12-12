@@ -60,6 +60,7 @@ def fixture():
     m.nu = 4.0
     m.backtracks = 12
     m.out = None
+    m.membership = None
     m.steps = 0
     m.summary = {}
     m.ii = torch.tensor([0])
@@ -102,9 +103,11 @@ def fixture():
     return m, T, P, E, Q, w
 
 
-def test_exact_cost_uses_joint_uniform_pose_and_depth_step():
+@pytest.mark.parametrize("membership", [None, 0.2])
+def test_exact_cost_uses_joint_uniform_pose_and_depth_step(membership):
     m, T, P, E, Q, w = fixture()
     dx = torch.tensor([2.0, 0, 0, 0, 0, 0], dtype=D).reshape(1, 1, 1, 6, 1)
+    m.membership = None if membership is None else torch.tensor([membership], dtype=D)
     alpha = 0.125
     # Independent explicit state update. Depth and pose BOTH use alpha.
     full_dz = 0.1 - 0.5 * 2.0
@@ -112,7 +115,7 @@ def test_exact_cost_uses_joint_uniform_pose_and_depth_step():
     xy = torch.tensor([1.0 + alpha * 2 * rhonew, 1.0], dtype=D)
     residual = torch.cat((m.targets[0, 0] - xy, torch.tensor([0.2 - rhonew], dtype=D)))
     expected = (
-        student_t_torch(residual[None], m.dims)[0].sum()
+        student_t_torch(residual[None], m.dims)[0].sum() * (1 if membership is None else membership)
         + student_t_torch(
             torch.tensor([[10 * (0.2 - rhonew)]], dtype=D), torch.tensor([1])
         )[0].sum()
@@ -145,8 +148,10 @@ def test_rejected_nonfinite_current_objective_fails_explicitly():
         m.visual_step(torch.zeros(6, dtype=D))
 
 
-def test_joint_rows_match_direct_correlated_factor_and_robust_depth_suppression():
+@pytest.mark.parametrize("factor", [1.0, 0.125])
+def test_joint_rows_match_direct_correlated_factor_and_robust_depth_suppression(factor):
     m, T, P, _, _, _ = fixture()
+    m.membership = torch.tensor([factor], dtype=D)
     m._measurements = lambda: None
     m.o = TensorObservations(
         torch.tensor([0]),
@@ -177,6 +182,9 @@ def test_joint_rows_match_direct_correlated_factor_and_robust_depth_suppression(
     r, Ji, Jj, Jz, w = rows
     assert r.shape == (1, 1, 3, 1) and Ji.shape == (1, 1, 3, 6)
     assert r[0, 0, 2, 0] == -80  # 100 * (rD - g^T rU)
+    direct_cost, direct_weight = student_t_torch(r[0, :, :, 0], m.dims)
+    assert m.data_cost == pytest.approx(factor * direct_cost.item())
+    torch.testing.assert_close(w[0, :, 0, 0], factor * direct_weight)
     assert w.max() < 0.002  # Bad pixel link weakens ALL three coordinates.
 
 

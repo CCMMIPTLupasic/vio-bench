@@ -100,10 +100,15 @@ def canonical_observations_torch(
 
 
 class RevisionBuffer:
-    def __init__(self, slam, *, sigma_floor_px=1.0):
+    def __init__(self, slam, *, sigma_floor_px=1.0, measure_packet=None):
         self.slam = slam
         self.sigma_floor_px = float(sigma_floor_px)
         self.raw_weights = slam.weights.new_empty((0, 2))
+        self.measure_packet = measure_packet
+        self.motion = None if measure_packet is None else slam.weights.new_empty(0)
+        self.motion_stats = dict(
+            packets=0, splits=0, sampled_anchors=0, attenuated_rows=0
+        )
         self.prediction = torch.empty(0, dtype=torch.int64, device=slam.weights.device)
         self.version = 0
         self.cached_version = -1
@@ -114,6 +119,15 @@ class RevisionBuffer:
         if start != len(self.raw_weights):
             raise ValueError("Raw measurement buffer lost alignment before prediction")
         added = self.slam.weights[0, start:].detach().clone()
+        if self.motion is not None:
+            values, split, anchors = self.measure_packet(self.slam, start)
+            if len(values) != len(added) or len(self.motion) != start:
+                raise ValueError("Motion memberships lost tracker-row alignment")
+            self.motion = torch.cat((self.motion, added.new_tensor(values)))
+            self.motion_stats["packets"] += 1
+            self.motion_stats["splits"] += int(split)
+            self.motion_stats["sampled_anchors"] += anchors
+            self.motion_stats["attenuated_rows"] += int((values < 0.5).sum())
         self.raw_weights = torch.cat((self.raw_weights, added))
         self.prediction = torch.cat(
             (
@@ -131,6 +145,8 @@ class RevisionBuffer:
     def removing(self, mask):
         if mask.dtype != torch.bool or mask.shape != (len(self.raw_weights),):
             raise ValueError("Factor removal lost raw measurement alignment")
+        if self.motion is not None:
+            self.motion = self.motion[~mask]
         self.raw_weights = self.raw_weights[~mask]
         self.prediction = self.prediction[~mask]
         self.version += 1
@@ -177,13 +193,15 @@ class RevisionBuffer:
         return self.cached
 
 
-def install_revision_buffer(slam, *, sigma_floor_px=1.0):
+def install_revision_buffer(slam, *, sigma_floor_px=1.0, measure_packet=None):
     """Capture data-only weights before native map filtering; follow row removal."""
     if hasattr(slam, "revision_buffer"):
         raise ValueError("Revision buffer is already installed")
     if slam.targets.shape[1] or slam.weights.shape[1]:
         raise ValueError("Install before the first tracker prediction")
-    buffer = RevisionBuffer(slam, sigma_floor_px=sigma_floor_px)
+    buffer = RevisionBuffer(
+        slam, sigma_floor_px=sigma_floor_px, measure_packet=measure_packet
+    )
     predict = slam.predict_target
     remove = slam.remove_factors
 

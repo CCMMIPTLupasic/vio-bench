@@ -183,3 +183,16 @@ def test_native_float32_covariance_matches_reference_at_image_coordinate_scale()
     assert np.allclose(
         o.covariance_px2.numpy(), ref.covariance_px2, rtol=1e-5, atol=1e-3
     )
+
+
+def test_motion_memberships_select_latest_and_follow_pruning():
+    slam = FakeSLAM()
+    buffer = install_revision_buffer(
+        slam, measure_packet=lambda s, start: (np.array([0.75 ** (start + 1)]), True, 12)
+    )
+    for k in (2, 4):
+        slam.n = slam.frontend_prediction_frame = k
+        slam.predict_target()
+    assert buffer.motion[buffer.canonical().indices].tolist() == [0.75**2]
+    slam.remove_factors(torch.tensor([False, True]))
+    assert buffer.motion[buffer.canonical().indices].tolist() == [0.75]

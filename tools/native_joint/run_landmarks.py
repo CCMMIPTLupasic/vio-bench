@@ -16,6 +16,7 @@ from scipy.spatial.transform import Rotation
 from .short_window import Pair, solve_block, conditional_bias_covariance
 from .motion_groups import fit_groups
 from . import landmark_block
+from .native_translation import NativeTranslation
 
 
 def cached_packets(cache, frames):
@@ -47,6 +48,7 @@ def run(
     motion_groups=False,
     gyro_xy_only=False,
     legacy_rosario_depth=False,
+    native_trajectory=None,
     RGBDSequence,
     OnlineDepthSequence,
     sample_maps,
@@ -98,6 +100,9 @@ def run(
     H, W = seq.shape
     K = np.array([[cal["fx"], 0, cal["cx"]], [0, cal["fy"], cal["cy"]], [0, 0, 1.0]])
     Tbc = np.array(cfg["T_imu_cam"])
+    refinement = (
+        NativeTranslation(native_trajectory, Tbc) if native_trajectory is not None else None
+    )
     initial = np.array(cfg["gyro_bias_rad_s"])
     prior = np.eye(3) * cfg["gyro_bias_sigma"] ** 2
     posterior_mean = initial.copy()
@@ -283,6 +288,11 @@ def run(
                 backward,
                 gyro_xy_only=gyro_xy_only,
             )
+            segments.append((i, fid, len(idx)))
+            last = i
+            if refinement is not None:
+                refinement.observe(a, b, pair, K, W, H)
+                continue
             if motion_groups:
                 weights, seed, split = fit_groups(pair, K, W, H)
                 if np.any(weights < 1.0):
@@ -292,14 +302,26 @@ def run(
                 memberships.append(np.mean(weights))
             block.append(pair)
             indices.append(i)
-            segments.append((i, fid, len(idx)))
-            last = i
             if len(block) >= 6:
                 flush()
     flush()
     if not segments or segments[-1][0] + 1 != expected_last:
         raise ValueError(
             f"Estimator failed to reach the declared final input {expected_last}"
+        )
+    if refinement is not None:
+        tr = refinement.trajectory()
+        np.savetxt(out / "traj_tum.txt", tr, fmt="%.12f")
+        return tr, dict(
+            method="offline projected metric translation with fixed native rotations",
+            poses=len(tr),
+            frames=c["frames"],
+            evaluated_pairs=len(refinement.times) - 1,
+            two_motion_pairs=refinement.splits,
+            first_refined_time=float(refinement.times[0]),
+            last_refined_time=float(refinement.times[-1]),
+            depth_geometry=expected or "raw",
+            depth_manifest_sha256=seq.identity["manifest_sha256"],
         )
     tr = np.asarray(trajectory)
     assert len(tr) > 2 and np.all(np.diff(tr[:, 0]) > 0) and np.isfinite(tr).all()
@@ -366,7 +388,13 @@ def main():
         action="store_true",
         help="Use each track from detection through the next query frame.",
     )
+    modes.add_argument(
+        "--refine-native-translation", type=Path, metavar="TUM",
+        help="Offline translation refinement of saved T_world_imu poses on the camera clock.",
+    )
     args = parser.parse_args()
+    if args.refine_native_translation and (args.visual_only or args.gyro_xy_only):
+        parser.error("The gyro configuration is already determined by the supplied native poses")
     base = (args.runtime_root or args.plan.parent).resolve()
     sys.path[:0] = [str(base / "late"), str(base / "runtime")]
     from rgbd_inputs import RGBDSequence
@@ -381,6 +409,10 @@ def main():
     ]
     if len(cases) != 1:
         parser.error("Plan must contain exactly one matching dataset")
+    native = (
+        np.loadtxt(args.refine_native_translation, ndmin=2)
+        if args.refine_native_translation else None
+    )
     args.out.mkdir(parents=True, exist_ok=False)
     _, scope = run(
         cases[0],
@@ -390,6 +422,7 @@ def main():
         motion_groups=args.motion_groups,
         gyro_xy_only=args.gyro_xy_only,
         legacy_rosario_depth=args.legacy_rosario_depth,
+        native_trajectory=native,
         RGBDSequence=RGBDSequence,
         OnlineDepthSequence=OnlineDepthSequence,
         sample_maps=sample_maps,

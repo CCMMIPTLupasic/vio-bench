@@ -24,3 +24,26 @@ def test_motion_selection_by_spatial_coverage():
     p, seed, split = fit_groups(pair, K, 640, 400)
     assert split and np.median(p[:135]) > 0.94 and np.median(p[135:]) < 0.1
     np.testing.assert_allclose(seed[:3, 3], t, atol=0.025)
+
+
+def test_packet_broadcasts_membership_by_id_and_leaves_missing_tracks_neutral(monkeypatch):
+    from tools.native_joint import packet_motion
+    ids = np.arange(15)
+    point = np.tile(ids, 3)
+    frame = np.repeat([3, 4, 5], len(ids))
+    xy = np.column_stack((point, frame)).astype(float)
+    visible = ~((point == 1) & (frame == 5))
+
+    def sample(_, uv):
+        n = len(uv)
+        return np.ones(n), np.ones(n), uv[:, 0] != 3
+
+    def fit(pair, *_):
+        return pair.source[:, 0] / 20, np.eye(4), True
+
+    monkeypatch.setattr(packet_motion, "fit_groups", fit)
+    w, split, n = packet_motion.packet_membership(
+        point, frame, xy, visible, [400, 400, 320, 200], (640, 400), sample
+    )
+    assert split and n == 13
+    np.testing.assert_allclose(w, np.where(np.isin(point, [1, 3]), 1., point / 20))
