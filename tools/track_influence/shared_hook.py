@@ -65,7 +65,7 @@ def weight_track(q, *, power=1, cutoff=None):
     return q if power == 1 else q.pow(power)
 
 
-def graph_pair(slam, mode, folder, power, cutoff):
+def graph_pair(slam, mode, folder, power, cutoff, floor):
     from tools.native_joint.sparse_frontend import measurements
 
     main = slam.joint_revision_model
@@ -104,6 +104,13 @@ def graph_pair(slam, mode, folder, power, cutoff):
         return answer
 
     main.select, other.select = select_main, select_other
+    if mode in ("geometry", "mass", "sparse"):
+        from .geometry_gate import attach_geometry
+
+        main.geometry_trace = []
+        attach_geometry(
+            other, mode, reliability, main.geometry_trace, floor=floor, cutoff=cutoff
+        )
     main.summary["ablation"] = mode
     init, update = slam.init_motion, slam.update
     module = update.__func__.__globals__
@@ -241,12 +248,20 @@ def attach_pair(cb, folder, reference):
     cb._secondary, cb._finish = capture, finish
 
 
-def install(mode="shared", reference="start", *, power=1, cutoff=None):
+def install(mode="shared", reference="start", *, power=1, cutoff=None, floor=None):
     """Register both solutions in a fresh December Balanced worker.
 
     sharedpixel disables track-level pooling in the second solution.
-    The matched permutation controls are archived separately.
+    geometry, sparse and mass adapt between cutoff (default .85) and linear q
+    using a relative floor (default .90). Other modes remain unchanged.
     """
+    if mode in ("geometry", "mass", "sparse"):
+        floor = 0.90 if floor is None else floor
+        cutoff = 0.85 if cutoff is None else cutoff
+        if not 0 < floor < 1:
+            raise ValueError("Information floor must be between zero and one")
+    elif floor is not None:
+        raise ValueError("Only adaptive modes accept a floor")
     validate_weights(power, cutoff)
     if mode == "sharedpixel" and (power != 1 or cutoff is not None):
         raise ValueError("Track weights are disabled in sharedpixel")
@@ -254,7 +269,16 @@ def install(mode="shared", reference="start", *, power=1, cutoff=None):
         raise RuntimeError("Start a fresh process for another variant")
     from tools.native_joint import live_packets, online_runtime, sparse_frontend
 
-    if mode not in ("shared", "sharedpixel") or reference not in ("start", "end"):
+    if mode not in (
+        "shared",
+        "sharedpixel",
+        "geometry",
+        "mass",
+        "sparse",
+    ) or reference not in (
+        "start",
+        "end",
+    ):
         raise ValueError("Unsupported dual-solution configuration")
     folder = Path(os.environ["ONLINE_TMP"])
     original = sparse_frontend.install
@@ -267,7 +291,7 @@ def install(mode="shared", reference="start", *, power=1, cutoff=None):
 
     def prepare(slam):
         original(slam)
-        graph_pair(slam, mode, folder, power, cutoff)
+        graph_pair(slam, mode, folder, power, cutoff, floor)
         print("INSTALLED", mode, flush=True)
 
     def step(self, k, slam, image, rho, precision, T_rect_imu, SE3, last):
@@ -293,6 +317,9 @@ def install(mode="shared", reference="start", *, power=1, cutoff=None):
                 "secondary": st,
                 "steps": slam.second_solution.count,
             }
+            if mode in ("geometry", "mass", "sparse"):
+                model = slam.joint_revision_model
+                model.summary["shared"].update(floor=floor, trace=model.geometry_trace)
         return result
 
     sparse_frontend.install = prepare
