@@ -1,9 +1,10 @@
 import numpy as np
 import pytest
+import torch
 from scipy.spatial.transform import Rotation
 
 from .conditional import combine
-from .shared_hook import Integrator
+from .shared_hook import Integrator, weight_track
 
 
 def test_forward_mixing():
@@ -41,3 +42,20 @@ def test_updated_attitude_applies_to_step_being_emitted():
     np.testing.assert_allclose(out.push(c, b)[1:4], [0.0, 1.0, 0.0], atol=1.0e-12)
     with pytest.raises(ValueError):
         Integrator("invalid")
+
+
+def test_track_power_and_gate():
+    q = torch.tensor([0.05, 0.89, 0.90, 0.95, 1.0])
+    assert weight_track(q) is q
+    torch.testing.assert_close(weight_track(q, power=8), q**8)
+    torch.testing.assert_close(
+        weight_track(q, cutoff=0.9), torch.tensor([0.0, 0.0, 1.0, 1.0, 1.0])
+    )
+    for opts in (
+        {"power": 0},
+        {"power": np.nan},
+        {"cutoff": 1.1},
+        {"power": 2, "cutoff": 0.5},
+    ):
+        with pytest.raises(ValueError):
+            weight_track(q, **opts)

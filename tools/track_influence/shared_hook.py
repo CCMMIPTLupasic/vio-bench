@@ -50,7 +50,22 @@ class Integrator:
         return out
 
 
-def graph_pair(slam, mode, folder):
+def validate_weights(power, cutoff):
+    if not np.isfinite(power) or power <= 0:
+        raise ValueError("Reliability exponent must be positive and finite")
+    if cutoff is not None and (power != 1 or not 0 <= cutoff <= 1):
+        raise ValueError("Choose either a power or a cutoff in [0,1]")
+
+
+def weight_track(q, *, power=1, cutoff=None):
+    """Pure transform. A track with no prior revisions retains weight one."""
+    validate_weights(power, cutoff)
+    if cutoff is not None:
+        return (q >= cutoff).to(q.dtype)
+    return q if power == 1 else q.pow(power)
+
+
+def graph_pair(slam, mode, folder, power, cutoff):
     from tools.native_joint.sparse_frontend import measurements
 
     main = slam.joint_revision_model
@@ -82,8 +97,9 @@ def graph_pair(slam, mode, folder):
         answer = select_b(*args, **kw)
         if mode == "shared":
             ids, inv = torch.unique(other.kk, return_inverse=True, sorted=True)
-            other.membership = other.membership * reliability(
-                other, other.o.covariance_px2, ids, inv
+            q = reliability(other, other.o.covariance_px2, ids, inv)
+            other.membership = other.membership * weight_track(
+                q, power=power, cutoff=cutoff
             )
         return answer
 
@@ -225,12 +241,15 @@ def attach_pair(cb, folder, reference):
     cb._secondary, cb._finish = capture, finish
 
 
-def install(mode="shared", reference="start"):
+def install(mode="shared", reference="start", *, power=1, cutoff=None):
     """Register both solutions in a fresh December Balanced worker.
 
     sharedpixel disables track-level pooling in the second solution.
     The matched permutation controls are archived separately.
     """
+    validate_weights(power, cutoff)
+    if mode == "sharedpixel" and (power != 1 or cutoff is not None):
+        raise ValueError("Track weights are disabled in sharedpixel")
     if getattr(install, "installed", False):
         raise RuntimeError("Start a fresh process for another variant")
     from tools.native_joint import live_packets, online_runtime, sparse_frontend
@@ -248,7 +267,7 @@ def install(mode="shared", reference="start"):
 
     def prepare(slam):
         original(slam)
-        graph_pair(slam, mode, folder)
+        graph_pair(slam, mode, folder, power, cutoff)
         print("INSTALLED", mode, flush=True)
 
     def step(self, k, slam, image, rho, precision, T_rect_imu, SE3, last):
@@ -269,6 +288,8 @@ def install(mode="shared", reference="start"):
             st = self._finish(k)
             slam.joint_revision_model.summary["shared"] = {
                 "reference": reference,
+                "power": power,
+                "cutoff": cutoff,
                 "secondary": st,
                 "steps": slam.second_solution.count,
             }
