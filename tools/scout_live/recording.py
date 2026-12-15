@@ -301,14 +301,15 @@ def bag(path, rig=None, out=None):
                 for c in source.connections
             ]
         validate(rig)
+        image_types = {"sensor_msgs/msg/Image", "sensor_msgs/msg/CompressedImage"}
         wanted = {
-            rig["gray_topic"]: "sensor_msgs/msg/Image",
-            rig["depth_topic"]: "sensor_msgs/msg/Image",
-            rig["imu_topic"]: "sensor_msgs/msg/Imu",
+            rig["gray_topic"]: image_types,
+            rig["depth_topic"]: image_types,
+            rig["imu_topic"]: {"sensor_msgs/msg/Imu"},
         }
         selected = [c for c in source.connections if c.topic in wanted]
         if {c.topic for c in selected} != set(wanted) or any(
-            c.msgtype != wanted[c.topic] for c in selected
+            c.msgtype not in wanted[c.topic] for c in selected
         ):
             raise ValueError("Declared Image/Image/Imu topics missing or incompatible")
         messages = (

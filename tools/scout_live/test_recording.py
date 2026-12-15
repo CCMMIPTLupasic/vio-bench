@@ -75,18 +75,22 @@ def test_loader_real_archive(tmp_path):
         prepare(stream(), rig(), root)
 
 
-def test_bag_round_trip(tmp_path):
+@pytest.mark.parametrize("compressed", [False, True])
+def test_bag_round_trip(tmp_path, compressed):
     from rosbags.rosbag2 import Writer
     from rosbags.typesys import Stores, get_typestore
+
+    from .test_compressed import encode
 
     ts = get_typestore(Stores.ROS2_HUMBLE)
     obj = ts.types
     src = tmp_path / "testbag"
+    image_type = "CompressedImage" if compressed else "Image"
     with Writer(src) as w:
         topics = {
             k: w.add_connection(
                 k,
-                "sensor_msgs/msg/" + ("Imu" if k == "/imu" else "Image"),
+                "sensor_msgs/msg/" + ("Imu" if k == "/imu" else image_type),
                 typestore=ts,
             )
             for k in ["/cam", "/depth", "/imu"]
@@ -108,6 +112,16 @@ def test_bag_round_trip(tmp_path):
                     vector(0.0, 0.0, 9.81),
                     np.zeros(9),
                 )
+            elif compressed:
+                depth = topic == "/depth"
+                array = np.frombuffer(item.data, np.uint16 if depth else np.uint8)
+                encoded = encode(
+                    array.reshape(item.height, item.width),
+                    "16UC1; compressedDepth" if depth else "mono8; jpeg compressed",
+                    ".png" if depth else ".jpg",
+                    bytes(12) if depth else b"",
+                )
+                m = cls(h, encoded.format, np.frombuffer(encoded.data, np.uint8))
             else:
                 m = cls(
                     h,

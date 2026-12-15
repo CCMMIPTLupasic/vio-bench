@@ -1,11 +1,11 @@
 """Decode ROS 1/2-shaped messages without importing either ROS distribution.
 
-Only raw Image messages are accepted. Camera registration/rectification and
+Raw Image and supported CompressedImage messages share the same timestamp checks. Camera registration/rectification and
 clock-offset calibration belong to the sensor driver, not to this decoder.
 """
 
-from numbers import Integral
 import time
+from numbers import Integral
 
 import numpy as np
 
@@ -47,6 +47,9 @@ def _image(message, kind, channels=1):
 
 
 def gray_image(message):
+    if hasattr(message, "format"):
+        from .compressed import compressed_gray
+        return compressed_gray(message)
     if message.encoding in ("mono8", "8UC1"):
         return _image(message, "u1").copy()
     if message.encoding not in ("rgb8", "bgr8"):
@@ -61,10 +64,14 @@ def depth_metres(message, *, metres_per_unit):
     if (isinstance(metres_per_unit, bool) or not np.isfinite(metres_per_unit)
             or metres_per_unit <= 0):
         raise ValueError("Explicit positive depth scale in metres required")
-    encodings = {"16UC1": "u2", "32FC1": "f4"}
-    if message.encoding not in encodings:
-        raise ValueError("Expected raw 16UC1 or 32FC1 optical-Z depth")
-    values = _image(message, encodings[message.encoding]).astype(np.float64)
+    if hasattr(message, "format"):
+        from .compressed import depth_png
+        values = depth_png(message).astype(np.float64)
+    else:
+        encodings = {"16UC1": "u2", "32FC1": "f4"}
+        if message.encoding not in encodings:
+            raise ValueError("Expected raw 16UC1 or 32FC1 optical-Z depth")
+        values = _image(message, encodings[message.encoding]).astype(np.float64)
     with np.errstate(over="ignore", invalid="ignore", under="ignore"):
         scaled = values*metres_per_unit
     valid = (np.isfinite(scaled) & (scaled > 0) &
