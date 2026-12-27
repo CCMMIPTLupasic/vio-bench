@@ -1,0 +1,5184 @@
+{
+  "basefull": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "matched": 993,
+      "ape_rmse_m": 1.4113005987276699,
+      "fps": 3.364158559750269,
+      "seconds": 305.27693084604107,
+      "torch_peak_mib": 1260,
+      "torch_reserved_mib": 1684,
+      "net_ms": 202.06227935301985,
+      "ba_ms": 46.61256908856245,
+      "path": "runs/basefull/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 6,
+        "p": 100,
+        "ba": 4,
+        "plain": true
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "matched": 1118,
+      "ape_rmse_m": 1.0266631725280029,
+      "fps": 3.422582470553259,
+      "seconds": 327.82263383083045,
+      "torch_peak_mib": 1265,
+      "torch_reserved_mib": 1684,
+      "net_ms": 201.95506680748508,
+      "ba_ms": 46.67742041880912,
+      "path": "runs/basefull/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 6,
+        "p": 100,
+        "ba": 4,
+        "plain": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "matched": 1196,
+      "ape_rmse_m": 0.35078211904393825,
+      "fps": 3.3579901121682734,
+      "seconds": 357.3566210488789,
+      "torch_peak_mib": 1265,
+      "torch_reserved_mib": 1684,
+      "net_ms": 202.10055245261174,
+      "ba_ms": 46.228285990461394,
+      "path": "runs/basefull/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 6,
+        "p": 100,
+        "ba": 4,
+        "plain": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "matched": 828,
+      "ape_rmse_m": 0.6473265463200379,
+      "fps": 3.8899537525998045,
+      "seconds": 264.78463897202164,
+      "torch_peak_mib": 1264,
+      "torch_reserved_mib": 1724,
+      "net_ms": 165.1069998313917,
+      "ba_ms": 46.87390430351195,
+      "path": "runs/basefull/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 6,
+        "p": 100,
+        "ba": 4,
+        "plain": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "matched": 746,
+      "ape_rmse_m": 0.2766427113476562,
+      "fps": 3.3347211915874957,
+      "seconds": 1169.5130644920282,
+      "torch_peak_mib": 1291,
+      "torch_reserved_mib": 1680,
+      "net_ms": 202.27723711397115,
+      "ba_ms": 47.424507818829554,
+      "path": "runs/basefull/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 6,
+        "p": 100,
+        "ba": 4,
+        "plain": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "matched": 1098,
+      "ape_rmse_m": 0.2243552640638027,
+      "fps": 3.36580790017967,
+      "seconds": 1165.247725454159,
+      "torch_peak_mib": 1291,
+      "torch_reserved_mib": 1678,
+      "net_ms": 202.42356210362883,
+      "ba_ms": 47.735193510402574,
+      "path": "runs/basefull/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 6,
+        "p": 100,
+        "ba": 4,
+        "plain": true
+      }
+    }
+  },
+  "anchor3": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 66.23097879998386,
+      "first_result_s": 3.1695298550184816,
+      "after_trigger_ms": {
+        "p50": 117.11971089243889,
+        "p95": 194.0645631402731,
+        "p99": 200.59519431553784,
+        "max": 206.65205596014857
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.4377523161908132,
+      "stream_fps": 15.50633885543981,
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 14.74962602147243,
+      "seconds": 69.62888404796831,
+      "torch_peak_mib": 586,
+      "torch_reserved_mib": 1080,
+      "net_ms": 19.034220085514686,
+      "ba_ms": 20.333591527364486,
+      "path": "runs/anchor3/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": false,
+      "stream_seconds": 70.62293605902232,
+      "first_result_s": 1.63399225496687,
+      "after_trigger_ms": {
+        "p50": 114.94329944252968,
+        "p95": 185.95294930273667,
+        "p99": 200.1718661771155,
+        "max": 274.2068718653172
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.0335211313525723,
+      "stream_fps": 15.887189950051088,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "fps": 14.92276147322021,
+      "seconds": 75.18715634592809,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.957203860044373,
+      "ba_ms": 19.941709479134456,
+      "path": "runs/anchor3/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": false,
+      "stream_seconds": 74.56750399596058,
+      "first_result_s": 1.6779663891065866,
+      "after_trigger_ms": {
+        "p50": 111.97849607560784,
+        "p95": 194.74518949864432,
+        "p99": 205.23300553672016,
+        "max": 267.5382220186293
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.43686409807549575,
+      "stream_fps": 16.092800961461787,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "fps": 15.309805412075358,
+      "seconds": 78.3811399100814,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.79780264920555,
+      "ba_ms": 20.35646192516045,
+      "path": "runs/anchor3/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": false,
+      "stream_seconds": 63.762765197083354,
+      "first_result_s": 1.5237312000244856,
+      "after_trigger_ms": {
+        "p50": 108.45662001520395,
+        "p95": 165.34272725693882,
+        "p99": 171.167261605151,
+        "max": 172.9408788960427
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6498279969039423,
+      "stream_fps": 16.15362816867162,
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 17,
+      "fps": 15.278980120674408,
+      "seconds": 67.41287650517188,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 16.15857192455312,
+      "ba_ms": 19.745512595581054,
+      "path": "runs/anchor3/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": false,
+      "stream_seconds": 259.48221003916115,
+      "first_result_s": 1.6739077961537987,
+      "after_trigger_ms": {
+        "p50": 118.32805897574872,
+        "p95": 192.66370164696127,
+        "p99": 202.94125216081738,
+        "max": 221.07814089395106
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.3220057985043292,
+      "stream_fps": 15.029932107528337,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 14.703701399087429,
+      "seconds": 265.239336283179,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.697596322924184,
+      "ba_ms": 20.337501109565775,
+      "path": "runs/anchor3/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": false,
+      "stream_seconds": 256.4053387809545,
+      "first_result_s": 1.7347345389425755,
+      "after_trigger_ms": {
+        "p50": 117.48196196276695,
+        "p95": 193.2635955978185,
+        "p99": 201.35749551467597,
+        "max": 216.21932089328766
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.22398876645948237,
+      "stream_fps": 15.296093360015957,
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 14.980704931023077,
+      "seconds": 261.8034343549516,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.605139155785256,
+      "ba_ms": 20.240578095536453,
+      "path": "runs/anchor3/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true
+      }
+    }
+  },
+  "pacefast": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": true,
+      "stream_seconds": 123.23214512178674,
+      "first_result_s": 4.177607493009418,
+      "after_trigger_ms": {
+        "p50": 123.06846515275538,
+        "p95": 205.97472302615643,
+        "p99": 215.97896204330033,
+        "max": 222.00157796032727
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.4378458273476307,
+      "delay_ms": {
+        "p50": 218.0452288594097,
+        "p95": 318.37181695736945,
+        "p99": 332.54156083799904,
+        "max": 342.70860999822617
+      },
+      "queue_ms": {
+        "p50": 0.7236250676214695,
+        "p95": 1.4986090827733247,
+        "p99": 28.159838346764722,
+        "max": 523.09610391967
+      },
+      "last_delay_ms": 112.08516894839704,
+      "preview": {
+        "emitted": 990,
+        "first_index": 37,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 240.000000000002,
+          "p95": 359.99999999999943,
+          "p99": 360.00000000000733,
+          "max": 360.00000000001364
+        },
+        "delay_ms": {
+          "p50": 0.6834235973656178,
+          "p95": 1.2533375294879077,
+          "p99": 1.8855241639539602,
+          "max": 5.426045041531324
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 1.9709038656569606,
+              "p95": 3.3617306672030383,
+              "p99": 3.6099096565122046,
+              "max": 3.757011902784819
+            },
+            "rotation_deg": {
+              "p50": 0.36540629613908315,
+              "p95": 2.2898726760341415,
+              "p99": 4.715863424475768,
+              "max": 8.47830969573851
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.12032171421935117,
+              "p95": 0.4737950157796999,
+              "p99": 0.6993848554902962,
+              "max": 1.0647768746943953
+            },
+            "rotation_deg": {
+              "p50": 0.09070485937368286,
+              "p95": 0.23328257605060876,
+              "p99": 0.32394826025837653,
+              "max": 0.42781026888637097
+            }
+          }
+        },
+        "matched": 990,
+        "ape_rmse_m": 2.4094379964161474,
+        "hold": {
+          "matched": 990,
+          "ape_rmse_m": 2.6460058548801024
+        },
+        "confirmed": {
+          "matched": 990,
+          "ape_rmse_m": 2.415436028635586
+        }
+      },
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "peak_queue": 5,
+      "warm_s": 0.6388687491416931,
+      "seconds": 127.54134618281387,
+      "torch_peak_mib": 585,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.631850732916636,
+      "ba_ms": 21.722159285176303,
+      "path": "runs/pacefast/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": true,
+      "stream_seconds": 120.01085822796449,
+      "first_result_s": 1.4282214178238064,
+      "after_trigger_ms": {
+        "p50": 122.88372148759663,
+        "p95": 192.02521925326437,
+        "p99": 215.9755530580878,
+        "max": 224.36496592126787
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.0335128139903638,
+      "delay_ms": {
+        "p50": 184.40039176493883,
+        "p95": 312.6398227293977,
+        "p99": 524.7226730571105,
+        "max": 1428.26924379915
+      },
+      "queue_ms": {
+        "p50": 0.6779989926144481,
+        "p95": 46.08602753141895,
+        "p99": 115.06789393257314,
+        "max": 501.5774951316416
+      },
+      "last_delay_ms": 28.873597038909793,
+      "preview": {
+        "emitted": 1107,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 200.12784004211426,
+          "p95": 333.6236000061035,
+          "p99": 401.16716384887695,
+          "max": 733.7877750396729
+        },
+        "delay_ms": {
+          "p50": 0.6156803574413061,
+          "p95": 0.8177554467692975,
+          "p99": 1.0481434129178526,
+          "max": 1.6131852753460407
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.18395479545483948,
+              "p95": 0.6831045994741816,
+              "p99": 0.8699538615726183,
+              "max": 1.1024617832697656
+            },
+            "rotation_deg": {
+              "p50": 0.2747550284459095,
+              "p95": 2.4845234962234484,
+              "p99": 4.402130609247146,
+              "max": 9.99719544849598
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.012085922368408568,
+              "p95": 0.14104816565655445,
+              "p99": 0.33473380432320227,
+              "max": 0.6473392557515878
+            },
+            "rotation_deg": {
+              "p50": 0.10700791106603551,
+              "p95": 0.2365165050713001,
+              "p99": 0.3115505549919506,
+              "max": 0.5465448552142653
+            }
+          }
+        },
+        "matched": 1105,
+        "ape_rmse_m": 1.0424331787375647,
+        "hold": {
+          "matched": 1105,
+          "ape_rmse_m": 1.1279324559991648
+        },
+        "confirmed": {
+          "matched": 1105,
+          "ape_rmse_m": 1.03869039498324
+        }
+      },
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "peak_queue": 6,
+      "warm_s": 0.6171827360522002,
+      "seconds": 125.55695383111015,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.628418293479438,
+      "ba_ms": 21.91975653717716,
+      "path": "runs/pacefast/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": true,
+      "stream_seconds": 120.05992957390845,
+      "first_result_s": 1.484493755036965,
+      "after_trigger_ms": {
+        "p50": 117.76894947979599,
+        "p95": 209.6516643767245,
+        "p99": 220.16894737957045,
+        "max": 223.5646510962397
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.4368679273001307,
+      "delay_ms": {
+        "p50": 182.1135845966637,
+        "p95": 288.2132625905797,
+        "p99": 531.3092734105879,
+        "max": 1484.525104984641
+      },
+      "queue_ms": {
+        "p50": 0.6503675831481814,
+        "p95": 43.16108478233218,
+        "p99": 108.48339653573892,
+        "max": 551.6482333187014
+      },
+      "last_delay_ms": 62.06915411166847,
+      "preview": {
+        "emitted": 1185,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 199.9990940093994,
+          "p95": 399.96771812438965,
+          "p99": 400.1597309112549,
+          "max": 799.8499870300293
+        },
+        "delay_ms": {
+          "p50": 0.5950394552201033,
+          "p95": 0.7766124792397022,
+          "p99": 1.011904152110219,
+          "max": 26.984018739312887
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.33581850737179436,
+              "p95": 0.6623052926408404,
+              "p99": 0.6891583195317414,
+              "max": 0.7108373086396811
+            },
+            "rotation_deg": {
+              "p50": 0.5275309596144578,
+              "p95": 2.3705028008856504,
+              "p99": 3.3766308959268274,
+              "max": 5.89872308210645
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.01464791732774819,
+              "p95": 0.04469845352608559,
+              "p99": 0.08069736473719477,
+              "max": 0.35127399136642273
+            },
+            "rotation_deg": {
+              "p50": 0.08622383938268238,
+              "p95": 0.22176188172853928,
+              "p99": 0.34405169531719215,
+              "max": 0.5720857756410586
+            }
+          }
+        },
+        "matched": 1183,
+        "ape_rmse_m": 0.4389761986770378,
+        "hold": {
+          "matched": 1183,
+          "ape_rmse_m": 0.5553815579317847
+        },
+        "confirmed": {
+          "matched": 1183,
+          "ape_rmse_m": 0.4379613263890085
+        }
+      },
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "peak_queue": 6,
+      "warm_s": 0.6456847591325641,
+      "seconds": 124.90641550393775,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.501282674260437,
+      "ba_ms": 21.81086161445516,
+      "path": "runs/pacefast/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": true,
+      "stream_seconds": 200.36635425989516,
+      "first_result_s": 1.951647822977975,
+      "after_trigger_ms": {
+        "p50": 114.26336807198822,
+        "p95": 175.7066628546454,
+        "p99": 182.79562481911853,
+        "max": 189.5559651311487
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6498045472274206,
+      "delay_ms": {
+        "p50": 294.9169303756207,
+        "p95": 367.4465939984657,
+        "p99": 382.5361773325132,
+        "max": 1951.7472530715168
+      },
+      "queue_ms": {
+        "p50": 0.6754216738045216,
+        "p95": 0.9330444852821527,
+        "p99": 1.1324559943750503,
+        "max": 264.2917863558978
+      },
+      "last_delay_ms": 26.899898890405893,
+      "preview": {
+        "emitted": 1019,
+        "first_index": 11,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 201.99990272521973,
+          "p95": 390.0001049041748,
+          "p99": 391.82001590728754,
+          "max": 397.0000743865967
+        },
+        "delay_ms": {
+          "p50": 0.6313857156783342,
+          "p95": 0.8477037772536277,
+          "p99": 1.034029494039714,
+          "max": 1.2455096002668142
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.23563921001275626,
+              "p95": 0.5278802285049713,
+              "p99": 0.5758306503283303,
+              "max": 0.6086113828312476
+            },
+            "rotation_deg": {
+              "p50": 0.8490363612582223,
+              "p95": 2.812786440275946,
+              "p99": 4.288327021641868,
+              "max": 5.128477682775248
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.029327006631302156,
+              "p95": 0.08183699089572119,
+              "p99": 0.11677276386346015,
+              "max": 0.14706713232047539
+            },
+            "rotation_deg": {
+              "p50": 0.1899813520736742,
+              "p95": 0.5148473793401637,
+              "p99": 0.6918810945840624,
+              "max": 1.1463823717603783
+            }
+          }
+        },
+        "matched": 818,
+        "ape_rmse_m": 0.6503107731005754,
+        "hold": {
+          "matched": 818,
+          "ape_rmse_m": 0.6720816628655134
+        },
+        "confirmed": {
+          "matched": 818,
+          "ape_rmse_m": 0.6505529465725043
+        }
+      },
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 17,
+      "peak_queue": 2,
+      "warm_s": 0.6134203330148011,
+      "seconds": 204.74058937793598,
+      "torch_peak_mib": 884,
+      "torch_reserved_mib": 1070,
+      "net_ms": 16.31976704506511,
+      "ba_ms": 21.249118046744645,
+      "path": "runs/pacefast/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": true,
+      "stream_seconds": 389.9411305868998,
+      "first_result_s": 1.3856018069200218,
+      "after_trigger_ms": {
+        "p50": 125.82296645268798,
+        "p95": 206.6033447161317,
+        "p99": 213.13411224167794,
+        "max": 246.4925309177488
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.3219791189327599,
+      "delay_ms": {
+        "p50": 214.61605175863951,
+        "p95": 302.7104708366096,
+        "p99": 313.6756839742884,
+        "max": 1385.6808580458164
+      },
+      "queue_ms": {
+        "p50": 1.6453831922262907,
+        "p95": 17.808416055049747,
+        "p99": 24.306432278826822,
+        "max": 485.7206956949085
+      },
+      "last_delay_ms": 48.10748714953661,
+      "preview": {
+        "emitted": 3886,
+        "first_index": 14,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 299.95059967041016,
+          "p95": 399.94436502456665,
+          "p99": 400.03323554992676,
+          "max": 699.9988555908203
+        },
+        "delay_ms": {
+          "p50": 0.6212617736309767,
+          "p95": 0.9355691727250814,
+          "p99": 1.120259950403124,
+          "max": 2.420366508886218
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.10395783585251961,
+              "p95": 0.15810733840068622,
+              "p99": 0.19859177489973287,
+              "max": 0.5343242898704185
+            },
+            "rotation_deg": {
+              "p50": 2.2630931690001166,
+              "p95": 8.610665797654898,
+              "p99": 15.050803008314713,
+              "max": 22.513989677927487
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.02243463888782983,
+              "p95": 0.0701950663009231,
+              "p99": 0.21489365518609324,
+              "max": 0.5620814940803028
+            },
+            "rotation_deg": {
+              "p50": 0.22111778965820922,
+              "p95": 0.6154858861434792,
+              "p99": 3.5702420038956197,
+              "max": 13.02465173734987
+            }
+          }
+        },
+        "matched": 741,
+        "ape_rmse_m": 0.3203291486757003,
+        "hold": {
+          "matched": 741,
+          "ape_rmse_m": 0.3089253521670785
+        },
+        "confirmed": {
+          "matched": 741,
+          "ape_rmse_m": 0.31845651093959665
+        }
+      },
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "peak_queue": 5,
+      "warm_s": 0.640688048908487,
+      "seconds": 396.9316482699942,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1062,
+      "net_ms": 18.566845624277796,
+      "ba_ms": 22.30909853087117,
+      "path": "runs/pacefast/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": true,
+      "stream_seconds": 392.133615257917,
+      "first_result_s": 1.4179775638040155,
+      "after_trigger_ms": {
+        "p50": 122.80059163458645,
+        "p95": 200.8176518138498,
+        "p99": 214.47600997518748,
+        "max": 225.92701180838048
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.22398787621427266,
+      "delay_ms": {
+        "p50": 212.72521116770804,
+        "p95": 287.1518808882683,
+        "p99": 314.96971384622157,
+        "max": 1418.0483790114522
+      },
+      "queue_ms": {
+        "p50": 1.9364918116480112,
+        "p95": 15.42707443004474,
+        "p99": 18.925330052152276,
+        "max": 518.1548611726612
+      },
+      "last_delay_ms": 41.74993000924587,
+      "preview": {
+        "emitted": 3907,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 299.90124702453613,
+          "p95": 300.0995397567749,
+          "p99": 400.0237512588501,
+          "max": 699.9733448028564
+        },
+        "delay_ms": {
+          "p50": 0.6406628526747227,
+          "p95": 1.0147773660719395,
+          "p99": 1.2593644438311464,
+          "max": 4.47750766761601
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.1047889457971405,
+              "p95": 0.14268954894327268,
+              "p99": 0.16394675692297359,
+              "max": 0.21723615055543652
+            },
+            "rotation_deg": {
+              "p50": 2.143502790969738,
+              "p95": 10.566241935976185,
+              "p99": 16.17144900105813,
+              "max": 23.525864263909092
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.019528468912857932,
+              "p95": 0.05299420180886063,
+              "p99": 0.07332006684329677,
+              "max": 0.16981062736598818
+            },
+            "rotation_deg": {
+              "p50": 0.20084393168440845,
+              "p95": 0.47505625495736725,
+              "p99": 0.625290989302665,
+              "max": 0.9547929449301084
+            }
+          }
+        },
+        "matched": 1093,
+        "ape_rmse_m": 0.22175801242261908,
+        "hold": {
+          "matched": 1093,
+          "ape_rmse_m": 0.20395596731510587
+        },
+        "confirmed": {
+          "matched": 1093,
+          "ape_rmse_m": 0.22085900932771527
+        }
+      },
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 36,
+      "retained": 17,
+      "peak_queue": 6,
+      "warm_s": 0.7173027431126684,
+      "seconds": 398.6853225820232,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1062,
+      "net_ms": 18.482245890136802,
+      "ba_ms": 21.59133819989767,
+      "path": "runs/pacefast/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "pace": true
+      }
+    }
+  },
+  "dual6": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 94.5396608831361,
+      "first_result_s": 4.174026374006644,
+      "after_trigger_ms": {
+        "p50": 180.6998080573976,
+        "p95": 257.4749495834112,
+        "p99": 266.6430005989969,
+        "max": 268.29902501776814
+      },
+      "matched": 993,
+      "ape_rmse_m": 1.2442589469750387,
+      "stream_fps": 10.863165685240949,
+      "fresh_encoded": 1098,
+      "requested": 12336,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 10.491436010558742,
+      "seconds": 97.88936414103955,
+      "torch_peak_mib": 740,
+      "torch_reserved_mib": 1488,
+      "net_ms": 47.575214232962864,
+      "ba_ms": 18.841385248751028,
+      "path": "runs/dual6/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": false,
+      "stream_seconds": 101.11438664491288,
+      "first_result_s": 1.763130963081494,
+      "after_trigger_ms": {
+        "p50": 185.06411951966584,
+        "p95": 250.83706077421084,
+        "p99": 272.12858106940985,
+        "max": 277.9115729499608
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.9941199758237247,
+      "stream_fps": 11.09634382632581,
+      "fresh_encoded": 1192,
+      "requested": 13464,
+      "bias_updates": 8,
+      "retained": 8,
+      "fps": 10.620938349508323,
+      "seconds": 105.64038346498273,
+      "torch_peak_mib": 1248,
+      "torch_reserved_mib": 1488,
+      "net_ms": 47.405474116185715,
+      "ba_ms": 18.50274072025376,
+      "path": "runs/dual6/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": false,
+      "stream_seconds": 106.28995231119916,
+      "first_result_s": 1.7524362411350012,
+      "after_trigger_ms": {
+        "p50": 188.4239490609616,
+        "p95": 272.4289988167584,
+        "p99": 279.71052322303876,
+        "max": 340.2472329325974
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.6964696342392078,
+      "stream_fps": 11.289872409450343,
+      "fresh_encoded": 1270,
+      "requested": 14400,
+      "bias_updates": 10,
+      "retained": 8,
+      "fps": 10.895509822898541,
+      "seconds": 110.1371133159846,
+      "torch_peak_mib": 1248,
+      "torch_reserved_mib": 1488,
+      "net_ms": 47.39308493289476,
+      "ba_ms": 18.37613620077415,
+      "path": "runs/dual6/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": false,
+      "stream_seconds": 94.90677332901396,
+      "first_result_s": 1.9071419760584831,
+      "after_trigger_ms": {
+        "p50": 183.18255909252912,
+        "p95": 241.0339820664376,
+        "p99": 246.5557930758223,
+        "max": 251.91393913701177
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6009331430837089,
+      "stream_fps": 10.85275543431755,
+      "fresh_encoded": 1100,
+      "requested": 12360,
+      "bias_updates": 9,
+      "retained": 8,
+      "fps": 10.450250046354485,
+      "seconds": 98.56223491602577,
+      "torch_peak_mib": 1246,
+      "torch_reserved_mib": 1528,
+      "net_ms": 47.12025237617815,
+      "ba_ms": 18.720058553391002,
+      "path": "runs/dual6/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": false,
+      "stream_seconds": 365.1412979019806,
+      "first_result_s": 1.9356597890146077,
+      "after_trigger_ms": {
+        "p50": 184.729904984124,
+        "p95": 257.7474108431488,
+        "p99": 264.8027146374807,
+        "max": 280.14704398810863
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.6362706389687748,
+      "stream_fps": 10.680796783076905,
+      "fresh_encoded": 3970,
+      "requested": 46800,
+      "bias_updates": 36,
+      "retained": 8,
+      "fps": 10.513762134578393,
+      "seconds": 370.94238485512324,
+      "torch_peak_mib": 1266,
+      "torch_reserved_mib": 1466,
+      "net_ms": 47.11894836175279,
+      "ba_ms": 19.02715999006222,
+      "path": "runs/dual6/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": false,
+      "stream_seconds": 361.3340723628644,
+      "first_result_s": 1.911184089956805,
+      "after_trigger_ms": {
+        "p50": 185.41436351370066,
+        "p95": 259.3334828852676,
+        "p99": 270.9989000647329,
+        "max": 289.6817079745233
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.2298229710508263,
+      "stream_fps": 10.854221342462798,
+      "fresh_encoded": 3992,
+      "requested": 47064,
+      "bias_updates": 37,
+      "retained": 8,
+      "fps": 10.693771630164134,
+      "seconds": 366.7555410419591,
+      "torch_peak_mib": 1266,
+      "torch_reserved_mib": 1466,
+      "net_ms": 47.06705489881196,
+      "ba_ms": 18.719922783839184,
+      "path": "runs/dual6/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true
+      }
+    }
+  },
+  "pacedual": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": true,
+      "stream_seconds": 123.28926140093245,
+      "first_result_s": 4.228131864918396,
+      "after_trigger_ms": {
+        "p50": 181.83414009399712,
+        "p95": 257.6030016411096,
+        "p99": 265.6152486242354,
+        "max": 274.6100982185453
+      },
+      "matched": 993,
+      "ape_rmse_m": 1.2441789525589022,
+      "delay_ms": {
+        "p50": 275.27692005969584,
+        "p95": 372.6742595434189,
+        "p99": 384.3676660582423,
+        "max": 395.25779196992517
+      },
+      "queue_ms": {
+        "p50": 28.60965603031218,
+        "p95": 40.705117979086936,
+        "p99": 193.57447918504502,
+        "max": 447.5244318600744
+      },
+      "last_delay_ms": 169.1202570218593,
+      "preview": {
+        "emitted": 989,
+        "first_index": 38,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 359.99999999999943,
+          "p95": 479.9999999999969,
+          "p99": 480.000000000004,
+          "max": 480.000000000004
+        },
+        "delay_ms": {
+          "p50": 0.7083350792527199,
+          "p95": 1.0498967953026295,
+          "p99": 1.2933088466525078,
+          "max": 1.7336229793727398
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 2.148013217177448,
+              "p95": 3.84307598576501,
+              "p99": 4.23133074376171,
+              "max": 5.081622195510355
+            },
+            "rotation_deg": {
+              "p50": 0.43389666292330764,
+              "p95": 2.990769538584585,
+              "p99": 5.3393872734838315,
+              "max": 8.775628979169493
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.07150703565865378,
+              "p95": 0.21769990859421043,
+              "p99": 0.4403515674004763,
+              "max": 1.5550076621185545
+            },
+            "rotation_deg": {
+              "p50": 0.1339878028259903,
+              "p95": 0.2790176455362869,
+              "p99": 0.3929702663302346,
+              "max": 0.5253391845603054
+            }
+          }
+        },
+        "matched": 989,
+        "ape_rmse_m": 1.2558842504252066,
+        "hold": {
+          "matched": 989,
+          "ape_rmse_m": 1.809589240460875
+        },
+        "confirmed": {
+          "matched": 989,
+          "ape_rmse_m": 1.2431398382537378
+        }
+      },
+      "fresh_encoded": 1098,
+      "requested": 12336,
+      "bias_updates": 8,
+      "retained": 21,
+      "peak_queue": 4,
+      "warm_s": 0.7491841837763786,
+      "seconds": 127.72371638892218,
+      "torch_peak_mib": 743,
+      "torch_reserved_mib": 1508,
+      "net_ms": 47.08495715876974,
+      "ba_ms": 19.01578698887652,
+      "path": "runs/pacedual/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": true,
+      "stream_seconds": 120.0369152741041,
+      "first_result_s": 1.3035901349503547,
+      "after_trigger_ms": {
+        "p50": 184.53206145204604,
+        "p95": 252.7853909879923,
+        "p99": 270.9845086908899,
+        "max": 286.83815710246563
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.9932385685441456,
+      "delay_ms": {
+        "p50": 243.57352266088128,
+        "p95": 377.2343444172293,
+        "p99": 548.2298951619299,
+        "max": 1303.688423940912
+      },
+      "queue_ms": {
+        "p50": 20.17085428815335,
+        "p95": 92.95079880394042,
+        "p99": 285.34321994055017,
+        "max": 384.7731405403465
+      },
+      "last_delay_ms": 55.45993521809578,
+      "preview": {
+        "emitted": 1109,
+        "first_index": 13,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 266.94774627685547,
+          "p95": 401.0907173156738,
+          "p99": 533.5456466674805,
+          "max": 733.6330413818359
+        },
+        "delay_ms": {
+          "p50": 0.6164507940411568,
+          "p95": 1.0268201585859056,
+          "p99": 1.229457771405579,
+          "max": 11.98938605375588
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.25069165566477397,
+              "p95": 0.7421624978020481,
+              "p99": 0.9110672191058896,
+              "max": 1.1433335073979443
+            },
+            "rotation_deg": {
+              "p50": 0.3625670876729943,
+              "p95": 3.286101597250444,
+              "p99": 5.741108670719782,
+              "max": 14.834707464989199
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.011900177757766835,
+              "p95": 0.16427539173897818,
+              "p99": 0.5416434927544473,
+              "max": 0.9169147819012853
+            },
+            "rotation_deg": {
+              "p50": 0.15063779164401878,
+              "p95": 0.41744640868428806,
+              "p99": 0.8401808246885075,
+              "max": 1.102335261814461
+            }
+          }
+        },
+        "matched": 1107,
+        "ape_rmse_m": 2.0038383799326955,
+        "hold": {
+          "matched": 1107,
+          "ape_rmse_m": 2.103883161695063
+        },
+        "confirmed": {
+          "matched": 1107,
+          "ape_rmse_m": 2.002716171351098
+        }
+      },
+      "fresh_encoded": 1192,
+      "requested": 13464,
+      "bias_updates": 8,
+      "retained": 8,
+      "peak_queue": 4,
+      "warm_s": 0.6106615709140897,
+      "seconds": 125.25187999592163,
+      "torch_peak_mib": 1250,
+      "torch_reserved_mib": 1508,
+      "net_ms": 46.943323433759446,
+      "ba_ms": 18.684311725702237,
+      "path": "runs/pacedual/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": true,
+      "stream_seconds": 120.12267298600636,
+      "first_result_s": 1.3159232649486512,
+      "after_trigger_ms": {
+        "p50": 188.33516095764935,
+        "p95": 272.7425153949298,
+        "p99": 279.75065066711977,
+        "max": 350.93355597928166
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.696403933324361,
+      "delay_ms": {
+        "p50": 254.00433724280447,
+        "p95": 386.16196234943345,
+        "p99": 548.4911217703483,
+        "max": 1315.9969318658113
+      },
+      "queue_ms": {
+        "p50": 20.592124317772686,
+        "p95": 89.74932237761095,
+        "p99": 277.0804999209939,
+        "max": 392.69811287522316
+      },
+      "last_delay_ms": 125.35846093669534,
+      "preview": {
+        "emitted": 1186,
+        "first_index": 14,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 266.8120861053467,
+          "p95": 400.0656008720398,
+          "p99": 533.3301424980164,
+          "max": 733.1719398498535
+        },
+        "delay_ms": {
+          "p50": 0.5897560622543097,
+          "p95": 0.7957667694427073,
+          "p99": 1.2594455154612683,
+          "max": 2.505010226741433
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.46210925459931307,
+              "p95": 0.6857023867062187,
+              "p99": 0.7848713208165223,
+              "max": 0.9309570655742059
+            },
+            "rotation_deg": {
+              "p50": 0.7147223584991744,
+              "p95": 3.1186354814156165,
+              "p99": 4.729458484896666,
+              "max": 5.907644211649688
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.013525616171385778,
+              "p95": 0.05697167265954765,
+              "p99": 0.14723344066929608,
+              "max": 0.661229080969411
+            },
+            "rotation_deg": {
+              "p50": 0.10970987507122057,
+              "p95": 0.30691606353342066,
+              "p99": 0.4378401531460183,
+              "max": 0.7236807122814216
+            }
+          }
+        },
+        "matched": 1184,
+        "ape_rmse_m": 0.6929036238111698,
+        "hold": {
+          "matched": 1184,
+          "ape_rmse_m": 0.7733511243850142
+        },
+        "confirmed": {
+          "matched": 1184,
+          "ape_rmse_m": 0.6937363922223235
+        }
+      },
+      "fresh_encoded": 1270,
+      "requested": 14400,
+      "bias_updates": 10,
+      "retained": 8,
+      "peak_queue": 4,
+      "warm_s": 0.609194038901478,
+      "seconds": 124.59031486394815,
+      "torch_peak_mib": 1250,
+      "torch_reserved_mib": 1508,
+      "net_ms": 46.96987826901022,
+      "ba_ms": 18.689957770596568,
+      "path": "runs/pacedual/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": true,
+      "stream_seconds": 200.3627017820254,
+      "first_result_s": 2.0777121330611408,
+      "after_trigger_ms": {
+        "p50": 180.09668309241533,
+        "p95": 237.34861408593133,
+        "p99": 245.10741765378043,
+        "max": 251.27978203818202
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6010837282344035,
+      "delay_ms": {
+        "p50": 365.6454973388463,
+        "p95": 431.0489498078823,
+        "p99": 446.4473823597655,
+        "max": 2077.8101910836995
+      },
+      "queue_ms": {
+        "p50": 0.7156325737014413,
+        "p95": 1.2106460751965642,
+        "p99": 1.2955379905179145,
+        "max": 322.5361055228859
+      },
+      "last_delay_ms": 23.730126908048987,
+      "preview": {
+        "emitted": 1019,
+        "first_index": 11,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 388.99993896484375,
+          "p95": 584.0001106262207,
+          "p99": 585.0000381469727,
+          "max": 586.0002040863037
+        },
+        "delay_ms": {
+          "p50": 0.6491579115390778,
+          "p95": 1.1131892213597891,
+          "p99": 1.185221867635846,
+          "max": 1.3580131344497204
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.2621670175229118,
+              "p95": 0.6573889757739334,
+              "p99": 0.8261303729351808,
+              "max": 0.9036699564292358
+            },
+            "rotation_deg": {
+              "p50": 0.9182520705914555,
+              "p95": 3.252601821502907,
+              "p99": 4.93231715285213,
+              "max": 7.119130914058958
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.033147771650492264,
+              "p95": 0.09622634836601188,
+              "p99": 0.13801945989701817,
+              "max": 0.21678086784658746
+            },
+            "rotation_deg": {
+              "p50": 0.17738504835757843,
+              "p95": 0.44841173801985734,
+              "p99": 0.6076185418955632,
+              "max": 0.9023278610001286
+            }
+          }
+        },
+        "matched": 818,
+        "ape_rmse_m": 0.6040757287163306,
+        "hold": {
+          "matched": 818,
+          "ape_rmse_m": 0.6330592535205568
+        },
+        "confirmed": {
+          "matched": 818,
+          "ape_rmse_m": 0.6034917485086259
+        }
+      },
+      "fresh_encoded": 1100,
+      "requested": 12360,
+      "bias_updates": 9,
+      "retained": 8,
+      "peak_queue": 2,
+      "warm_s": 0.6047501289285719,
+      "seconds": 204.65144328586757,
+      "torch_peak_mib": 1248,
+      "torch_reserved_mib": 1508,
+      "net_ms": 46.52286686649709,
+      "ba_ms": 18.70849028374385,
+      "path": "runs/pacedual/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": true,
+      "stream_seconds": 389.9809256750159,
+      "first_result_s": 1.461281772935763,
+      "after_trigger_ms": {
+        "p50": 184.92650496773422,
+        "p95": 258.80981005029753,
+        "p99": 268.1010042130947,
+        "max": 276.1463599745184
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.635951842786042,
+      "delay_ms": {
+        "p50": 276.64808894041926,
+        "p95": 356.4798127976246,
+        "p99": 460.85827012778685,
+        "max": 1461.346552008763
+      },
+      "queue_ms": {
+        "p50": 57.77585494797677,
+        "p95": 64.66642355080694,
+        "p99": 193.72989731840693,
+        "max": 595.238164998591
+      },
+      "last_delay_ms": 88.34030106663704,
+      "preview": {
+        "emitted": 3884,
+        "first_index": 15,
+        "gaps_after_first": 1,
+        "horizon_ms": {
+          "p50": 299.9701499938965,
+          "p95": 400.0064969062805,
+          "p99": 400.08134841918945,
+          "max": 799.9987602233887
+        },
+        "delay_ms": {
+          "p50": 0.6226621335372329,
+          "p95": 0.711918855085969,
+          "p99": 0.8842002344317738,
+          "max": 2.18048132956028
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.10937358183442192,
+              "p95": 0.17074513460811905,
+              "p99": 0.37177834634641604,
+              "max": 0.7916160146928959
+            },
+            "rotation_deg": {
+              "p50": 2.2683094676343707,
+              "p95": 8.828023289171348,
+              "p99": 15.113106835578947,
+              "max": 21.524960534772124
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.02384085806477386,
+              "p95": 0.08821375752547031,
+              "p99": 0.39966750083489705,
+              "max": 0.8174440343785833
+            },
+            "rotation_deg": {
+              "p50": 0.20764991240576586,
+              "p95": 1.3070485226421038,
+              "p99": 3.8653996547770726,
+              "max": 10.431998469678259
+            }
+          }
+        },
+        "matched": 741,
+        "ape_rmse_m": 0.6380634865009862,
+        "hold": {
+          "matched": 741,
+          "ape_rmse_m": 0.630194259078912
+        },
+        "confirmed": {
+          "matched": 741,
+          "ape_rmse_m": 0.6340682835872979
+        }
+      },
+      "fresh_encoded": 3970,
+      "requested": 46800,
+      "bias_updates": 36,
+      "retained": 8,
+      "peak_queue": 6,
+      "warm_s": 0.6187564460560679,
+      "seconds": 396.3542042041663,
+      "torch_peak_mib": 1267,
+      "torch_reserved_mib": 1508,
+      "net_ms": 46.99576697497366,
+      "ba_ms": 19.124563640604418,
+      "path": "runs/pacedual/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "pace": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": true,
+      "stream_seconds": 392.1949072731659,
+      "first_result_s": 1.386209649965167,
+      "after_trigger_ms": {
+        "p50": 185.0933680543676,
+        "p95": 259.2925247736275,
+        "p99": 268.6713618482463,
+        "max": 281.52041882276535
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.22979726799501685,
+      "delay_ms": {
+        "p50": 270.6534479511902,
+        "p95": 352.48488101642573,
+        "p99": 378.8865532493219,
+        "max": 1386.3262659870088
+      },
+      "queue_ms": {
+        "p50": 55.214353604242206,
+        "p95": 62.24172792863101,
+        "p99": 70.64731625607237,
+        "max": 505.40042645297945
+      },
+      "last_delay_ms": 103.49271493032575,
+      "preview": {
+        "emitted": 3906,
+        "first_index": 15,
+        "gaps_after_first": 1,
+        "horizon_ms": {
+          "p50": 299.9539375305176,
+          "p95": 399.99669790267944,
+          "p99": 400.13179779052734,
+          "max": 799.9799251556396
+        },
+        "delay_ms": {
+          "p50": 0.6265767151489854,
+          "p95": 0.7127776625566185,
+          "p99": 0.8436764939688118,
+          "max": 1.589449355378747
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.11045838579488337,
+              "p95": 0.16110572800434755,
+              "p99": 0.17958196546255795,
+              "max": 0.2628045038087789
+            },
+            "rotation_deg": {
+              "p50": 2.195522586695091,
+              "p95": 10.991107798751461,
+              "p99": 16.734210628767542,
+              "max": 22.761492905281166
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.01996260284944628,
+              "p95": 0.05717768642859161,
+              "p99": 0.07829562746010302,
+              "max": 0.15881869611019733
+            },
+            "rotation_deg": {
+              "p50": 0.16811380548068308,
+              "p95": 0.40111850961256823,
+              "p99": 0.5351837313626426,
+              "max": 0.7662277954844835
+            }
+          }
+        },
+        "matched": 1093,
+        "ape_rmse_m": 0.22907419441843177,
+        "hold": {
+          "matched": 1093,
+          "ape_rmse_m": 0.20779887317881302
+        },
+        "confirmed": {
+          "matched": 1093,
+          "ape_rmse_m": 0.22772393305737434
+        }
+      },
+      "fresh_encoded": 3992,
+      "requested": 47064,
+      "bias_updates": 37,
+      "retained": 8,
+      "peak_queue": 6,
+      "warm_s": 0.680949121946469,
+      "seconds": 398.34224749496207,
+      "torch_peak_mib": 1267,
+      "torch_reserved_mib": 1508,
+      "net_ms": 46.86409993932337,
+      "ba_ms": 18.890436767224813,
+      "path": "runs/pacedual/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "pace": true
+      }
+    }
+  },
+  "stereospeed": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 64.25997956492938,
+      "first_result_s": 3.227732569910586,
+      "after_trigger_ms": {
+        "p50": 139.70430009067059,
+        "p95": 225.0839781947434,
+        "p99": 230.72985111735767,
+        "max": 234.57430489361286
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.4378281935430044,
+      "stream_fps": 15.981953417247848,
+      "stereo_calls": 1028,
+      "sgbm_ms": 18.54972911072748,
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 15.162323468503164,
+      "seconds": 67.73368225083686,
+      "torch_peak_mib": 586,
+      "torch_reserved_mib": 1080,
+      "net_ms": 19.094487133017854,
+      "ba_ms": 20.51102567419678,
+      "path": "runs/stereospeed/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": false,
+      "stream_seconds": 62.60000795614906,
+      "first_result_s": 1.5430496651679277,
+      "after_trigger_ms": {
+        "p50": 130.77163510024548,
+        "p95": 197.51165427733213,
+        "p99": 217.47343869879845,
+        "max": 522.6088869385421
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6497902536856941,
+      "stream_fps": 16.453672030225764,
+      "stereo_calls": 1031,
+      "sgbm_ms": 19.335068803669397,
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 17,
+      "fps": 15.544929521094183,
+      "seconds": 66.25954775814898,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 16.761011973665394,
+      "ba_ms": 19.92735769916145,
+      "path": "runs/stereospeed/01rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": false,
+      "stream_seconds": 244.11123685608618,
+      "first_result_s": 1.6880854100454599,
+      "after_trigger_ms": {
+        "p50": 137.52274902071804,
+        "p95": 221.6931849368848,
+        "p99": 230.59575874358416,
+        "max": 664.1256760340184
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.32199463544193563,
+      "stream_fps": 15.976323131323994,
+      "stereo_calls": 3901,
+      "sgbm_ms": 15.879163961045634,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 15.60565497044271,
+      "seconds": 249.9094083129894,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.68502776699666,
+      "ba_ms": 20.559045038400935,
+      "path": "runs/stereospeed/02park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": false,
+      "stream_seconds": 241.545404745033,
+      "first_result_s": 1.6725805702153593,
+      "after_trigger_ms": {
+        "p50": 135.25623851455748,
+        "p95": 219.43233503261578,
+        "p99": 229.99395480379462,
+        "max": 649.090571096167
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.22398955929198333,
+      "stream_fps": 16.23711286968977,
+      "stereo_calls": 3923,
+      "sgbm_ms": 15.627114812728095,
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 15.875148354872666,
+      "seconds": 247.052809355082,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.670550291675813,
+      "ba_ms": 20.426392602194756,
+      "path": "runs/stereospeed/03garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true
+      }
+    }
+  },
+  "stereopace": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": true,
+      "stream_seconds": 123.2448616779875,
+      "first_result_s": 4.19172292901203,
+      "after_trigger_ms": {
+        "p50": 133.79607908427715,
+        "p95": 214.04849169775844,
+        "p99": 221.2410718854518,
+        "max": 227.56127989850938
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.437832760371506,
+      "delay_ms": {
+        "p50": 228.29698398709297,
+        "p95": 329.9803197849542,
+        "p99": 339.6284447237849,
+        "max": 348.2765620574355
+      },
+      "queue_ms": {
+        "p50": 0.8311711717396975,
+        "p95": 1.3878768309950824,
+        "p99": 2.1368311578407884,
+        "max": 385.2449250407517
+      },
+      "last_delay_ms": 124.82514698058367,
+      "preview": {
+        "emitted": 990,
+        "first_index": 37,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 240.0000000000091,
+          "p95": 359.99999999999943,
+          "p99": 360.00000000000733,
+          "max": 360.00000000001364
+        },
+        "delay_ms": {
+          "p50": 0.7478296756744385,
+          "p95": 1.227030425798148,
+          "p99": 1.443649171851576,
+          "max": 1.8738750368356705
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 2.091267051710212,
+              "p95": 3.3856376433352056,
+              "p99": 3.646521273176582,
+              "max": 3.8511464835145683
+            },
+            "rotation_deg": {
+              "p50": 0.3980025100689939,
+              "p95": 2.7645415143226217,
+              "p99": 5.262918685566272,
+              "max": 8.908574641871233
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.12678946727740098,
+              "p95": 0.5160802347098958,
+              "p99": 0.7510443675248472,
+              "max": 1.2973820586053841
+            },
+            "rotation_deg": {
+              "p50": 0.09811093221738093,
+              "p95": 0.2493337028540073,
+              "p99": 0.37687369869726817,
+              "max": 0.7012401381164198
+            }
+          }
+        },
+        "matched": 990,
+        "ape_rmse_m": 2.40894919258285,
+        "hold": {
+          "matched": 990,
+          "ape_rmse_m": 2.618732244439023
+        },
+        "confirmed": {
+          "matched": 990,
+          "ape_rmse_m": 2.415423044555859
+        }
+      },
+      "stereo_calls": 1028,
+      "sgbm_ms": 17.261057648673553,
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "peak_queue": 4,
+      "warm_s": 0.611731523880735,
+      "seconds": 127.30986959883012,
+      "torch_peak_mib": 585,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.531346667336685,
+      "ba_ms": 20.150999935342046,
+      "path": "runs/stereopace/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": true,
+      "stream_seconds": 200.38212164794095,
+      "first_result_s": 1.9206192458514124,
+      "after_trigger_ms": {
+        "p50": 123.91308997757733,
+        "p95": 181.6057315096259,
+        "p99": 189.11583421751868,
+        "max": 360.76124501414597
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6497980470056804,
+      "delay_ms": {
+        "p50": 306.5717212157324,
+        "p95": 372.10669143823907,
+        "p99": 381.41602654010063,
+        "max": 1920.710276812315
+      },
+      "queue_ms": {
+        "p50": 0.8733258582651615,
+        "p95": 1.2296307715587318,
+        "p99": 1.2876490061171353,
+        "max": 60.032680397853255
+      },
+      "last_delay_ms": 42.719803750514984,
+      "preview": {
+        "emitted": 1020,
+        "first_index": 10,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 291.4998531341553,
+          "p95": 390.0001049041748,
+          "p99": 391.8100190162658,
+          "max": 397.0000743865967
+        },
+        "delay_ms": {
+          "p50": 0.804658979177475,
+          "p95": 1.1342014418914914,
+          "p99": 1.1803615535609424,
+          "max": 1.304596196860075
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.23548993808452562,
+              "p95": 0.5278480607928963,
+              "p99": 0.5758092689684615,
+              "max": 0.6086211928677113
+            },
+            "rotation_deg": {
+              "p50": 0.8448590051101255,
+              "p95": 2.8119482007453884,
+              "p99": 4.287951765865665,
+              "max": 5.128592040362735
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.02929107524060225,
+              "p95": 0.08197705841795959,
+              "p99": 0.11664106215160082,
+              "max": 0.14711210122711443
+            },
+            "rotation_deg": {
+              "p50": 0.18994688372803373,
+              "p95": 0.5148383348983901,
+              "p99": 0.6918665002051533,
+              "max": 1.1463805938888856
+            }
+          }
+        },
+        "matched": 818,
+        "ape_rmse_m": 0.6503054766931249,
+        "hold": {
+          "matched": 818,
+          "ape_rmse_m": 0.6720867209765364
+        },
+        "confirmed": {
+          "matched": 818,
+          "ape_rmse_m": 0.6505467355712936
+        }
+      },
+      "stereo_calls": 1031,
+      "sgbm_ms": 17.2822202894909,
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 17,
+      "peak_queue": 1,
+      "warm_s": 0.6008436870761216,
+      "seconds": 204.658058851026,
+      "torch_peak_mib": 884,
+      "torch_reserved_mib": 1070,
+      "net_ms": 15.596692131615235,
+      "ba_ms": 19.764822147316433,
+      "path": "runs/stereopace/01rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": true,
+      "stream_seconds": 389.93721682811156,
+      "first_result_s": 1.3898021019995213,
+      "after_trigger_ms": {
+        "p50": 134.24822548404336,
+        "p95": 207.94852555263782,
+        "p99": 218.51765838451675,
+        "max": 589.8667678702623
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.3219802642137815,
+      "delay_ms": {
+        "p50": 221.79548419080675,
+        "p95": 304.8761884565465,
+        "p99": 316.88464865088457,
+        "max": 1389.8427658714354
+      },
+      "queue_ms": {
+        "p50": 0.71544642560184,
+        "p95": 1.206738327164203,
+        "p99": 1.3116856385022393,
+        "max": 389.9392851162702
+      },
+      "last_delay_ms": 44.0542500000447,
+      "preview": {
+        "emitted": 3886,
+        "first_index": 14,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 299.95620250701904,
+          "p95": 399.96981620788574,
+          "p99": 400.0333070755005,
+          "max": 699.9988555908203
+        },
+        "delay_ms": {
+          "p50": 0.6326715229079127,
+          "p95": 1.0939816129393876,
+          "p99": 1.1993595864623787,
+          "max": 8.654800709336996
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.10577262371300829,
+              "p95": 0.15973832712394864,
+              "p99": 0.2008412455021169,
+              "max": 0.5344742742404507
+            },
+            "rotation_deg": {
+              "p50": 2.2670076562460535,
+              "p95": 8.6297531032227,
+              "p99": 15.255973087902927,
+              "max": 22.514046585541603
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.022512733100400292,
+              "p95": 0.07106778858174771,
+              "p99": 0.2027507809121513,
+              "max": 0.5639244659222311
+            },
+            "rotation_deg": {
+              "p50": 0.21995979162338408,
+              "p95": 0.627618890156348,
+              "p99": 3.586639585283781,
+              "max": 12.982668768126368
+            }
+          }
+        },
+        "matched": 741,
+        "ape_rmse_m": 0.32049205077564047,
+        "hold": {
+          "matched": 741,
+          "ape_rmse_m": 0.3090835967827259
+        },
+        "confirmed": {
+          "matched": 741,
+          "ape_rmse_m": 0.3184582057573352
+        }
+      },
+      "stereo_calls": 3901,
+      "sgbm_ms": 14.980260484063855,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "peak_queue": 4,
+      "warm_s": 0.5942184929735959,
+      "seconds": 396.27980063995346,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1062,
+      "net_ms": 18.454809273139407,
+      "ba_ms": 21.098272344216895,
+      "path": "runs/stereopace/02park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": true,
+      "stream_seconds": 392.13386513781734,
+      "first_result_s": 1.3902607827913016,
+      "after_trigger_ms": {
+        "p50": 132.01727496925741,
+        "p95": 205.99725287174803,
+        "p99": 216.18607576237991,
+        "max": 590.3428830206394
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.22398927414271771,
+      "delay_ms": {
+        "p50": 220.7105663837865,
+        "p95": 295.30874546617264,
+        "p99": 315.77128034317866,
+        "max": 1390.3947758954018
+      },
+      "queue_ms": {
+        "p50": 0.7134135812520981,
+        "p95": 1.204305060673505,
+        "p99": 1.3387094740755856,
+        "max": 390.62873646616936
+      },
+      "last_delay_ms": 42.1331450343132,
+      "preview": {
+        "emitted": 3908,
+        "first_index": 14,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 299.91698265075684,
+          "p95": 300.1515865325928,
+          "p99": 400.0587296485901,
+          "max": 699.9733448028564
+        },
+        "delay_ms": {
+          "p50": 0.6325476570054889,
+          "p95": 1.1007411987520752,
+          "p99": 1.207847602199763,
+          "max": 7.969763595610857
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.10629657945920659,
+              "p95": 0.1466881548461252,
+              "p99": 0.16761198767478055,
+              "max": 0.21723767492474008
+            },
+            "rotation_deg": {
+              "p50": 2.148857076287097,
+              "p95": 10.846386113970082,
+              "p99": 16.40121779860383,
+              "max": 23.52587668383771
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.019652585663913175,
+              "p95": 0.05345840794034952,
+              "p99": 0.07425502220358761,
+              "max": 0.16981401860191903
+            },
+            "rotation_deg": {
+              "p50": 0.20144755155124017,
+              "p95": 0.47859926924841417,
+              "p99": 0.6172291357538524,
+              "max": 0.9958402411866235
+            }
+          }
+        },
+        "matched": 1093,
+        "ape_rmse_m": 0.22178398818770678,
+        "hold": {
+          "matched": 1093,
+          "ape_rmse_m": 0.20363177096587115
+        },
+        "confirmed": {
+          "matched": 1093,
+          "ape_rmse_m": 0.2208604832270534
+        }
+      },
+      "stereo_calls": 3923,
+      "sgbm_ms": 14.524162362278846,
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 36,
+      "retained": 17,
+      "peak_queue": 4,
+      "warm_s": 0.5992029381450266,
+      "seconds": 398.31232901709154,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1062,
+      "net_ms": 18.395479059574413,
+      "ba_ms": 20.886896552246355,
+      "path": "runs/stereopace/03garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true
+      }
+    }
+  },
+  "fostereo": {
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": false,
+      "stream_seconds": 84.40489325695671,
+      "first_result_s": 1.8112119319848716,
+      "after_trigger_ms": {
+        "p50": 163.5900530964136,
+        "p95": 233.9332210831344,
+        "p99": 252.60765335522592,
+        "max": 674.126261845231
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.033531180662932,
+      "stream_fps": 13.293068170636232,
+      "stereo_calls": 1123,
+      "sgbm_ms": 44.319383427957256,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "fps": 12.603097103419122,
+      "seconds": 89.02573635615408,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.873890779070795,
+      "ba_ms": 20.214963115008015,
+      "path": "runs/fostereo/00winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": false,
+      "stream_seconds": 89.47918128501624,
+      "first_result_s": 1.850246953079477,
+      "after_trigger_ms": {
+        "p50": 159.08124903216958,
+        "p95": 245.05677435081452,
+        "p99": 261.6685149259865,
+        "max": 699.5370611548424
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.43686996619054297,
+      "stream_fps": 13.410940765960566,
+      "stereo_calls": 1201,
+      "sgbm_ms": 44.283554923216194,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "fps": 12.853504921214816,
+      "seconds": 93.35974952788092,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.901923334148403,
+      "ba_ms": 20.314211028550442,
+      "path": "runs/fostereo/01summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true
+      }
+    }
+  },
+  "fostereo_paced": {
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": true,
+      "stream_seconds": 120.05506297084503,
+      "first_result_s": 1.4609488018322736,
+      "after_trigger_ms": {
+        "p50": 159.34200305491686,
+        "p95": 230.74052279116586,
+        "p99": 246.52289890684187,
+        "max": 660.7981938868761
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.0335025906693422,
+      "delay_ms": {
+        "p50": 219.78221670724452,
+        "p95": 346.5946650598198,
+        "p99": 596.5252157160992,
+        "max": 1461.0081259161234
+      },
+      "queue_ms": {
+        "p50": 0.6865707691758871,
+        "p95": 1.098503335379064,
+        "p99": 140.35489805508297,
+        "max": 460.78383503481746
+      },
+      "last_delay_ms": 73.16829124465585,
+      "preview": {
+        "emitted": 1106,
+        "first_index": 15,
+        "gaps_after_first": 1,
+        "horizon_ms": {
+          "p50": 266.81292057037354,
+          "p95": 400.1638889312744,
+          "p99": 466.8906569480896,
+          "max": 733.7877750396729
+        },
+        "delay_ms": {
+          "p50": 0.6132217822596431,
+          "p95": 0.9371722117066383,
+          "p99": 1.1434771586209538,
+          "max": 1.5517850406467915
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.25482108243423085,
+              "p95": 0.7118387211819497,
+              "p99": 0.8799066181677294,
+              "max": 1.1024701673779775
+            },
+            "rotation_deg": {
+              "p50": 0.3206357385756138,
+              "p95": 3.151939374012524,
+              "p99": 5.0107061481563795,
+              "max": 12.168833557584884
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.014677045395479347,
+              "p95": 0.15753764768083137,
+              "p99": 0.3353005336051955,
+              "max": 0.6473322864790655
+            },
+            "rotation_deg": {
+              "p50": 0.1277746005854003,
+              "p95": 0.2678214659922731,
+              "p99": 0.3417153427693479,
+              "max": 0.5465448845793699
+            }
+          }
+        },
+        "matched": 1104,
+        "ape_rmse_m": 1.04240404783896,
+        "hold": {
+          "matched": 1104,
+          "ape_rmse_m": 1.1390641024579526
+        },
+        "confirmed": {
+          "matched": 1104,
+          "ape_rmse_m": 1.0390819676288852
+        }
+      },
+      "stereo_calls": 1123,
+      "sgbm_ms": 43.475024861369924,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "peak_queue": 5,
+      "warm_s": 0.5988370450213552,
+      "seconds": 125.20201969216578,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.501666866520125,
+      "ba_ms": 20.356214515003252,
+      "path": "runs/fostereo/02winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": true,
+      "stream_seconds": 120.11238591303118,
+      "first_result_s": 1.4908974790014327,
+      "after_trigger_ms": {
+        "p50": 154.74884188733995,
+        "p95": 239.71902448683977,
+        "p99": 252.18765038065612,
+        "max": 690.7586471643299
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.4368665938835505,
+      "delay_ms": {
+        "p50": 220.2380042290315,
+        "p95": 317.8117478266358,
+        "p99": 577.329194922931,
+        "max": 1490.9291460644454
+      },
+      "queue_ms": {
+        "p50": 0.702365068718791,
+        "p95": 1.3264103443361819,
+        "p99": 133.901450030971,
+        "max": 490.75869168154895
+      },
+      "last_delay_ms": 114.65687421150506,
+      "preview": {
+        "emitted": 1185,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 266.721248626709,
+          "p95": 400.0089168548584,
+          "p99": 400.1790523529053,
+          "max": 799.8499870300293
+        },
+        "delay_ms": {
+          "p50": 0.6257034838199615,
+          "p95": 1.0377960279583929,
+          "p99": 1.3052042201161391,
+          "max": 1.618843525648117
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.46389486137785724,
+              "p95": 0.668129984308034,
+              "p99": 0.6909662192319138,
+              "max": 0.7584331439039551
+            },
+            "rotation_deg": {
+              "p50": 0.6847176054766785,
+              "p95": 3.0039712205738804,
+              "p99": 4.699055432853415,
+              "max": 5.898718653907427
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.017902940030823416,
+              "p95": 0.053589601011199695,
+              "p99": 0.09565170109030725,
+              "max": 0.5339928743593747
+            },
+            "rotation_deg": {
+              "p50": 0.0972651312090836,
+              "p95": 0.26286460876004536,
+              "p99": 0.3884189771221418,
+              "max": 0.5720858307152495
+            }
+          }
+        },
+        "matched": 1183,
+        "ape_rmse_m": 0.4384794585790832,
+        "hold": {
+          "matched": 1183,
+          "ape_rmse_m": 0.5656737531553674
+        },
+        "confirmed": {
+          "matched": 1183,
+          "ape_rmse_m": 0.4379598444046439
+        }
+      },
+      "stereo_calls": 1201,
+      "sgbm_ms": 43.16325207861761,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "peak_queue": 5,
+      "warm_s": 0.5930737140588462,
+      "seconds": 124.62282468401827,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.423796781571582,
+      "ba_ms": 20.45781413927519,
+      "path": "runs/fostereo/03summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true
+      }
+    }
+  },
+  "dualstereo": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 92.25357569614425,
+      "first_result_s": 4.178294195095077,
+      "after_trigger_ms": {
+        "p50": 205.33094508573413,
+        "p95": 289.0994345303625,
+        "p99": 295.4996916465461,
+        "max": 303.1687780749053
+      },
+      "matched": 993,
+      "ape_rmse_m": 1.244070554947195,
+      "stream_fps": 11.132359827250832,
+      "stereo_calls": 1028,
+      "sgbm_ms": 18.421783483793057,
+      "fresh_encoded": 1098,
+      "requested": 12336,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 10.730307699706659,
+      "seconds": 95.71020969212987,
+      "torch_peak_mib": 740,
+      "torch_reserved_mib": 1488,
+      "net_ms": 47.66133008592789,
+      "ba_ms": 18.77866586069046,
+      "path": "runs/dualstereo/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "stereo": true,
+        "pace": false
+      }
+    }
+  },
+  "dualstereo_paced": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": true,
+      "stream_seconds": 123.30474673002027,
+      "first_result_s": 4.245218820869923,
+      "after_trigger_ms": {
+        "p50": 199.4177179876715,
+        "p95": 277.6989014819264,
+        "p99": 284.36260374262935,
+        "max": 298.1530681718141
+      },
+      "matched": 993,
+      "ape_rmse_m": 1.2443079374829378,
+      "delay_ms": {
+        "p50": 298.92952227965,
+        "p95": 388.48432525992393,
+        "p99": 402.37614158540964,
+        "max": 418.90347097069025
+      },
+      "queue_ms": {
+        "p50": 0.772868050262332,
+        "p95": 1.0354546131566165,
+        "p99": 81.59937986172754,
+        "max": 389.7910111118108
+      },
+      "last_delay_ms": 184.6884679980576,
+      "preview": {
+        "emitted": 989,
+        "first_index": 38,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 359.99999999999943,
+          "p95": 480.00000000000045,
+          "p99": 480.000000000004,
+          "max": 480.000000000004
+        },
+        "delay_ms": {
+          "p50": 0.702813034877181,
+          "p95": 0.911245448514819,
+          "p99": 1.1536046396940949,
+          "max": 1.6427419614046812
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 2.1744010532992086,
+              "p95": 3.866995456094776,
+              "p99": 4.231319111396295,
+              "max": 5.081653435645043
+            },
+            "rotation_deg": {
+              "p50": 0.435121211799931,
+              "p95": 2.9909448096522424,
+              "p99": 5.80111629419918,
+              "max": 8.775621183483773
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.0720778799333615,
+              "p95": 0.22184517476691978,
+              "p99": 0.44090678498270897,
+              "max": 1.5550501903388154
+            },
+            "rotation_deg": {
+              "p50": 0.1344697823186411,
+              "p95": 0.28151853893319845,
+              "p99": 0.3930204780212443,
+              "max": 0.5253136240905029
+            }
+          }
+        },
+        "matched": 989,
+        "ape_rmse_m": 1.2556620907787397,
+        "hold": {
+          "matched": 989,
+          "ape_rmse_m": 1.8130828898860751
+        },
+        "confirmed": {
+          "matched": 989,
+          "ape_rmse_m": 1.2432701551777805
+        }
+      },
+      "stereo_calls": 1028,
+      "sgbm_ms": 17.90720201505506,
+      "fresh_encoded": 1098,
+      "requested": 12336,
+      "bias_updates": 8,
+      "retained": 21,
+      "peak_queue": 4,
+      "warm_s": 0.6088026741053909,
+      "seconds": 127.28616288979538,
+      "torch_peak_mib": 743,
+      "torch_reserved_mib": 1508,
+      "net_ms": 47.02567056700145,
+      "ba_ms": 19.183774791592633,
+      "path": "runs/dualstereo/01m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "stereo": true,
+        "pace": true
+      }
+    }
+  },
+  "anchor6": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 64.13529714592732,
+      "first_result_s": 3.220361206913367,
+      "after_trigger_ms": {
+        "p50": 139.40859213471413,
+        "p95": 223.2443334069103,
+        "p99": 229.47373080067342,
+        "max": 235.17908295616508
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.381669450672747,
+      "stream_fps": 16.013023182277653,
+      "stereo_calls": 1028,
+      "sgbm_ms": 18.481321345394463,
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 15.193712533304145,
+      "seconds": 67.59374956903048,
+      "torch_peak_mib": 586,
+      "torch_reserved_mib": 1080,
+      "net_ms": 19.08261864151381,
+      "ba_ms": 20.576245689215074,
+      "path": "runs/anchor6/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 6,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": false,
+      "stream_seconds": 84.10864170012064,
+      "first_result_s": 1.816624806029722,
+      "after_trigger_ms": {
+        "p50": 163.0399210844189,
+        "p95": 234.58101490978152,
+        "p99": 254.0357573935762,
+        "max": 680.2788940258324
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.033573011776738,
+      "stream_fps": 13.339889663185355,
+      "stereo_calls": 1123,
+      "sgbm_ms": 44.13594995312386,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 10,
+      "fps": 12.647374141814177,
+      "seconds": 88.71406723791733,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.87401192239029,
+      "ba_ms": 20.13567352996153,
+      "path": "runs/anchor6/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 6,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": false,
+      "stream_seconds": 89.41621689801104,
+      "first_result_s": 1.84897815505974,
+      "after_trigger_ms": {
+        "p50": 158.6920409463346,
+        "p95": 244.60935971001163,
+        "p99": 258.9585904800333,
+        "max": 714.7288511041552
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.44375245918938594,
+      "stream_fps": 13.420384373549721,
+      "stereo_calls": 1201,
+      "sgbm_ms": 44.33541256817989,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 10,
+      "fps": 12.862908917429062,
+      "seconds": 93.29149477020837,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.856960388560157,
+      "ba_ms": 20.339086315749835,
+      "path": "runs/anchor6/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 6,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": false,
+      "stream_seconds": 62.37544340407476,
+      "first_result_s": 1.614704096922651,
+      "after_trigger_ms": {
+        "p50": 130.52129396237433,
+        "p95": 197.09031214006245,
+        "p99": 209.32465886697173,
+        "max": 524.8161340132356
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6513683988888942,
+      "stream_fps": 16.51290866707833,
+      "stereo_calls": 1031,
+      "sgbm_ms": 19.154856329584874,
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 10,
+      "fps": 15.613468091385934,
+      "seconds": 65.96868767216802,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 16.742977701145612,
+      "ba_ms": 19.827742978378915,
+      "path": "runs/anchor6/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 6,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": false,
+      "stream_seconds": 243.4286707781721,
+      "first_result_s": 1.682297837221995,
+      "after_trigger_ms": {
+        "p50": 137.44817045517266,
+        "p95": 221.28304099896923,
+        "p99": 228.10449226759368,
+        "max": 658.1263830885291
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.3563936228967379,
+      "stream_fps": 16.02112022192296,
+      "stereo_calls": 3901,
+      "sgbm_ms": 15.724964850725463,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 10,
+      "fps": 15.648784523582144,
+      "seconds": 249.22063398105092,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.681329418546877,
+      "ba_ms": 20.598758172828894,
+      "path": "runs/anchor6/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 6,
+        "cli": true,
+        "stereo": true
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": false,
+      "stream_seconds": 239.5722787778359,
+      "first_result_s": 1.6792254538740963,
+      "after_trigger_ms": {
+        "p50": 134.08829097170383,
+        "p95": 217.44793994585046,
+        "p99": 226.27827287418768,
+        "max": 653.1657441519201
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.22688716480313278,
+      "stream_fps": 16.370842319519838,
+      "stereo_calls": 3923,
+      "sgbm_ms": 15.551386466240325,
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 37,
+      "retained": 10,
+      "fps": 16.000618611299952,
+      "seconds": 245.11552304797806,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.648685799417223,
+      "ba_ms": 20.231742054354143,
+      "path": "runs/anchor6/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 6,
+        "cli": true,
+        "stereo": true
+      }
+    }
+  },
+  "finalspeed": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 63.94475343893282,
+      "first_result_s": 3.129927528090775,
+      "after_trigger_ms": {
+        "p50": 139.0426829457283,
+        "p95": 224.99105501919985,
+        "p99": 229.7349766548723,
+        "max": 238.94009715877473
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.4378186335571264,
+      "stream_fps": 16.060739071905,
+      "stereo_calls": 1028,
+      "sgbm_ms": 18.638984416044718,
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 15.228591166924,
+      "seconds": 67.43893697997555,
+      "torch_peak_mib": 586,
+      "torch_reserved_mib": 1080,
+      "net_ms": 19.059011217536806,
+      "ba_ms": 20.45516695731121,
+      "path": "runs/finalspeed/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast"
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": false,
+      "stream_seconds": 84.14345913287252,
+      "first_result_s": 1.8099137179087847,
+      "after_trigger_ms": {
+        "p50": 163.13627746421844,
+        "p95": 234.07005448825657,
+        "p99": 251.5801296546124,
+        "max": 679.2696141637862
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.0335206484356618,
+      "stream_fps": 13.334369796091085,
+      "stereo_calls": 1123,
+      "sgbm_ms": 43.792347858266474,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "fps": 12.648755473826547,
+      "seconds": 88.70437904517166,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.870888897317418,
+      "ba_ms": 20.25914299297653,
+      "path": "runs/finalspeed/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast"
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": false,
+      "stream_seconds": 89.41540434304625,
+      "first_result_s": 1.8538174501154572,
+      "after_trigger_ms": {
+        "p50": 159.0512255206704,
+        "p95": 242.91269088862464,
+        "p99": 262.09104877430946,
+        "max": 717.0328102074564
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.43690228587579794,
+      "stream_fps": 13.420506330163711,
+      "stereo_calls": 1201,
+      "sgbm_ms": 44.16949311969802,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "fps": 12.871887455685824,
+      "seconds": 93.22642107703723,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.89184736122843,
+      "ba_ms": 20.34347586178531,
+      "path": "runs/finalspeed/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast"
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": false,
+      "stream_seconds": 62.32237407704815,
+      "first_result_s": 1.554534887894988,
+      "after_trigger_ms": {
+        "p50": 130.5931928800419,
+        "p95": 198.04381453432143,
+        "p99": 215.838362623472,
+        "max": 524.7763188090175
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6498314515055299,
+      "stream_fps": 16.52696989249202,
+      "stereo_calls": 1031,
+      "sgbm_ms": 19.467923176945053,
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 17,
+      "fps": 15.609872990916882,
+      "seconds": 65.98388088098727,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 16.72222648579989,
+      "ba_ms": 19.812613809074374,
+      "path": "runs/finalspeed/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast"
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": false,
+      "stream_seconds": 243.64243249502033,
+      "first_result_s": 1.679461776977405,
+      "after_trigger_ms": {
+        "p50": 137.49865454155952,
+        "p95": 221.60126495873553,
+        "p99": 229.57535237306726,
+        "max": 658.2514999900013
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.32197840995128213,
+      "stream_fps": 16.007063958695742,
+      "stereo_calls": 3901,
+      "sgbm_ms": 15.929502935972637,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 15.632868640962744,
+      "seconds": 249.4743664499838,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.686075161497754,
+      "ba_ms": 20.54974311377662,
+      "path": "runs/finalspeed/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast"
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": false,
+      "stream_seconds": 239.57219256996177,
+      "first_result_s": 1.683060945942998,
+      "after_trigger_ms": {
+        "p50": 133.92833701800555,
+        "p95": 218.09353861026463,
+        "p99": 227.6452881935984,
+        "max": 660.025630146265
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.2239829392175911,
+      "stream_fps": 16.370848210418522,
+      "stereo_calls": 3923,
+      "sgbm_ms": 15.480211079058897,
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 16.0048739330335,
+      "seconds": 245.05035256198607,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.644059948150158,
+      "ba_ms": 20.261848259556704,
+      "path": "runs/finalspeed/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast"
+      }
+    }
+  },
+  "finalpace": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": true,
+      "stream_seconds": 123.24444479192607,
+      "first_result_s": 4.1913388969842345,
+      "after_trigger_ms": {
+        "p50": 134.35743795707822,
+        "p95": 213.74677126295865,
+        "p99": 221.15099611692136,
+        "max": 225.95576290041208
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.4376910043978697,
+      "delay_ms": {
+        "p50": 226.77385690622032,
+        "p95": 330.6178143247962,
+        "p99": 338.8243504334241,
+        "max": 346.75638005137444
+      },
+      "queue_ms": {
+        "p50": 0.8759999182075262,
+        "p95": 1.4799083117395637,
+        "p99": 1.8520085886120798,
+        "max": 382.7064468059689
+      },
+      "last_delay_ms": 124.43228694610298,
+      "preview": {
+        "emitted": 990,
+        "first_index": 37,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 240.0000000000091,
+          "p95": 359.99999999999943,
+          "p99": 360.00000000000733,
+          "max": 360.00000000001364
+        },
+        "delay_ms": {
+          "p50": 0.805089483037591,
+          "p95": 1.2914885417558248,
+          "p99": 1.55438901623711,
+          "max": 1.9957558251917362
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 2.0913420684811648,
+              "p95": 3.385603484867647,
+              "p99": 3.646379943823137,
+              "max": 3.851323892271738
+            },
+            "rotation_deg": {
+              "p50": 0.3979911618819675,
+              "p95": 2.7644978022124573,
+              "p99": 5.263899807964396,
+              "max": 8.908912023029776
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.12668407358074452,
+              "p95": 0.5160895913711688,
+              "p99": 0.751279600594522,
+              "max": 1.297397277045295
+            },
+            "rotation_deg": {
+              "p50": 0.0981959808503439,
+              "p95": 0.24933179037096517,
+              "p99": 0.3768624940955683,
+              "max": 0.7009708400373366
+            }
+          }
+        },
+        "matched": 990,
+        "ape_rmse_m": 2.40880847203633,
+        "hold": {
+          "matched": 990,
+          "ape_rmse_m": 2.618619871904077
+        },
+        "confirmed": {
+          "matched": 990,
+          "ape_rmse_m": 2.4152812552498575
+        }
+      },
+      "stereo_calls": 1028,
+      "sgbm_ms": 17.24323031706545,
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "peak_queue": 4,
+      "warm_s": 0.5948321749456227,
+      "seconds": 127.30530039011501,
+      "torch_peak_mib": 585,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.54257264034868,
+      "ba_ms": 20.229365043441867,
+      "path": "runs/finalpace/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true,
+        "profile_name": "fast"
+      }
+    },
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": true,
+      "stream_seconds": 120.05495544499718,
+      "first_result_s": 1.4486312840599567,
+      "after_trigger_ms": {
+        "p50": 159.51652254443616,
+        "p95": 228.58684858074415,
+        "p99": 246.3625050499104,
+        "max": 648.4338499139994
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.033526476347014,
+      "delay_ms": {
+        "p50": 220.8094826200977,
+        "p95": 346.9505619257689,
+        "p99": 586.9272156362405,
+        "max": 1448.6843049526215
+      },
+      "queue_ms": {
+        "p50": 0.6852569058537483,
+        "p95": 1.101445173844695,
+        "p99": 139.83417408540765,
+        "max": 448.4535788651556
+      },
+      "last_delay_ms": 73.03913426585495,
+      "preview": {
+        "emitted": 1107,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 266.8108940124512,
+          "p95": 400.1605272293091,
+          "p99": 466.88979148864746,
+          "max": 733.7877750396729
+        },
+        "delay_ms": {
+          "p50": 0.6118572782725096,
+          "p95": 1.0021282127127054,
+          "p99": 1.2418675515800746,
+          "max": 1.6177219804376364
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.2541836416971098,
+              "p95": 0.7113986602183227,
+              "p99": 0.8794171040080941,
+              "max": 1.1024781753214885
+            },
+            "rotation_deg": {
+              "p50": 0.3203809846120354,
+              "p95": 3.1202940395438925,
+              "p99": 5.010015223932675,
+              "max": 12.168814842564045
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.014629051894881168,
+              "p95": 0.157343754871929,
+              "p99": 0.33480765278912733,
+              "max": 0.6474235739615439
+            },
+            "rotation_deg": {
+              "p50": 0.12776686636783952,
+              "p95": 0.26704527527214866,
+              "p99": 0.35209073942215807,
+              "max": 0.5465448910159704
+            }
+          }
+        },
+        "matched": 1105,
+        "ape_rmse_m": 1.042124452319437,
+        "hold": {
+          "matched": 1105,
+          "ape_rmse_m": 1.1378739678001584
+        },
+        "confirmed": {
+          "matched": 1105,
+          "ape_rmse_m": 1.0387042867795293
+        }
+      },
+      "stereo_calls": 1123,
+      "sgbm_ms": 43.58371479997873,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "peak_queue": 5,
+      "warm_s": 0.6040230460930616,
+      "seconds": 125.25839734007604,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.51651910318928,
+      "ba_ms": 20.362495293229845,
+      "path": "runs/finalpace/01winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true,
+        "profile_name": "fast"
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": true,
+      "stream_seconds": 120.09459930099547,
+      "first_result_s": 1.5061588389798999,
+      "after_trigger_ms": {
+        "p50": 156.20156400837004,
+        "p95": 239.8565973737277,
+        "p99": 250.68555932026356,
+        "max": 706.090223044157
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.4368763952350912,
+      "delay_ms": {
+        "p50": 220.834220177494,
+        "p95": 323.7764845369383,
+        "p99": 604.2697709449562,
+        "max": 1506.222624098882
+      },
+      "queue_ms": {
+        "p50": 0.6943712942302227,
+        "p95": 1.339478965383023,
+        "p99": 170.7578000240025,
+        "max": 506.1017437838018
+      },
+      "last_delay_ms": 96.9418752938509,
+      "preview": {
+        "emitted": 1185,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 266.7238712310791,
+          "p95": 400.0089168548584,
+          "p99": 400.18701553344727,
+          "max": 799.8499870300293
+        },
+        "delay_ms": {
+          "p50": 0.6274404004216194,
+          "p95": 0.9038269054144621,
+          "p99": 1.2625066749751588,
+          "max": 1.5112815890461206
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.46424635715803647,
+              "p95": 0.6681325722610554,
+              "p99": 0.6909479961672138,
+              "max": 0.758421227298642
+            },
+            "rotation_deg": {
+              "p50": 0.6846724266338508,
+              "p95": 3.0039967772367198,
+              "p99": 4.699037434129138,
+              "max": 5.898788513002481
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.017886020104628215,
+              "p95": 0.05358557662600288,
+              "p99": 0.09565167908109734,
+              "max": 0.5339928185368532
+            },
+            "rotation_deg": {
+              "p50": 0.09735051872890327,
+              "p95": 0.2639109918164136,
+              "p99": 0.3904372394642905,
+              "max": 0.5720858307152495
+            }
+          }
+        },
+        "matched": 1183,
+        "ape_rmse_m": 0.4385042048664517,
+        "hold": {
+          "matched": 1183,
+          "ape_rmse_m": 0.565646243132526
+        },
+        "confirmed": {
+          "matched": 1183,
+          "ape_rmse_m": 0.4379699471612163
+        }
+      },
+      "stereo_calls": 1201,
+      "sgbm_ms": 44.10409646923654,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "peak_queue": 5,
+      "warm_s": 0.5958253010176122,
+      "seconds": 124.5462892819196,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.437375061718438,
+      "ba_ms": 20.56607184310754,
+      "path": "runs/finalpace/02summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true,
+        "profile_name": "fast"
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": true,
+      "stream_seconds": 200.38244809606113,
+      "first_result_s": 1.9156917240470648,
+      "after_trigger_ms": {
+        "p50": 124.21644944697618,
+        "p95": 180.28533747419715,
+        "p99": 188.72105838265273,
+        "max": 355.80750298686326
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.6498085537565241,
+      "delay_ms": {
+        "p50": 306.66687909979373,
+        "p95": 371.63254651241004,
+        "p99": 382.61892888695,
+        "max": 1915.752129862085
+      },
+      "queue_ms": {
+        "p50": 0.8884447161108255,
+        "p95": 1.227674400433898,
+        "p99": 1.2926283944398167,
+        "max": 55.2826935891062
+      },
+      "last_delay_ms": 43.0032757576555,
+      "preview": {
+        "emitted": 1020,
+        "first_index": 10,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 291.4998531341553,
+          "p95": 390.0001049041748,
+          "p99": 391.8100190162658,
+          "max": 397.0000743865967
+        },
+        "delay_ms": {
+          "p50": 0.814370228908956,
+          "p95": 1.1331025161780417,
+          "p99": 1.188037814572453,
+          "max": 1.255848677828908
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.2354916368432899,
+              "p95": 0.5278410624974994,
+              "p99": 0.5758164263875216,
+              "max": 0.6086266260373179
+            },
+            "rotation_deg": {
+              "p50": 0.8448682064889939,
+              "p95": 2.8119488388419036,
+              "p99": 4.287795768763904,
+              "max": 5.128506183423678
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.029291196604688464,
+              "p95": 0.08178565933049163,
+              "p99": 0.11646584404873245,
+              "max": 0.14709365151214834
+            },
+            "rotation_deg": {
+              "p50": 0.1899488105182925,
+              "p95": 0.5148440665810983,
+              "p99": 0.6918660324418896,
+              "max": 1.1463807175309515
+            }
+          }
+        },
+        "matched": 818,
+        "ape_rmse_m": 0.6503151133152886,
+        "hold": {
+          "matched": 818,
+          "ape_rmse_m": 0.6720816509231582
+        },
+        "confirmed": {
+          "matched": 818,
+          "ape_rmse_m": 0.650556686218249
+        }
+      },
+      "stereo_calls": 1031,
+      "sgbm_ms": 17.187813877182318,
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 17,
+      "peak_queue": 1,
+      "warm_s": 0.6029864440206438,
+      "seconds": 204.59806154109538,
+      "torch_peak_mib": 884,
+      "torch_reserved_mib": 1070,
+      "net_ms": 15.699906690606793,
+      "ba_ms": 19.752125040338672,
+      "path": "runs/finalpace/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true,
+        "profile_name": "fast"
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": true,
+      "stream_seconds": 389.9372459840961,
+      "first_result_s": 1.3955423890147358,
+      "after_trigger_ms": {
+        "p50": 133.43505398370326,
+        "p95": 206.59976861206815,
+        "p99": 215.60359062161288,
+        "max": 595.6349349580705
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.3220015219470305,
+      "delay_ms": {
+        "p50": 221.59990924410522,
+        "p95": 303.60745566431433,
+        "p99": 314.7303489292971,
+        "max": 1395.5891558434814
+      },
+      "queue_ms": {
+        "p50": 0.6997330347076058,
+        "p95": 1.1688255355693398,
+        "p99": 1.3136871554888785,
+        "max": 395.9426779765636
+      },
+      "last_delay_ms": 44.27622607909143,
+      "preview": {
+        "emitted": 3886,
+        "first_index": 14,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 299.9529838562012,
+          "p95": 399.95378255844116,
+          "p99": 400.03126859664917,
+          "max": 699.9988555908203
+        },
+        "delay_ms": {
+          "p50": 0.6221946096047759,
+          "p95": 1.065231452230364,
+          "p99": 1.1968105682171883,
+          "max": 8.562811650335789
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.1048529010528629,
+              "p95": 0.15857412230172993,
+              "p99": 0.20681559331685118,
+              "max": 0.5343466258887183
+            },
+            "rotation_deg": {
+              "p50": 2.271887958489045,
+              "p95": 8.525325332949132,
+              "p99": 15.255929439206296,
+              "max": 22.51409786888398
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.022433710007729812,
+              "p95": 0.07026269413902325,
+              "p99": 0.2152347445899711,
+              "max": 0.5619748294260036
+            },
+            "rotation_deg": {
+              "p50": 0.21934969993839953,
+              "p95": 0.6276147913858017,
+              "p99": 3.569315277129837,
+              "max": 13.024716687044679
+            }
+          }
+        },
+        "matched": 741,
+        "ape_rmse_m": 0.3205085500218976,
+        "hold": {
+          "matched": 741,
+          "ape_rmse_m": 0.3088460876031142
+        },
+        "confirmed": {
+          "matched": 741,
+          "ape_rmse_m": 0.31847915238580315
+        }
+      },
+      "stereo_calls": 3901,
+      "sgbm_ms": 14.897512233613107,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "peak_queue": 4,
+      "warm_s": 0.596436555031687,
+      "seconds": 396.24273339589126,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1062,
+      "net_ms": 18.43452033962911,
+      "ba_ms": 20.904424821969886,
+      "path": "runs/finalpace/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true,
+        "profile_name": "fast"
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": true,
+      "stream_seconds": 392.13483607699163,
+      "first_result_s": 1.3864181078970432,
+      "after_trigger_ms": {
+        "p50": 132.07917695399374,
+        "p95": 205.65270158695057,
+        "p99": 215.07334399735555,
+        "max": 586.3124071620405
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.2239874305734546,
+      "delay_ms": {
+        "p50": 219.7914207354188,
+        "p95": 295.89447638718406,
+        "p99": 313.68054853985086,
+        "max": 1386.456694919616
+      },
+      "queue_ms": {
+        "p50": 0.7004535291343927,
+        "p95": 1.2094853678718207,
+        "p99": 1.329379437956959,
+        "max": 386.4536553155631
+      },
+      "last_delay_ms": 42.94628999195993,
+      "preview": {
+        "emitted": 3908,
+        "first_index": 14,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 299.91674423217773,
+          "p95": 300.1515865325928,
+          "p99": 400.04371404647827,
+          "max": 699.9733448028564
+        },
+        "delay_ms": {
+          "p50": 0.6220751674845815,
+          "p95": 1.0932369157671928,
+          "p99": 1.1917731445282698,
+          "max": 8.812659420073032
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.10625556902975283,
+              "p95": 0.1468109885210953,
+              "p99": 0.16782405401406594,
+              "max": 0.21723750040145431
+            },
+            "rotation_deg": {
+              "p50": 2.1538675841875046,
+              "p95": 10.824945728559362,
+              "p99": 16.40145405657509,
+              "max": 23.525844974360243
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.019722272666547594,
+              "p95": 0.053265258610815325,
+              "p99": 0.07425627710734929,
+              "max": 0.16981057929458176
+            },
+            "rotation_deg": {
+              "p50": 0.20147854654763975,
+              "p95": 0.4789050082788557,
+              "p99": 0.6172104620007515,
+              "max": 0.9958655990944584
+            }
+          }
+        },
+        "matched": 1093,
+        "ape_rmse_m": 0.22181043445711626,
+        "hold": {
+          "matched": 1093,
+          "ape_rmse_m": 0.20359134810193194
+        },
+        "confirmed": {
+          "matched": 1093,
+          "ape_rmse_m": 0.2208584020856296
+        }
+      },
+      "stereo_calls": 3923,
+      "sgbm_ms": 14.575243774732154,
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 36,
+      "retained": 17,
+      "peak_queue": 4,
+      "warm_s": 0.5935325990431011,
+      "seconds": 398.24693097313866,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1062,
+      "net_ms": 18.374188314263236,
+      "ba_ms": 20.837412530405295,
+      "path": "runs/finalpace/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "pace": true,
+        "profile_name": "fast"
+      }
+    }
+  },
+  "pairprep": {
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": false,
+      "stream_seconds": 64.28149998793378,
+      "first_result_s": 1.717985138995573,
+      "after_trigger_ms": {
+        "p50": 187.48607847373933,
+        "p95": 265.95444040140137,
+        "p99": 284.5815775403753,
+        "max": 701.2451800983399
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.033534711360167,
+      "stream_fps": 17.454477574583816,
+      "stereo_calls": 1123,
+      "sgbm_ms": 44.648029525231394,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "fps": 16.28933865297359,
+      "seconds": 68.8794078079518,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 19.01668709318474,
+      "ba_ms": 20.74497502833379,
+      "path": "runs/pairprep/00winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": false,
+      "stream_seconds": 67.2228747708723,
+      "first_result_s": 1.7458526398986578,
+      "after_trigger_ms": {
+        "p50": 182.9330159816891,
+        "p95": 266.66464045410976,
+        "p99": 282.5296958349645,
+        "max": 731.2835277989507
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.43689513437361877,
+      "stream_fps": 17.851066383134818,
+      "stereo_calls": 1201,
+      "sgbm_ms": 44.22083354089409,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "fps": 16.87980477220068,
+      "seconds": 71.09086960391141,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 18.84082480391953,
+      "ba_ms": 21.09203872930569,
+      "path": "runs/pairprep/01summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2
+      }
+    },
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 59.229595995973796,
+      "first_result_s": 2.976559538859874,
+      "after_trigger_ms": {
+        "p50": 217.05043595284224,
+        "p95": 301.45627204328775,
+        "p99": 309.00333950296044,
+        "max": 313.6278009042144
+      },
+      "matched": 993,
+      "ape_rmse_m": 2.4379252029821004,
+      "stream_fps": 17.33930449348011,
+      "stereo_calls": 1028,
+      "sgbm_ms": 19.014783899146543,
+      "fresh_encoded": 1058,
+      "requested": 4112,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 16.402834049119885,
+      "seconds": 62.61113152303733,
+      "torch_peak_mib": 586,
+      "torch_reserved_mib": 1080,
+      "net_ms": 19.094856735454925,
+      "ba_ms": 20.72029924128992,
+      "path": "runs/pairprep/02m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2
+      }
+    },
+    "rosario": {
+      "frames": 1030,
+      "emitted": 1030,
+      "initial_omissions": 0,
+      "input_hz": 5.136293975930743,
+      "paced": false,
+      "stream_seconds": 53.396799464011565,
+      "first_result_s": 1.5611794949509203,
+      "after_trigger_ms": {
+        "p50": 186.37723405845463,
+        "p95": 251.98553504887968,
+        "p99": 270.28850648086535,
+        "max": 565.3300380799919
+      },
+      "matched": 828,
+      "ape_rmse_m": 0.649824204088215,
+      "stream_fps": 19.289545634550635,
+      "stereo_calls": 1031,
+      "sgbm_ms": 19.199649957732017,
+      "fresh_encoded": 1060,
+      "requested": 4120,
+      "bias_updates": 9,
+      "retained": 17,
+      "fps": 18.080262138970497,
+      "seconds": 56.96820057602599,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1080,
+      "net_ms": 16.52750941264687,
+      "ba_ms": 20.416585924284696,
+      "path": "runs/pairprep/03rosario",
+      "config": {
+        "ds": "rosario",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": false,
+      "stream_seconds": 226.21284851781093,
+      "first_result_s": 1.68017492396757,
+      "after_trigger_ms": {
+        "p50": 218.81801798008382,
+        "p95": 302.1712513756938,
+        "p99": 312.20491876592854,
+        "max": 743.0670380126685
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.3219989320964711,
+      "stream_fps": 17.24040002835176,
+      "stereo_calls": 3901,
+      "sgbm_ms": 16.99291972598682,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 16.809709224653922,
+      "seconds": 232.00877230404876,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.68173081959144,
+      "ba_ms": 20.722208695295148,
+      "path": "runs/pairprep/04park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2
+      }
+    },
+    "garden": {
+      "frames": 3922,
+      "emitted": 3922,
+      "initial_omissions": 0,
+      "input_hz": 10.000218031582026,
+      "paced": false,
+      "stream_seconds": 223.9421020851005,
+      "first_result_s": 1.6478916550986469,
+      "after_trigger_ms": {
+        "p50": 217.10092783905566,
+        "p95": 299.3387137772515,
+        "p99": 311.56644582748413,
+        "max": 723.2140710111707
+      },
+      "matched": 1098,
+      "ape_rmse_m": 0.22399039575337007,
+      "stream_fps": 17.51345532386579,
+      "stereo_calls": 3923,
+      "sgbm_ms": 18.024593444345427,
+      "fresh_encoded": 3952,
+      "requested": 15688,
+      "bias_updates": 36,
+      "retained": 17,
+      "fps": 17.091408503956202,
+      "seconds": 229.47201800788753,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1078,
+      "net_ms": 18.70123798345595,
+      "ba_ms": 20.531731440703737,
+      "path": "runs/pairprep/05garden",
+      "config": {
+        "ds": "garden",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2
+      }
+    }
+  },
+  "pairpace": {
+    "winter": {
+      "frames": 1122,
+      "emitted": 1122,
+      "initial_omissions": 0,
+      "input_hz": 9.343106827962254,
+      "paced": true,
+      "stream_seconds": 120.05520064290613,
+      "first_result_s": 1.4711542420554906,
+      "after_trigger_ms": {
+        "p50": 160.5810228502378,
+        "p95": 229.96614894364032,
+        "p99": 248.51247985614464,
+        "max": 671.2691159918904
+      },
+      "matched": 1118,
+      "ape_rmse_m": 1.0335098401403917,
+      "delay_ms": {
+        "p50": 222.30140608735383,
+        "p95": 346.90417817328125,
+        "p99": 530.4227828374109,
+        "max": 1471.3267809711397
+      },
+      "queue_ms": {
+        "p50": 0.690063345246017,
+        "p95": 1.0840758448466659,
+        "p99": 1.3774364162236448,
+        "max": 353.7018960341811
+      },
+      "last_delay_ms": 73.39073019102216,
+      "preview": {
+        "emitted": 1107,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 266.8108940124512,
+          "p95": 400.15807151794434,
+          "p99": 466.84381008148193,
+          "max": 733.7877750396729
+        },
+        "delay_ms": {
+          "p50": 0.6152682472020388,
+          "p95": 0.9681235766038299,
+          "p99": 1.1456202482804658,
+          "max": 1.808147644624114
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.25471843901450203,
+              "p95": 0.7113762383224111,
+              "p99": 0.8793646417843509,
+              "max": 1.102506157755244
+            },
+            "rotation_deg": {
+              "p50": 0.32036420051548303,
+              "p95": 3.1503237449011254,
+              "p99": 5.010004832520524,
+              "max": 12.168842380352148
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.014678272489254964,
+              "p95": 0.1575745781261364,
+              "p99": 0.33483688341210865,
+              "max": 0.6474454992418528
+            },
+            "rotation_deg": {
+              "p50": 0.1277609930886018,
+              "p95": 0.26535293660609327,
+              "p99": 0.3364451310918416,
+              "max": 0.5465448971468846
+            }
+          }
+        },
+        "matched": 1105,
+        "ape_rmse_m": 1.0420842045816965,
+        "hold": {
+          "matched": 1105,
+          "ape_rmse_m": 1.1377402670069454
+        },
+        "confirmed": {
+          "matched": 1105,
+          "ape_rmse_m": 1.038687447074595
+        }
+      },
+      "stereo_calls": 1123,
+      "sgbm_ms": 45.012758642189375,
+      "fresh_encoded": 1152,
+      "requested": 4488,
+      "bias_updates": 8,
+      "retained": 17,
+      "peak_queue": 4,
+      "warm_s": 0.5981923921499401,
+      "seconds": 125.26660351408646,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.497394102147435,
+      "ba_ms": 20.43589770170543,
+      "path": "runs/pairpace/00winter",
+      "config": {
+        "ds": "winter",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2,
+        "pace": true
+      }
+    },
+    "summer": {
+      "frames": 1200,
+      "emitted": 1200,
+      "initial_omissions": 0,
+      "input_hz": 9.991889486645853,
+      "paced": true,
+      "stream_seconds": 120.09894059295766,
+      "first_result_s": 1.5002456509973854,
+      "after_trigger_ms": {
+        "p50": 155.26086592581123,
+        "p95": 239.6313173812814,
+        "p99": 250.30121271731332,
+        "max": 700.1283129211515
+      },
+      "matched": 1196,
+      "ape_rmse_m": 0.4368688043856756,
+      "delay_ms": {
+        "p50": 219.6675764862448,
+        "p95": 311.8122489657252,
+        "p99": 506.9142613559955,
+        "max": 1500.30656484887
+      },
+      "queue_ms": {
+        "p50": 0.71503478102386,
+        "p95": 1.2790990993380542,
+        "p99": 1.7094886233098803,
+        "max": 380.8776205405593
+      },
+      "last_delay_ms": 101.27596813254058,
+      "preview": {
+        "emitted": 1185,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 266.7109966278076,
+          "p95": 400.00600814819336,
+          "p99": 400.1642322540283,
+          "max": 799.8499870300293
+        },
+        "delay_ms": {
+          "p50": 0.6411510985344648,
+          "p95": 1.060378039255738,
+          "p99": 1.3023676536977293,
+          "max": 1.6736488323658705
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.4639026069040448,
+              "p95": 0.6681252199988306,
+              "p99": 0.6909705796614823,
+              "max": 0.7584168079734729
+            },
+            "rotation_deg": {
+              "p50": 0.6846938802822704,
+              "p95": 3.0039725976816634,
+              "p99": 4.699065129989458,
+              "max": 5.898582025270516
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.017839663182786753,
+              "p95": 0.053095001665054944,
+              "p99": 0.09016826765424556,
+              "max": 0.27014117312733854
+            },
+            "rotation_deg": {
+              "p50": 0.09735084823225858,
+              "p95": 0.2565945570454061,
+              "p99": 0.37459098452760803,
+              "max": 0.5720857521476874
+            }
+          }
+        },
+        "matched": 1183,
+        "ape_rmse_m": 0.43869112608566607,
+        "hold": {
+          "matched": 1183,
+          "ape_rmse_m": 0.5657440725366221
+        },
+        "confirmed": {
+          "matched": 1183,
+          "ape_rmse_m": 0.4379615822496821
+        }
+      },
+      "stereo_calls": 1201,
+      "sgbm_ms": 43.290506227640435,
+      "fresh_encoded": 1230,
+      "requested": 4800,
+      "bias_updates": 10,
+      "retained": 17,
+      "peak_queue": 4,
+      "warm_s": 0.5952328271232545,
+      "seconds": 124.58854337898083,
+      "torch_peak_mib": 885,
+      "torch_reserved_mib": 1064,
+      "net_ms": 18.431034713285044,
+      "ba_ms": 20.45746316201985,
+      "path": "runs/pairpace/01summer",
+      "config": {
+        "ds": "summer",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2,
+        "pace": true
+      }
+    },
+    "park": {
+      "frames": 3900,
+      "emitted": 3900,
+      "initial_omissions": 0,
+      "input_hz": 10.000189977783185,
+      "paced": true,
+      "stream_seconds": 389.93584043206647,
+      "first_result_s": 1.4072421588934958,
+      "after_trigger_ms": {
+        "p50": 133.6063235066831,
+        "p95": 205.95255199586973,
+        "p99": 215.0774199259466,
+        "max": 607.2487609926611
+      },
+      "matched": 746,
+      "ape_rmse_m": 0.3219852434205993,
+      "delay_ms": {
+        "p50": 221.54065198265016,
+        "p95": 302.8931080480106,
+        "p99": 313.9679582114331,
+        "max": 1407.3324969504029
+      },
+      "queue_ms": {
+        "p50": 0.709722051396966,
+        "p95": 1.158018864225596,
+        "p99": 1.305237265769392,
+        "max": 307.51390382647514
+      },
+      "last_delay_ms": 42.91411815211177,
+      "preview": {
+        "emitted": 3885,
+        "first_index": 15,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 299.95226860046387,
+          "p95": 399.9526023864746,
+          "p99": 400.02758979797363,
+          "max": 699.9988555908203
+        },
+        "delay_ms": {
+          "p50": 0.6309589371085167,
+          "p95": 1.0444154031574724,
+          "p99": 1.1526649445295334,
+          "max": 7.989536738023162
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 0.1048440244795545,
+              "p95": 0.15857616384525566,
+              "p99": 0.2067451200281711,
+              "max": 0.5345171708556302
+            },
+            "rotation_deg": {
+              "p50": 2.2666639195658886,
+              "p95": 8.5602237398704,
+              "p99": 15.238858003046166,
+              "max": 22.51408360439848
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.02241646484469662,
+              "p95": 0.07039944981986103,
+              "p99": 0.2152852543983157,
+              "max": 0.5629475924502166
+            },
+            "rotation_deg": {
+              "p50": 0.21933392179692446,
+              "p95": 0.620943388976746,
+              "p99": 3.5695518210909545,
+              "max": 13.024728384497301
+            }
+          }
+        },
+        "matched": 741,
+        "ape_rmse_m": 0.32040291266741155,
+        "hold": {
+          "matched": 741,
+          "ape_rmse_m": 0.3088590029987671
+        },
+        "confirmed": {
+          "matched": 741,
+          "ape_rmse_m": 0.31846378563595273
+        }
+      },
+      "stereo_calls": 3901,
+      "sgbm_ms": 14.903943092824939,
+      "fresh_encoded": 3930,
+      "requested": 15600,
+      "bias_updates": 36,
+      "retained": 17,
+      "peak_queue": 4,
+      "warm_s": 0.6119510170537978,
+      "seconds": 396.39294899906963,
+      "torch_peak_mib": 903,
+      "torch_reserved_mib": 1062,
+      "net_ms": 18.445679395913313,
+      "ba_ms": 20.886887047762194,
+      "path": "runs/pairpace/02park",
+      "config": {
+        "ds": "park",
+        "n": 0,
+        "it": 3,
+        "p": 100,
+        "ba": 2,
+        "live": true,
+        "triton": true,
+        "single": true,
+        "window": 8,
+        "anchor": 14,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "fast",
+        "prefetch": 2,
+        "pace": true
+      }
+    }
+  },
+  "dualcheck": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": false,
+      "stream_seconds": 92.21381792100146,
+      "first_result_s": 4.108237468171865,
+      "after_trigger_ms": {
+        "p50": 205.15917311422527,
+        "p95": 290.1551550254226,
+        "p99": 297.23950586281717,
+        "max": 301.8057430163026
+      },
+      "matched": 993,
+      "ape_rmse_m": 1.2441954489254694,
+      "stream_fps": 11.137159518542214,
+      "stereo_calls": 1028,
+      "sgbm_ms": 18.550501653685178,
+      "fresh_encoded": 1098,
+      "requested": 12336,
+      "bias_updates": 8,
+      "retained": 21,
+      "fps": 10.727927139236707,
+      "seconds": 95.73144808597863,
+      "torch_peak_mib": 740,
+      "torch_reserved_mib": 1488,
+      "net_ms": 47.6812361481127,
+      "ba_ms": 18.791445764461795,
+      "path": "runs/dualcheck/00m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "bidirectional",
+        "pace": false
+      }
+    }
+  },
+  "dualcheck_paced": {
+    "m3ed": {
+      "frames": 1027,
+      "emitted": 993,
+      "initial_omissions": 34,
+      "input_hz": 8.333333333333332,
+      "paced": true,
+      "stream_seconds": 123.30467808106914,
+      "first_result_s": 4.245462730992585,
+      "after_trigger_ms": {
+        "p50": 199.43206990137696,
+        "p95": 276.87955065630376,
+        "p99": 284.1729557327927,
+        "max": 303.66443400271237
+      },
+      "matched": 993,
+      "ape_rmse_m": 1.2443606878516396,
+      "delay_ms": {
+        "p50": 301.111705834046,
+        "p95": 387.2933845501393,
+        "p99": 401.8061511218548,
+        "max": 424.4518030900508
+      },
+      "queue_ms": {
+        "p50": 0.7971110753715038,
+        "p95": 1.0365988826379178,
+        "p99": 87.42386871483195,
+        "max": 390.4087159316987
+      },
+      "last_delay_ms": 184.56449382938445,
+      "preview": {
+        "emitted": 989,
+        "first_index": 38,
+        "gaps_after_first": 0,
+        "horizon_ms": {
+          "p50": 359.99999999999943,
+          "p95": 480.00000000000045,
+          "p99": 480.000000000004,
+          "max": 480.000000000004
+        },
+        "delay_ms": {
+          "p50": 0.7261917926371098,
+          "p95": 0.9173692669719457,
+          "p99": 1.0684429202228785,
+          "max": 1.3603749684989452
+        },
+        "corrections": {
+          "hold": {
+            "position_m": {
+              "p50": 2.174398098335589,
+              "p95": 3.866961946966834,
+              "p99": 4.231335526079738,
+              "max": 5.081663306706033
+            },
+            "rotation_deg": {
+              "p50": 0.43511974435743594,
+              "p95": 2.990856405844097,
+              "p99": 5.801757549067399,
+              "max": 8.774762866162634
+            }
+          },
+          "prediction": {
+            "position_m": {
+              "p50": 0.07200621103619856,
+              "p95": 0.22184711767570475,
+              "p99": 0.4404598591871257,
+              "max": 1.555074822976643
+            },
+            "rotation_deg": {
+              "p50": 0.13446915180804364,
+              "p95": 0.2814217478709007,
+              "p99": 0.3931651446881134,
+              "max": 0.5253491699198685
+            }
+          }
+        },
+        "matched": 989,
+        "ape_rmse_m": 1.2557191735438546,
+        "hold": {
+          "matched": 989,
+          "ape_rmse_m": 1.8131461058717435
+        },
+        "confirmed": {
+          "matched": 989,
+          "ape_rmse_m": 1.2433243186339684
+        }
+      },
+      "stereo_calls": 1028,
+      "sgbm_ms": 17.93714292857981,
+      "fresh_encoded": 1098,
+      "requested": 12336,
+      "bias_updates": 8,
+      "retained": 21,
+      "peak_queue": 4,
+      "warm_s": 0.6186658970545977,
+      "seconds": 127.31803979096003,
+      "torch_peak_mib": 743,
+      "torch_reserved_mib": 1508,
+      "net_ms": 47.02163893142724,
+      "ba_ms": 19.211169315716063,
+      "path": "runs/dualcheck/01m3ed",
+      "config": {
+        "ds": "m3ed",
+        "n": 0,
+        "it": 4,
+        "p": 49,
+        "ba": 2,
+        "single": false,
+        "live": true,
+        "triton": true,
+        "window": 12,
+        "cli": true,
+        "stereo": true,
+        "profile_name": "bidirectional",
+        "pace": true
+      }
+    }
+  }
+}

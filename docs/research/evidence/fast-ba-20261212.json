@@ -1,0 +1,227 @@
+{
+  "cpu/summer8-4": {
+    "ds": "summer",
+    "workers": 4,
+    "it": "8",
+    "time_s": 28.476697955979034,
+    "rss_mib": 146.05859375,
+    "match": {
+      "traj_tum.txt": true,
+      "course.txt": true,
+      "packet.csv": true
+    }
+  },
+  "cpu/b-4": {
+    "group": "b",
+    "workers": 4,
+    "it": 4,
+    "time_s": 18.40501308790408,
+    "rss_mib": 138.1875,
+    "match": {
+      "traj_tum.txt": true,
+      "course.txt": true,
+      "packet.csv": true
+    }
+  },
+  "cpu/m3ed8-4": {
+    "ds": "m3ed",
+    "workers": 4,
+    "it": "8",
+    "time_s": 18.343714048853144,
+    "rss_mib": 138.01953125,
+    "match": {
+      "traj_tum.txt": true,
+      "course.txt": true,
+      "packet.csv": true
+    }
+  },
+  "cpu/m3ed8-1": {
+    "ds": "m3ed",
+    "workers": 1,
+    "it": "8",
+    "time_s": 30.230742844985798,
+    "rss_mib": 107.14453125,
+    "match": {
+      "traj_tum.txt": true,
+      "course.txt": true,
+      "packet.csv": true
+    }
+  },
+  "cpu/winter8-4": {
+    "ds": "winter",
+    "workers": 4,
+    "it": "8",
+    "time_s": 16.757442818954587,
+    "rss_mib": 153.66015625,
+    "match": {
+      "traj_tum.txt": true,
+      "course.txt": true,
+      "packet.csv": true
+    }
+  },
+  "cpu/a-4": {
+    "group": "a",
+    "workers": 4,
+    "it": 4,
+    "time_s": 19.289965639123693,
+    "rss_mib": 137.48828125,
+    "match": {
+      "traj_tum.txt": true,
+      "course.txt": true,
+      "packet.csv": true
+    }
+  },
+  "cpu/b-3": {
+    "group": "b",
+    "workers": 4,
+    "it": 3,
+    "time_s": 18.52217064402066,
+    "rss_mib": 136.875,
+    "match": {
+      "traj_tum.txt": true,
+      "course.txt": true,
+      "packet.csv": true
+    }
+  },
+  "c/m3ed4": {
+    "workers": 4,
+    "graph_incl_startup_s": 73.83585963514633,
+    "steps": 2058,
+    "between": 0,
+    "dataset": "m3ed",
+    "iters": 4,
+    "frames": 1027,
+    "ba_s": 52.321701776236296,
+    "graph_s": 70.45595049858093,
+    "translation_s": 11.189932544948533,
+    "joint_s": 17.59981479588896,
+    "total_s": 99.24569783941843,
+    "fps": 10.34805560702195,
+    "ape": [
+      15.703797769485655,
+      9.02558634899666,
+      1.3008885385401971,
+      1.3085554361626042
+    ],
+    "matched": 993,
+    "memory": 98.0107421875,
+    "gyro_steps": 1936,
+    "packets": 514
+  },
+  "a/m3ed4": {
+    "dataset": "m3ed",
+    "iters": 4,
+    "frames": 1027,
+    "ba_s": 119.85983902215958,
+    "graph_s": 138.1364607810974,
+    "translation_s": 12.493160028010607,
+    "joint_s": 32.132976142922416,
+    "total_s": 182.76259695203044,
+    "fps": 5.619311703420125,
+    "ape": [
+      15.582029395372071,
+      8.90997533644465,
+      1.3005220524215817,
+      1.3085554361626042
+    ],
+    "matched": 993,
+    "memory": 98.0107421875,
+    "steps": 4124,
+    "gyro_steps": 3868,
+    "packets": 514
+  },
+  "a/m3ed2": {
+    "dataset": "m3ed",
+    "iters": 2,
+    "frames": 1027,
+    "ba_s": 70.9468022279907,
+    "graph_s": 88.37139201164246,
+    "translation_s": 11.8396176379174,
+    "joint_s": 29.718888751929626,
+    "total_s": 129.92989840148948,
+    "fps": 7.904262318642949,
+    "ape": [
+      15.889428506540844,
+      9.084331595455197,
+      1.6360057241791333,
+      1.3085554361626042
+    ],
+    "matched": 993,
+    "memory": 96.931640625,
+    "steps": 2062,
+    "gyro_steps": 1934,
+    "packets": 514
+  },
+  "b/m3ed3": {
+    "steps": 1547,
+    "between": 0,
+    "dataset": "m3ed",
+    "iters": 3,
+    "frames": 1027,
+    "ba_s": 43.86284167668782,
+    "graph_s": 62.10190939903259,
+    "translation_s": 12.046918638981879,
+    "joint_s": 29.282005751039833,
+    "total_s": 103.4308337890543,
+    "fps": 9.929340820113195,
+    "ape": [
+      15.934180340775239,
+      9.212465593830885,
+      1.314891490920953,
+      1.3085554361626042
+    ],
+    "matched": 993,
+    "memory": 98.01025390625,
+    "gyro_steps": 1452,
+    "packets": 514
+  },
+  "b/m3ed4": {
+    "steps": 2058,
+    "between": 0,
+    "dataset": "m3ed",
+    "iters": 4,
+    "frames": 1027,
+    "ba_s": 54.317864805227146,
+    "graph_s": 73.1104052066803,
+    "translation_s": 12.143921816023067,
+    "joint_s": 30.441613300004974,
+    "total_s": 115.69594032270834,
+    "fps": 8.876715960261093,
+    "ape": [
+      15.703626651793885,
+      9.02539392166213,
+      1.3022746323530316,
+      1.3085554361626042
+    ],
+    "matched": 993,
+    "memory": 98.0107421875,
+    "gyro_steps": 1936,
+    "packets": 514
+  },
+  "base": {
+    "frames": 1027,
+    "wall_s": 237.88458108901978,
+    "t_ba_s": 219.27126190951094,
+    "ba_iters": 8,
+    "steps": 8248,
+    "translation_s": 14.172043538885191,
+    "joint_s": 30.230742844985798,
+    "final_ape_m": 1.3085554361626042,
+    "total_s": 282.28736747289076
+  },
+  "timing_notes": {
+    "ape_order": [
+      "native",
+      "translation",
+      "final",
+      "baseline_final"
+    ],
+    "graph_s": "run_stats wall_s excluding startup",
+    "total_s": "graph_s + two CPU CLI wall clocks",
+    "gpu": "RTX 5060 Ti",
+    "cpu": "Core i5-14400",
+    "input": "cached tracks and depth, M3ED car_forest_tree_tunnel, every third frame",
+    "control_wall_s": 102.62560697598383,
+    "control_fps": 10.007248972864403
+  }
+}

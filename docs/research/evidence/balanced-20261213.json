@@ -1,0 +1,2435 @@
+{
+  "draft": false,
+  "cases": {
+    "m3ed": {
+      "pairprep": {
+        "frames": 1027,
+        "emitted": 993,
+        "initial_omissions": 34,
+        "input_hz": 8.333333333333332,
+        "paced": false,
+        "stream_seconds": 59.229595995973796,
+        "first_result_s": 2.976559538859874,
+        "after_trigger_ms": {
+          "p50": 217.05043595284224,
+          "p95": 301.45627204328775,
+          "p99": 309.00333950296044,
+          "max": 313.6278009042144
+        },
+        "matched": 993,
+        "ape_rmse_m": 2.4379252029821004,
+        "stream_fps": 17.33930449348011,
+        "allocated_mib": 586.34375,
+        "reserved_mib": 1080.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1028,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 16.402834049119885,
+        "margin": 1.9683400858943865,
+        "slides": {
+          "count": 1071,
+          "historical": 1.200718309730304,
+          "ape": 2.0231563211142234,
+          "competitors": {
+            "LEAP-VO": 5.174493572387999,
+            "LEAP + CT3": 5.830860567293788,
+            "VINS-Fusion": 74.05165101248926,
+            "DynaVINS": 1445.89240504555,
+            "DBA-Fusion": 44.77993002548912,
+            "ORB-SLAM3": 72.47401395687163,
+            "MASt3R-Fusion": 111.5498352161558
+          },
+          "best": "LEAP-VO",
+          "factor": 2.5576340880759147
+        }
+      },
+      "finalpace": {
+        "frames": 1027,
+        "emitted": 993,
+        "initial_omissions": 34,
+        "input_hz": 8.333333333333332,
+        "paced": true,
+        "stream_seconds": 123.24444479192607,
+        "first_result_s": 4.1913388969842345,
+        "after_trigger_ms": {
+          "p50": 134.35743795707822,
+          "p95": 213.74677126295865,
+          "p99": 221.15099611692136,
+          "max": 225.95576290041208
+        },
+        "matched": 993,
+        "ape_rmse_m": 2.4376910043978697,
+        "delay_ms": {
+          "p50": 226.77385690622032,
+          "p95": 330.6178143247962,
+          "p99": 338.8243504334241,
+          "max": 346.75638005137444
+        },
+        "queue_ms": {
+          "p50": 0.8759999182075262,
+          "p95": 1.4799083117395637,
+          "p99": 1.8520085886120798,
+          "max": 382.7064468059689
+        },
+        "last_delay_ms": 124.43228694610298,
+        "preview": {
+          "emitted": 990,
+          "first_index": 37,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 240.0000000000091,
+            "p95": 359.99999999999943,
+            "p99": 360.00000000000733,
+            "max": 360.00000000001364
+          },
+          "delay_ms": {
+            "p50": 0.805089483037591,
+            "p95": 1.2914885417558248,
+            "p99": 1.55438901623711,
+            "max": 1.9957558251917362
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 2.0913420684811648,
+                "p95": 3.385603484867647,
+                "p99": 3.646379943823137,
+                "max": 3.851323892271738
+              },
+              "rotation_deg": {
+                "p50": 0.3979911618819675,
+                "p95": 2.7644978022124573,
+                "p99": 5.263899807964396,
+                "max": 8.908912023029776
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.12668407358074452,
+                "p95": 0.5160895913711688,
+                "p99": 0.751279600594522,
+                "max": 1.297397277045295
+              },
+              "rotation_deg": {
+                "p50": 0.0981959808503439,
+                "p95": 0.24933179037096517,
+                "p99": 0.3768624940955683,
+                "max": 0.7009708400373366
+              }
+            }
+          },
+          "matched": 990,
+          "ape_rmse_m": 2.40880847203633,
+          "hold": {
+            "matched": 990,
+            "ape_rmse_m": 2.618619871904077
+          },
+          "confirmed": {
+            "matched": 990,
+            "ape_rmse_m": 2.4152812552498575
+          }
+        },
+        "allocated_mib": 584.61572265625,
+        "reserved_mib": 1064.0,
+        "fifo": 4,
+        "prefetch": 1,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1028,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 1071,
+          "historical": 1.200718309730304,
+          "ape": 2.022928909580289,
+          "competitors": {
+            "LEAP-VO": 5.174493572387999,
+            "LEAP + CT3": 5.830860567293788,
+            "VINS-Fusion": 74.05165101248926,
+            "DynaVINS": 1445.89240504555,
+            "DBA-Fusion": 44.77993002548912,
+            "ORB-SLAM3": 72.47401395687163,
+            "MASt3R-Fusion": 111.5498352161558
+          },
+          "best": "LEAP-VO",
+          "factor": 2.5579216095446413
+        },
+        "ape_repeat_delta_m": 0.00023419858423068263
+      },
+      "anchor10": {
+        "frames": 1027,
+        "emitted": 993,
+        "initial_omissions": 34,
+        "input_hz": 8.333333333333332,
+        "paced": false,
+        "stream_seconds": 72.24001422803849,
+        "first_result_s": 3.442099521169439,
+        "after_trigger_ms": {
+          "p50": 267.47480407357216,
+          "p95": 352.1833316422999,
+          "p99": 361.45435460843146,
+          "max": 382.0352950133383
+        },
+        "matched": 993,
+        "ape_rmse_m": 2.3159030061732997,
+        "stream_fps": 14.216497753697713,
+        "allocated_mib": 719.88916015625,
+        "reserved_mib": 1260.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1028,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.565739804075992,
+        "margin": 1.6278887764891192,
+        "slides": {
+          "count": 1071,
+          "historical": 1.200718309730304,
+          "ape": 1.9908269768384308,
+          "competitors": {
+            "LEAP-VO": 5.174493572387999,
+            "LEAP + CT3": 5.830860567293788,
+            "VINS-Fusion": 74.05165101248926,
+            "DynaVINS": 1445.89240504555,
+            "DBA-Fusion": 44.77993002548912,
+            "ORB-SLAM3": 72.47401395687163,
+            "MASt3R-Fusion": 111.5498352161558
+          },
+          "best": "LEAP-VO",
+          "factor": 2.599167899867144
+        }
+      },
+      "balanced": {
+        "frames": 1027,
+        "emitted": 993,
+        "initial_omissions": 34,
+        "input_hz": 8.333333333333332,
+        "paced": false,
+        "stream_seconds": 72.61246418091469,
+        "first_result_s": 3.489360379986465,
+        "after_trigger_ms": {
+          "p50": 268.868254031986,
+          "p95": 355.7500152848661,
+          "p99": 361.70311788097024,
+          "max": 368.9370579086244
+        },
+        "matched": 993,
+        "ape_rmse_m": 2.086788191199832,
+        "stream_fps": 14.143577298812215,
+        "allocated_mib": 719.88916015625,
+        "reserved_mib": 1260.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1028,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.507005344843861,
+        "margin": 1.6208406413812635,
+        "slides": {
+          "count": 1071,
+          "historical": 1.200718309730304,
+          "ape": 1.914747428630089,
+          "competitors": {
+            "LEAP-VO": 5.174493572387999,
+            "LEAP + CT3": 5.830860567293788,
+            "VINS-Fusion": 74.05165101248926,
+            "DynaVINS": 1445.89240504555,
+            "DBA-Fusion": 44.77993002548912,
+            "ORB-SLAM3": 72.47401395687163,
+            "MASt3R-Fusion": 111.5498352161558
+          },
+          "best": "LEAP-VO",
+          "factor": 2.702441844295936
+        }
+      },
+      "balancedpace": {
+        "frames": 1027,
+        "emitted": 993,
+        "initial_omissions": 34,
+        "input_hz": 8.333333333333332,
+        "paced": true,
+        "stream_seconds": 123.27818907098845,
+        "first_result_s": 4.217965732095763,
+        "after_trigger_ms": {
+          "p50": 163.35628414526582,
+          "p95": 237.68438235856593,
+          "p99": 244.72614181227988,
+          "max": 258.45247600227594
+        },
+        "matched": 993,
+        "ape_rmse_m": 2.0868533730270102,
+        "delay_ms": {
+          "p50": 258.1393881700933,
+          "p95": 352.37550362944603,
+          "p99": 362.8763755131513,
+          "max": 379.52794996090233
+        },
+        "queue_ms": {
+          "p50": 0.8469880558550358,
+          "p95": 1.573839597404003,
+          "p99": 1.8354295892640953,
+          "max": 329.56415810622275
+        },
+        "last_delay_ms": 158.1137420143932,
+        "preview": {
+          "emitted": 989,
+          "first_index": 38,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 359.99999999999943,
+            "p95": 360.0000000000012,
+            "p99": 480.00000000000045,
+            "max": 480.000000000004
+          },
+          "delay_ms": {
+            "p50": 0.7660940755158663,
+            "p95": 1.2830623425543308,
+            "p99": 1.5093948785215616,
+            "max": 1.9878051243722439
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 2.1333776962551023,
+                "p95": 3.5155038992253727,
+                "p99": 3.987003090355102,
+                "max": 4.43012590158564
+              },
+              "rotation_deg": {
+                "p50": 0.41003031018124814,
+                "p95": 2.862370834417669,
+                "p99": 5.207544091820938,
+                "max": 8.893286845363825
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.13360198648212995,
+                "p95": 0.49435936542046205,
+                "p99": 0.7644679788200658,
+                "max": 1.0251716738582533
+              },
+              "rotation_deg": {
+                "p50": 0.10731530287302521,
+                "p95": 0.2596529607941576,
+                "p99": 0.39128326252256274,
+                "max": 0.5736774560745344
+              }
+            }
+          },
+          "matched": 989,
+          "ape_rmse_m": 2.1094438351861737,
+          "hold": {
+            "matched": 989,
+            "ape_rmse_m": 2.587918106059255
+          },
+          "confirmed": {
+            "matched": 989,
+            "ape_rmse_m": 2.079439321974446
+          }
+        },
+        "allocated_mib": 721.2724609375,
+        "reserved_mib": 1296.0,
+        "fifo": 3,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1028,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 1071,
+          "historical": 1.200718309730304,
+          "ape": 1.9147976861527272,
+          "competitors": {
+            "LEAP-VO": 5.174493572387999,
+            "LEAP + CT3": 5.830860567293788,
+            "VINS-Fusion": 74.05165101248926,
+            "DynaVINS": 1445.89240504555,
+            "DBA-Fusion": 44.77993002548912,
+            "ORB-SLAM3": 72.47401395687163,
+            "MASt3R-Fusion": 111.5498352161558
+          },
+          "best": "LEAP-VO",
+          "factor": 2.7023709135479255
+        },
+        "ape_repeat_delta_m": 6.518182717840659e-05
+      },
+      "ratio": 0.8560778906194801,
+      "feasible": true
+    },
+    "winter": {
+      "pairprep": {
+        "frames": 1122,
+        "emitted": 1122,
+        "initial_omissions": 0,
+        "input_hz": 9.343106827962254,
+        "paced": false,
+        "stream_seconds": 64.28149998793378,
+        "first_result_s": 1.717985138995573,
+        "after_trigger_ms": {
+          "p50": 187.48607847373933,
+          "p95": 265.95444040140137,
+          "p99": 284.5815775403753,
+          "max": 701.2451800983399
+        },
+        "matched": 1118,
+        "ape_rmse_m": 1.033534711360167,
+        "stream_fps": 17.454477574583816,
+        "allocated_mib": 885.3369140625,
+        "reserved_mib": 1080.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1123,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 16.28933865297359,
+        "margin": 1.7434606018013732,
+        "slides": {
+          "count": 448,
+          "historical": 0.9071739384730305,
+          "ape": 1.0483386363428298,
+          "competitors": {
+            "VINS-Fusion": 0.8927760049987701,
+            "DynaVINS": 239.36796205457608,
+            "DBA-Fusion": 0.34717011559159117,
+            "ORB-SLAM3": 1.086502681508306
+          },
+          "best": "DBA-Fusion",
+          "factor": 0.3311621870607647
+        }
+      },
+      "finalpace": {
+        "frames": 1122,
+        "emitted": 1122,
+        "initial_omissions": 0,
+        "input_hz": 9.343106827962254,
+        "paced": true,
+        "stream_seconds": 120.05495544499718,
+        "first_result_s": 1.4486312840599567,
+        "after_trigger_ms": {
+          "p50": 159.51652254443616,
+          "p95": 228.58684858074415,
+          "p99": 246.3625050499104,
+          "max": 648.4338499139994
+        },
+        "matched": 1118,
+        "ape_rmse_m": 1.033526476347014,
+        "delay_ms": {
+          "p50": 220.8094826200977,
+          "p95": 346.9505619257689,
+          "p99": 586.9272156362405,
+          "max": 1448.6843049526215
+        },
+        "queue_ms": {
+          "p50": 0.6852569058537483,
+          "p95": 1.101445173844695,
+          "p99": 139.83417408540765,
+          "max": 448.4535788651556
+        },
+        "last_delay_ms": 73.03913426585495,
+        "preview": {
+          "emitted": 1107,
+          "first_index": 15,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 266.8108940124512,
+            "p95": 400.1605272293091,
+            "p99": 466.88979148864746,
+            "max": 733.7877750396729
+          },
+          "delay_ms": {
+            "p50": 0.6118572782725096,
+            "p95": 1.0021282127127054,
+            "p99": 1.2418675515800746,
+            "max": 1.6177219804376364
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.2541836416971098,
+                "p95": 0.7113986602183227,
+                "p99": 0.8794171040080941,
+                "max": 1.1024781753214885
+              },
+              "rotation_deg": {
+                "p50": 0.3203809846120354,
+                "p95": 3.1202940395438925,
+                "p99": 5.010015223932675,
+                "max": 12.168814842564045
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.014629051894881168,
+                "p95": 0.157343754871929,
+                "p99": 0.33480765278912733,
+                "max": 0.6474235739615439
+              },
+              "rotation_deg": {
+                "p50": 0.12776686636783952,
+                "p95": 0.26704527527214866,
+                "p99": 0.35209073942215807,
+                "max": 0.5465448910159704
+              }
+            }
+          },
+          "matched": 1105,
+          "ape_rmse_m": 1.042124452319437,
+          "hold": {
+            "matched": 1105,
+            "ape_rmse_m": 1.1378739678001584
+          },
+          "confirmed": {
+            "matched": 1105,
+            "ape_rmse_m": 1.0387042867795293
+          }
+        },
+        "allocated_mib": 884.6982421875,
+        "reserved_mib": 1064.0,
+        "fifo": 5,
+        "prefetch": 1,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1123,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 448,
+          "historical": 0.9071739384730305,
+          "ape": 1.0483344407397073,
+          "competitors": {
+            "VINS-Fusion": 0.8927760049987701,
+            "DynaVINS": 239.36796205457608,
+            "DBA-Fusion": 0.34717011559159117,
+            "ORB-SLAM3": 1.086502681508306
+          },
+          "best": "DBA-Fusion",
+          "factor": 0.3311635124251256
+        },
+        "ape_repeat_delta_m": 8.23501315294628e-06
+      },
+      "anchor10": {
+        "frames": 1122,
+        "emitted": 1122,
+        "initial_omissions": 0,
+        "input_hz": 9.343106827962254,
+        "paced": false,
+        "stream_seconds": 79.2072849071119,
+        "first_result_s": 1.8301491029560566,
+        "after_trigger_ms": {
+          "p50": 240.62261905055493,
+          "p95": 317.1281642513351,
+          "p99": 346.3722757413052,
+          "max": 767.8589699789882
+        },
+        "matched": 1118,
+        "ape_rmse_m": 0.979194019266538,
+        "stream_fps": 14.165363720215808,
+        "allocated_mib": 1069.515625,
+        "reserved_mib": 1260.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1123,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.37868079031302,
+        "margin": 1.431930624005391,
+        "slides": {
+          "count": 448,
+          "historical": 0.9071739384730305,
+          "ape": 1.005641660651193,
+          "competitors": {
+            "VINS-Fusion": 0.8927760049987701,
+            "DynaVINS": 239.36796205457608,
+            "DBA-Fusion": 0.34717011559159117,
+            "ORB-SLAM3": 1.086502681508306
+          },
+          "best": "DBA-Fusion",
+          "factor": 0.34522248746813516
+        }
+      },
+      "balanced": {
+        "frames": 1122,
+        "emitted": 1122,
+        "initial_omissions": 0,
+        "input_hz": 9.343106827962254,
+        "paced": false,
+        "stream_seconds": 79.13842087308876,
+        "first_result_s": 1.8108466200064868,
+        "after_trigger_ms": {
+          "p50": 239.5739615894854,
+          "p95": 319.8202860890889,
+          "p99": 344.1796625335701,
+          "max": 786.9958519004285
+        },
+        "matched": 1118,
+        "ape_rmse_m": 0.8404218915879001,
+        "stream_fps": 14.17769002238885,
+        "allocated_mib": 1069.515625,
+        "reserved_mib": 1260.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1123,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.403440158487859,
+        "margin": 1.4345806384631878,
+        "slides": {
+          "count": 448,
+          "historical": 0.9071739384730305,
+          "ape": 0.8435579327648367,
+          "competitors": {
+            "VINS-Fusion": 0.8927760049987701,
+            "DynaVINS": 239.36796205457608,
+            "DBA-Fusion": 0.34717011559159117,
+            "ORB-SLAM3": 1.086502681508306
+          },
+          "best": "DBA-Fusion",
+          "factor": 0.4115545620603792
+        }
+      },
+      "balancedpace": {
+        "frames": 1122,
+        "emitted": 1122,
+        "initial_omissions": 0,
+        "input_hz": 9.343106827962254,
+        "paced": true,
+        "stream_seconds": 120.05898940307088,
+        "first_result_s": 1.523252267157659,
+        "after_trigger_ms": {
+          "p50": 187.6876074820757,
+          "p95": 262.668432854116,
+          "p99": 290.58452223194763,
+          "max": 723.4103158116341
+        },
+        "matched": 1118,
+        "ape_rmse_m": 0.840419376863609,
+        "delay_ms": {
+          "p50": 247.06830841023475,
+          "p95": 375.576895987615,
+          "p99": 659.7230075346282,
+          "max": 1523.5344611573964
+        },
+        "queue_ms": {
+          "p50": 0.6944341585040092,
+          "p95": 1.1060613556765022,
+          "p99": 57.3761789221316,
+          "max": 390.1121795643121
+        },
+        "last_delay_ms": 77.24420120939612,
+        "preview": {
+          "emitted": 1105,
+          "first_index": 15,
+          "gaps_after_first": 2,
+          "horizon_ms": {
+            "p50": 332.15880393981934,
+            "p95": 400.2929210662842,
+            "p99": 467.23154067993164,
+            "max": 733.7877750396729
+          },
+          "delay_ms": {
+            "p50": 0.6245728582143784,
+            "p95": 0.9705487638711927,
+            "p99": 1.1735784728080036,
+            "max": 57.51038435846567
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.2732816888275189,
+                "p95": 0.8164087982758464,
+                "p99": 0.9944354755683126,
+                "max": 1.2138183744751525
+              },
+              "rotation_deg": {
+                "p50": 0.3323742073510701,
+                "p95": 3.2702293362589017,
+                "p99": 5.680012387613267,
+                "max": 12.121386039514904
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.014336415446172979,
+                "p95": 0.163076515485195,
+                "p99": 0.4317647698454989,
+                "max": 0.8034364103355625
+              },
+              "rotation_deg": {
+                "p50": 0.14197899230634736,
+                "p95": 0.2710219349548377,
+                "p99": 0.33799145329067143,
+                "max": 0.5607995197297563
+              }
+            }
+          },
+          "matched": 1103,
+          "ape_rmse_m": 0.8481630073577164,
+          "hold": {
+            "matched": 1103,
+            "ape_rmse_m": 0.9506342454317489
+          },
+          "confirmed": {
+            "matched": 1103,
+            "ape_rmse_m": 0.8440669715824344
+          }
+        },
+        "allocated_mib": 1069.6875,
+        "reserved_mib": 1296.0,
+        "fifo": 4,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1123,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 448,
+          "historical": 0.9071739384730305,
+          "ape": 0.8435512417659146,
+          "competitors": {
+            "VINS-Fusion": 0.8927760049987701,
+            "DynaVINS": 239.36796205457608,
+            "DBA-Fusion": 0.34717011559159117,
+            "ORB-SLAM3": 1.086502681508306
+          },
+          "best": "DBA-Fusion",
+          "factor": 0.4115578264870018
+        },
+        "ape_repeat_delta_m": 2.5147242911360834e-06
+      },
+      "ratio": 0.8131570850841291,
+      "feasible": true
+    },
+    "summer": {
+      "pairprep": {
+        "frames": 1200,
+        "emitted": 1200,
+        "initial_omissions": 0,
+        "input_hz": 9.991889486645853,
+        "paced": false,
+        "stream_seconds": 67.2228747708723,
+        "first_result_s": 1.7458526398986578,
+        "after_trigger_ms": {
+          "p50": 182.9330159816891,
+          "p95": 266.66464045410976,
+          "p99": 282.5296958349645,
+          "max": 731.2835277989507
+        },
+        "matched": 1196,
+        "ape_rmse_m": 0.43689513437361877,
+        "stream_fps": 17.851066383134818,
+        "allocated_mib": 885.3369140625,
+        "reserved_mib": 1080.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1201,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 16.87980477220068,
+        "margin": 1.689350627302325,
+        "slides": {
+          "count": 1153,
+          "historical": 0.3465084927071696,
+          "ape": 0.42889040088260655,
+          "competitors": {
+            "VINS-Fusion": 1.7766602979581285,
+            "DynaVINS": 187.0143886614606,
+            "DBA-Fusion": 0.9465485286910769,
+            "ORB-SLAM3": 7.063222805566792
+          },
+          "best": "DBA-Fusion",
+          "factor": 2.206970654375081
+        }
+      },
+      "finalpace": {
+        "frames": 1200,
+        "emitted": 1200,
+        "initial_omissions": 0,
+        "input_hz": 9.991889486645853,
+        "paced": true,
+        "stream_seconds": 120.09459930099547,
+        "first_result_s": 1.5061588389798999,
+        "after_trigger_ms": {
+          "p50": 156.20156400837004,
+          "p95": 239.8565973737277,
+          "p99": 250.68555932026356,
+          "max": 706.090223044157
+        },
+        "matched": 1196,
+        "ape_rmse_m": 0.4368763952350912,
+        "delay_ms": {
+          "p50": 220.834220177494,
+          "p95": 323.7764845369383,
+          "p99": 604.2697709449562,
+          "max": 1506.222624098882
+        },
+        "queue_ms": {
+          "p50": 0.6943712942302227,
+          "p95": 1.339478965383023,
+          "p99": 170.7578000240025,
+          "max": 506.1017437838018
+        },
+        "last_delay_ms": 96.9418752938509,
+        "preview": {
+          "emitted": 1185,
+          "first_index": 15,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 266.7238712310791,
+            "p95": 400.0089168548584,
+            "p99": 400.18701553344727,
+            "max": 799.8499870300293
+          },
+          "delay_ms": {
+            "p50": 0.6274404004216194,
+            "p95": 0.9038269054144621,
+            "p99": 1.2625066749751588,
+            "max": 1.5112815890461206
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.46424635715803647,
+                "p95": 0.6681325722610554,
+                "p99": 0.6909479961672138,
+                "max": 0.758421227298642
+              },
+              "rotation_deg": {
+                "p50": 0.6846724266338508,
+                "p95": 3.0039967772367198,
+                "p99": 4.699037434129138,
+                "max": 5.898788513002481
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.017886020104628215,
+                "p95": 0.05358557662600288,
+                "p99": 0.09565167908109734,
+                "max": 0.5339928185368532
+              },
+              "rotation_deg": {
+                "p50": 0.09735051872890327,
+                "p95": 0.2639109918164136,
+                "p99": 0.3904372394642905,
+                "max": 0.5720858307152495
+              }
+            }
+          },
+          "matched": 1183,
+          "ape_rmse_m": 0.4385042048664517,
+          "hold": {
+            "matched": 1183,
+            "ape_rmse_m": 0.565646243132526
+          },
+          "confirmed": {
+            "matched": 1183,
+            "ape_rmse_m": 0.4379699471612163
+          }
+        },
+        "allocated_mib": 884.6982421875,
+        "reserved_mib": 1064.0,
+        "fifo": 5,
+        "prefetch": 1,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1201,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 1153,
+          "historical": 0.3465084927071696,
+          "ape": 0.42887470869820066,
+          "competitors": {
+            "VINS-Fusion": 1.7766602979581285,
+            "DynaVINS": 187.0143886614606,
+            "DBA-Fusion": 0.9465485286910769,
+            "ORB-SLAM3": 7.063222805566792
+          },
+          "best": "DBA-Fusion",
+          "factor": 2.207051405675599
+        },
+        "ape_repeat_delta_m": 1.8739138527568144e-05
+      },
+      "anchor10": {
+        "frames": 1200,
+        "emitted": 1200,
+        "initial_omissions": 0,
+        "input_hz": 9.991889486645853,
+        "paced": false,
+        "stream_seconds": 82.4978389418684,
+        "first_result_s": 1.69028862984851,
+        "after_trigger_ms": {
+          "p50": 233.32400794606656,
+          "p95": 320.18260516924784,
+          "p99": 331.19918445823714,
+          "max": 651.0006710886955
+        },
+        "matched": 1196,
+        "ape_rmse_m": 0.4437002156320044,
+        "stream_fps": 14.545835568439227,
+        "allocated_mib": 1072.650390625,
+        "reserved_mib": 1260.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1201,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.89502462346108,
+        "margin": 1.3906303349363263,
+        "slides": {
+          "count": 1153,
+          "historical": 0.3465084927071696,
+          "ape": 0.4348851872045536,
+          "competitors": {
+            "VINS-Fusion": 1.7766602979581285,
+            "DynaVINS": 187.0143886614606,
+            "DBA-Fusion": 0.9465485286910769,
+            "ORB-SLAM3": 7.063222805566792
+          },
+          "best": "DBA-Fusion",
+          "factor": 2.1765481017541672
+        }
+      },
+      "balanced": {
+        "frames": 1200,
+        "emitted": 1200,
+        "initial_omissions": 0,
+        "input_hz": 9.991889486645853,
+        "paced": false,
+        "stream_seconds": 82.58183674886823,
+        "first_result_s": 1.6735025278758258,
+        "after_trigger_ms": {
+          "p50": 232.11856349371374,
+          "p95": 318.74062818242237,
+          "p99": 341.5852268226445,
+          "max": 647.796151926741
+        },
+        "matched": 1196,
+        "ape_rmse_m": 0.3155358431303837,
+        "stream_fps": 14.531040326085334,
+        "allocated_mib": 1072.650390625,
+        "reserved_mib": 1260.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1201,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.880563069474123,
+        "margin": 1.389183005679304,
+        "slides": {
+          "count": 1153,
+          "historical": 0.3465084927071696,
+          "ape": 0.31158243034398786,
+          "competitors": {
+            "VINS-Fusion": 1.7766602979581285,
+            "DynaVINS": 187.0143886614606,
+            "DBA-Fusion": 0.9465485286910769,
+            "ORB-SLAM3": 7.063222805566792
+          },
+          "best": "DBA-Fusion",
+          "factor": 3.037875170451956
+        }
+      },
+      "balancedpace": {
+        "frames": 1200,
+        "emitted": 1200,
+        "initial_omissions": 0,
+        "input_hz": 9.991889486645853,
+        "paced": true,
+        "stream_seconds": 120.12175690685399,
+        "first_result_s": 1.38203639886342,
+        "after_trigger_ms": {
+          "p50": 182.58214846719056,
+          "p95": 267.1083968365565,
+          "p99": 285.81079358700663,
+          "max": 581.8673621397465
+        },
+        "matched": 1196,
+        "ape_rmse_m": 0.31557107060594514,
+        "delay_ms": {
+          "p50": 245.74067536741495,
+          "p95": 338.9422722859308,
+          "p99": 465.1210914389224,
+          "max": 1382.102721836418
+        },
+        "queue_ms": {
+          "p50": 0.6838561967015266,
+          "p95": 0.8757854579016565,
+          "p99": 1.484286682680247,
+          "max": 248.79384436644614
+        },
+        "last_delay_ms": 124.06056094914675,
+        "preview": {
+          "emitted": 1186,
+          "first_index": 14,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 266.7347192764282,
+            "p95": 400.0089168548584,
+            "p99": 400.1933455467224,
+            "max": 600.0139713287354
+          },
+          "delay_ms": {
+            "p50": 0.6125749787315726,
+            "p95": 0.739281764253974,
+            "p99": 1.0563423391431572,
+            "max": 1.8024505116045475
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.4667622265458001,
+                "p95": 0.6777073422468072,
+                "p99": 0.6990844466259777,
+                "max": 0.837100029752435
+              },
+              "rotation_deg": {
+                "p50": 0.6832821620290352,
+                "p95": 3.021547968320738,
+                "p99": 4.723400553954427,
+                "max": 5.857120092461418
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.018131902979866346,
+                "p95": 0.051911867361556674,
+                "p99": 0.09607948990351257,
+                "max": 0.2828129077427837
+              },
+              "rotation_deg": {
+                "p50": 0.11249830047091797,
+                "p95": 0.2884489269718673,
+                "p99": 0.3775780185656227,
+                "max": 0.5959754768279272
+              }
+            }
+          },
+          "matched": 1184,
+          "ape_rmse_m": 0.31706295808076607,
+          "hold": {
+            "matched": 1184,
+            "ape_rmse_m": 0.45789984810030737
+          },
+          "confirmed": {
+            "matched": 1184,
+            "ape_rmse_m": 0.3157451008256735
+          }
+        },
+        "allocated_mib": 1072.0859375,
+        "reserved_mib": 1296.0,
+        "fifo": 3,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1201,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 1153,
+          "historical": 0.3465084927071696,
+          "ape": 0.31162185073895354,
+          "competitors": {
+            "VINS-Fusion": 1.7766602979581285,
+            "DynaVINS": 187.0143886614606,
+            "DBA-Fusion": 0.9465485286910769,
+            "ORB-SLAM3": 7.063222805566792
+          },
+          "best": "DBA-Fusion",
+          "factor": 3.0374908769924582
+        },
+        "ape_repeat_delta_m": 3.522747556145012e-05
+      },
+      "ratio": 0.7223349076484907,
+      "feasible": true
+    },
+    "rosario": {
+      "pairprep": {
+        "frames": 1030,
+        "emitted": 1030,
+        "initial_omissions": 0,
+        "input_hz": 5.136293975930743,
+        "paced": false,
+        "stream_seconds": 53.396799464011565,
+        "first_result_s": 1.5611794949509203,
+        "after_trigger_ms": {
+          "p50": 186.37723405845463,
+          "p95": 251.98553504887968,
+          "p99": 270.28850648086535,
+          "max": 565.3300380799919
+        },
+        "matched": 828,
+        "ape_rmse_m": 0.649824204088215,
+        "stream_fps": 19.289545634550635,
+        "allocated_mib": 885.02197265625,
+        "reserved_mib": 1080.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1031,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 18.080262138970497,
+        "margin": 3.5200987762181564,
+        "slides": {
+          "count": 558,
+          "historical": 0.4749187601258226,
+          "ape": 0.46542279267376796,
+          "competitors": {
+            "LEAP-VO": 6.108312224103626,
+            "LEAP + CT3": 5.460977347450904,
+            "VINS-Fusion": 1838.8247270472368,
+            "DynaVINS": 321.97772909018954,
+            "DBA-Fusion": 11.18254845834052,
+            "ORB-SLAM3": 69.13060371020968,
+            "MASt3R-Fusion": 31.401695206809677
+          },
+          "best": "LEAP + CT3",
+          "factor": 11.733368957026359
+        }
+      },
+      "finalpace": {
+        "frames": 1030,
+        "emitted": 1030,
+        "initial_omissions": 0,
+        "input_hz": 5.136293975930743,
+        "paced": true,
+        "stream_seconds": 200.38244809606113,
+        "first_result_s": 1.9156917240470648,
+        "after_trigger_ms": {
+          "p50": 124.21644944697618,
+          "p95": 180.28533747419715,
+          "p99": 188.72105838265273,
+          "max": 355.80750298686326
+        },
+        "matched": 828,
+        "ape_rmse_m": 0.6498085537565241,
+        "delay_ms": {
+          "p50": 306.66687909979373,
+          "p95": 371.63254651241004,
+          "p99": 382.61892888695,
+          "max": 1915.752129862085
+        },
+        "queue_ms": {
+          "p50": 0.8884447161108255,
+          "p95": 1.227674400433898,
+          "p99": 1.2926283944398167,
+          "max": 55.2826935891062
+        },
+        "last_delay_ms": 43.0032757576555,
+        "preview": {
+          "emitted": 1020,
+          "first_index": 10,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 291.4998531341553,
+            "p95": 390.0001049041748,
+            "p99": 391.8100190162658,
+            "max": 397.0000743865967
+          },
+          "delay_ms": {
+            "p50": 0.814370228908956,
+            "p95": 1.1331025161780417,
+            "p99": 1.188037814572453,
+            "max": 1.255848677828908
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.2354916368432899,
+                "p95": 0.5278410624974994,
+                "p99": 0.5758164263875216,
+                "max": 0.6086266260373179
+              },
+              "rotation_deg": {
+                "p50": 0.8448682064889939,
+                "p95": 2.8119488388419036,
+                "p99": 4.287795768763904,
+                "max": 5.128506183423678
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.029291196604688464,
+                "p95": 0.08178565933049163,
+                "p99": 0.11646584404873245,
+                "max": 0.14709365151214834
+              },
+              "rotation_deg": {
+                "p50": 0.1899488105182925,
+                "p95": 0.5148440665810983,
+                "p99": 0.6918660324418896,
+                "max": 1.1463807175309515
+              }
+            }
+          },
+          "matched": 818,
+          "ape_rmse_m": 0.6503151133152886,
+          "hold": {
+            "matched": 818,
+            "ape_rmse_m": 0.6720816509231582
+          },
+          "confirmed": {
+            "matched": 818,
+            "ape_rmse_m": 0.650556686218249
+          }
+        },
+        "allocated_mib": 884.15478515625,
+        "reserved_mib": 1070.0,
+        "fifo": 1,
+        "prefetch": 1,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1031,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 558,
+          "historical": 0.4749187601258226,
+          "ape": 0.46541706556052803,
+          "competitors": {
+            "LEAP-VO": 6.108312224103626,
+            "LEAP + CT3": 5.460977347450904,
+            "VINS-Fusion": 1838.8247270472368,
+            "DynaVINS": 321.97772909018954,
+            "DBA-Fusion": 11.18254845834052,
+            "ORB-SLAM3": 69.13060371020968,
+            "MASt3R-Fusion": 31.401695206809677
+          },
+          "best": "LEAP + CT3",
+          "factor": 11.733513340070461
+        },
+        "ape_repeat_delta_m": 1.565033169081964e-05
+      },
+      "anchor10": {
+        "frames": 1030,
+        "emitted": 1030,
+        "initial_omissions": 0,
+        "input_hz": 5.136293975930743,
+        "paced": false,
+        "stream_seconds": 64.5520839060191,
+        "first_result_s": 1.7240333640947938,
+        "after_trigger_ms": {
+          "p50": 231.3069630181417,
+          "p95": 300.692654249724,
+          "p99": 323.73325972817855,
+          "max": 760.4116951115429
+        },
+        "matched": 828,
+        "ape_rmse_m": 0.6591167933398497,
+        "stream_fps": 15.95610765253635,
+        "allocated_mib": 1069.0107421875,
+        "reserved_mib": 1254.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 1031,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 15.104974298658895,
+        "margin": 2.940831340542913,
+        "slides": {
+          "count": 558,
+          "historical": 0.4749187601258226,
+          "ape": 0.48093051433982337,
+          "competitors": {
+            "LEAP-VO": 6.108312224103626,
+            "LEAP + CT3": 5.460977347450904,
+            "VINS-Fusion": 1838.8247270472368,
+            "DynaVINS": 321.97772909018954,
+            "DBA-Fusion": 11.18254845834052,
+            "ORB-SLAM3": 69.13060371020968,
+            "MASt3R-Fusion": 31.401695206809677
+          },
+          "best": "LEAP + CT3",
+          "factor": 11.355023614892113
+        }
+      },
+      "balanced": {
+        "frames": 1030,
+        "emitted": 1030,
+        "initial_omissions": 0,
+        "input_hz": 5.136293975930743,
+        "paced": false,
+        "stream_seconds": 64.51277006906457,
+        "first_result_s": 1.6519600781612098,
+        "after_trigger_ms": {
+          "p50": 231.96983709931374,
+          "p95": 301.1674493434839,
+          "p99": 315.1572740310803,
+          "max": 692.4442269373685
+        },
+        "matched": 828,
+        "ape_rmse_m": 0.5863932907535012,
+        "stream_fps": 15.965831243912278,
+        "allocated_mib": 1069.0107421875,
+        "reserved_mib": 1254.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1031,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 15.10160146410549,
+        "margin": 2.940174673582414,
+        "slides": {
+          "count": 558,
+          "historical": 0.4749187601258226,
+          "ape": 0.36459284766446454,
+          "competitors": {
+            "LEAP-VO": 6.108312224103626,
+            "LEAP + CT3": 5.460977347450904,
+            "VINS-Fusion": 1838.8247270472368,
+            "DynaVINS": 321.97772909018954,
+            "DBA-Fusion": 11.18254845834052,
+            "ORB-SLAM3": 69.13060371020968,
+            "MASt3R-Fusion": 31.401695206809677
+          },
+          "best": "LEAP + CT3",
+          "factor": 14.978289844228243
+        }
+      },
+      "balancedpace": {
+        "frames": 1030,
+        "emitted": 1030,
+        "initial_omissions": 0,
+        "input_hz": 5.136293975930743,
+        "paced": true,
+        "stream_seconds": 200.38478315295652,
+        "first_result_s": 2.0263919869903475,
+        "after_trigger_ms": {
+          "p50": 148.08167156297714,
+          "p95": 205.25832024868578,
+          "p99": 224.16841457597914,
+          "max": 466.180007904768
+        },
+        "matched": 828,
+        "ape_rmse_m": 0.5863304540993196,
+        "delay_ms": {
+          "p50": 327.8234589379281,
+          "p95": 396.71045569702983,
+          "p99": 418.20587720489135,
+          "max": 2026.4530018903315
+        },
+        "queue_ms": {
+          "p50": 0.8533104555681348,
+          "p95": 1.2580839567817748,
+          "p99": 1.3379951869137585,
+          "max": 1.7844252288341522
+        },
+        "last_delay_ms": 45.4163858667016,
+        "preview": {
+          "emitted": 1019,
+          "first_index": 11,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 388.99993896484375,
+            "p95": 583.9998722076416,
+            "p99": 584.9997997283936,
+            "max": 588.0000591278076
+          },
+          "delay_ms": {
+            "p50": 0.7861468475311995,
+            "p95": 1.1470728321000934,
+            "p99": 1.2377361487597223,
+            "max": 1.7172861844301224
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.25247827960595665,
+                "p95": 0.6375602540136903,
+                "p99": 0.8051912855753927,
+                "max": 0.9178537425834454
+              },
+              "rotation_deg": {
+                "p50": 0.8707370667074664,
+                "p95": 2.9485059654744026,
+                "p99": 4.3769141732978385,
+                "max": 7.4602166916209525
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.032424896452838206,
+                "p95": 0.09552540953070979,
+                "p99": 0.13312598336268608,
+                "max": 0.17471610423101422
+              },
+              "rotation_deg": {
+                "p50": 0.20395396278014782,
+                "p95": 0.5681525382676239,
+                "p99": 0.8213163793020889,
+                "max": 1.217495540993178
+              }
+            }
+          },
+          "matched": 818,
+          "ape_rmse_m": 0.5901501483330533,
+          "hold": {
+            "matched": 818,
+            "ape_rmse_m": 0.6874569502456239
+          },
+          "confirmed": {
+            "matched": 818,
+            "ape_rmse_m": 0.5892032612427617
+          }
+        },
+        "allocated_mib": 1069.0107421875,
+        "reserved_mib": 1296.0,
+        "fifo": 1,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 1031,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 558,
+          "historical": 0.4749187601258226,
+          "ape": 0.36452880611689326,
+          "competitors": {
+            "LEAP-VO": 6.108312224103626,
+            "LEAP + CT3": 5.460977347450904,
+            "VINS-Fusion": 1838.8247270472368,
+            "DynaVINS": 321.97772909018954,
+            "DBA-Fusion": 11.18254845834052,
+            "ORB-SLAM3": 69.13060371020968,
+            "MASt3R-Fusion": 31.401695206809677
+          },
+          "best": "LEAP + CT3",
+          "factor": 14.980921276492305
+        },
+        "ape_repeat_delta_m": 6.283665418160833e-05
+      },
+      "ratio": 0.9023126130146495,
+      "feasible": true
+    },
+    "park": {
+      "pairprep": {
+        "frames": 3900,
+        "emitted": 3900,
+        "initial_omissions": 0,
+        "input_hz": 10.000189977783185,
+        "paced": false,
+        "stream_seconds": 226.21284851781093,
+        "first_result_s": 1.68017492396757,
+        "after_trigger_ms": {
+          "p50": 218.81801798008382,
+          "p95": 302.1712513756938,
+          "p99": 312.20491876592854,
+          "max": 743.0670380126685
+        },
+        "matched": 746,
+        "ape_rmse_m": 0.3219989320964711,
+        "stream_fps": 17.24040002835176,
+        "allocated_mib": 903.17333984375,
+        "reserved_mib": 1078.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 3901,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 16.809709224653922,
+        "margin": 1.6809389883591244,
+        "slides": {
+          "count": 625,
+          "historical": 0.2426342059986961,
+          "ape": 0.2793923747615155,
+          "competitors": {
+            "LEAP-VO": 1.4032918471987805,
+            "LEAP + CT3": 1.233244530496511,
+            "VINS-Fusion": 1.92777008814684,
+            "DynaVINS": 6927.900768697045,
+            "DBA-Fusion": 3.1941045577889318,
+            "ORB-SLAM3": 1.542289926771048,
+            "MASt3R-Fusion": 7.428772560474626
+          },
+          "best": "LEAP + CT3",
+          "factor": 4.414023580812422
+        }
+      },
+      "finalpace": {
+        "frames": 3900,
+        "emitted": 3900,
+        "initial_omissions": 0,
+        "input_hz": 10.000189977783185,
+        "paced": true,
+        "stream_seconds": 389.9372459840961,
+        "first_result_s": 1.3955423890147358,
+        "after_trigger_ms": {
+          "p50": 133.43505398370326,
+          "p95": 206.59976861206815,
+          "p99": 215.60359062161288,
+          "max": 595.6349349580705
+        },
+        "matched": 746,
+        "ape_rmse_m": 0.3220015219470305,
+        "delay_ms": {
+          "p50": 221.59990924410522,
+          "p95": 303.60745566431433,
+          "p99": 314.7303489292971,
+          "max": 1395.5891558434814
+        },
+        "queue_ms": {
+          "p50": 0.6997330347076058,
+          "p95": 1.1688255355693398,
+          "p99": 1.3136871554888785,
+          "max": 395.9426779765636
+        },
+        "last_delay_ms": 44.27622607909143,
+        "preview": {
+          "emitted": 3886,
+          "first_index": 14,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 299.9529838562012,
+            "p95": 399.95378255844116,
+            "p99": 400.03126859664917,
+            "max": 699.9988555908203
+          },
+          "delay_ms": {
+            "p50": 0.6221946096047759,
+            "p95": 1.065231452230364,
+            "p99": 1.1968105682171883,
+            "max": 8.562811650335789
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.1048529010528629,
+                "p95": 0.15857412230172993,
+                "p99": 0.20681559331685118,
+                "max": 0.5343466258887183
+              },
+              "rotation_deg": {
+                "p50": 2.271887958489045,
+                "p95": 8.525325332949132,
+                "p99": 15.255929439206296,
+                "max": 22.51409786888398
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.022433710007729812,
+                "p95": 0.07026269413902325,
+                "p99": 0.2152347445899711,
+                "max": 0.5619748294260036
+              },
+              "rotation_deg": {
+                "p50": 0.21934969993839953,
+                "p95": 0.6276147913858017,
+                "p99": 3.569315277129837,
+                "max": 13.024716687044679
+              }
+            }
+          },
+          "matched": 741,
+          "ape_rmse_m": 0.3205085500218976,
+          "hold": {
+            "matched": 741,
+            "ape_rmse_m": 0.3088460876031142
+          },
+          "confirmed": {
+            "matched": 741,
+            "ape_rmse_m": 0.31847915238580315
+          }
+        },
+        "allocated_mib": 903.3916015625,
+        "reserved_mib": 1062.0,
+        "fifo": 4,
+        "prefetch": 1,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 3901,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 625,
+          "historical": 0.2426342059986961,
+          "ape": 0.27939447807229745,
+          "competitors": {
+            "LEAP-VO": 1.4032918471987805,
+            "LEAP + CT3": 1.233244530496511,
+            "VINS-Fusion": 1.92777008814684,
+            "DynaVINS": 6927.900768697045,
+            "DBA-Fusion": 3.1941045577889318,
+            "ORB-SLAM3": 1.542289926771048,
+            "MASt3R-Fusion": 7.428772560474626
+          },
+          "best": "LEAP + CT3",
+          "factor": 4.413990351582362
+        },
+        "ape_repeat_delta_m": 2.589850559397977e-06
+      },
+      "anchor10": {
+        "frames": 3900,
+        "emitted": 3900,
+        "initial_omissions": 0,
+        "input_hz": 10.000189977783185,
+        "paced": false,
+        "stream_seconds": 279.2578711521346,
+        "first_result_s": 1.7505227460060269,
+        "after_trigger_ms": {
+          "p50": 272.69128209445626,
+          "p95": 357.98771005356684,
+          "p99": 370.8993546292184,
+          "max": 769.5358011405915
+        },
+        "matched": 746,
+        "ape_rmse_m": 0.3104253269021647,
+        "stream_fps": 13.965586659777088,
+        "allocated_mib": 1090.556640625,
+        "reserved_mib": 1314.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 3901,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.677424590444533,
+        "margin": 1.3677164754700497,
+        "slides": {
+          "count": 625,
+          "historical": 0.2426342059986961,
+          "ape": 0.2821201607425914,
+          "competitors": {
+            "LEAP-VO": 1.4032918471987805,
+            "LEAP + CT3": 1.233244530496511,
+            "VINS-Fusion": 1.92777008814684,
+            "DynaVINS": 6927.900768697045,
+            "DBA-Fusion": 3.1941045577889318,
+            "ORB-SLAM3": 1.542289926771048,
+            "MASt3R-Fusion": 7.428772560474626
+          },
+          "best": "LEAP + CT3",
+          "factor": 4.371344916472427
+        }
+      },
+      "balanced": {
+        "frames": 3900,
+        "emitted": 3900,
+        "initial_omissions": 0,
+        "input_hz": 10.000189977783185,
+        "paced": false,
+        "stream_seconds": 278.9556266791187,
+        "first_result_s": 1.751073915977031,
+        "after_trigger_ms": {
+          "p50": 272.1444939961657,
+          "p95": 358.0712361610494,
+          "p99": 370.3502845694311,
+          "max": 762.5831188634038
+        },
+        "matched": 746,
+        "ape_rmse_m": 0.3055312493288284,
+        "stream_fps": 13.980718175246384,
+        "allocated_mib": 1090.556640625,
+        "reserved_mib": 1314.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 3901,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.694666003114097,
+        "margin": 1.3694405839827748,
+        "slides": {
+          "count": 625,
+          "historical": 0.2426342059986961,
+          "ape": 0.2574625453846802,
+          "competitors": {
+            "LEAP-VO": 1.4032918471987805,
+            "LEAP + CT3": 1.233244530496511,
+            "VINS-Fusion": 1.92777008814684,
+            "DynaVINS": 6927.900768697045,
+            "DBA-Fusion": 3.1941045577889318,
+            "ORB-SLAM3": 1.542289926771048,
+            "MASt3R-Fusion": 7.428772560474626
+          },
+          "best": "LEAP + CT3",
+          "factor": 4.789995875531698
+        }
+      },
+      "balancedpace": {
+        "frames": 3900,
+        "emitted": 3900,
+        "initial_omissions": 0,
+        "input_hz": 10.000189977783185,
+        "paced": true,
+        "stream_seconds": 389.96376117598265,
+        "first_result_s": 1.4047952559776604,
+        "after_trigger_ms": {
+          "p50": 165.0593434460461,
+          "p95": 240.97203424898908,
+          "p99": 250.52350719226487,
+          "max": 605.0193279515952
+        },
+        "matched": 746,
+        "ape_rmse_m": 0.3055569835826643,
+        "delay_ms": {
+          "p50": 252.63921380974352,
+          "p95": 332.83255209680647,
+          "p99": 347.63469229685126,
+          "max": 1404.9346121028066
+        },
+        "queue_ms": {
+          "p50": 0.7238402031362057,
+          "p95": 1.381134521216153,
+          "p99": 2.734659130219367,
+          "max": 305.42419385164976
+        },
+        "last_delay_ms": 70.87275316007435,
+        "preview": {
+          "emitted": 3885,
+          "first_index": 15,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 299.96609687805176,
+            "p95": 399.9941349029541,
+            "p99": 400.0461006164551,
+            "max": 699.9988555908203
+          },
+          "delay_ms": {
+            "p50": 0.646581407636404,
+            "p95": 1.1239127721637485,
+            "p99": 2.359485989436504,
+            "max": 5.716798594221473
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.10745776390273667,
+                "p95": 0.16893722977998493,
+                "p99": 0.35934146992299043,
+                "max": 0.5595398804864303
+              },
+              "rotation_deg": {
+                "p50": 2.232541133157699,
+                "p95": 8.788973903019567,
+                "p99": 15.566919135672508,
+                "max": 24.71382486226025
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.023286689939525904,
+                "p95": 0.0836336960320368,
+                "p99": 0.38105263592472716,
+                "max": 0.6981988351645828
+              },
+              "rotation_deg": {
+                "p50": 0.24057708155795574,
+                "p95": 1.9411903653118343,
+                "p99": 4.9783398155367005,
+                "max": 18.024119191638007
+              }
+            }
+          },
+          "matched": 741,
+          "ape_rmse_m": 0.30725965879888284,
+          "hold": {
+            "matched": 741,
+            "ape_rmse_m": 0.29157271203056107
+          },
+          "confirmed": {
+            "matched": 741,
+            "ape_rmse_m": 0.3012887952930441
+          }
+        },
+        "allocated_mib": 1091.669921875,
+        "reserved_mib": 1312.0,
+        "fifo": 4,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 3901,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 625,
+          "historical": 0.2426342059986961,
+          "ape": 0.25748397389942984,
+          "competitors": {
+            "LEAP-VO": 1.4032918471987805,
+            "LEAP + CT3": 1.233244530496511,
+            "VINS-Fusion": 1.92777008814684,
+            "DynaVINS": 6927.900768697045,
+            "DBA-Fusion": 3.1941045577889318,
+            "ORB-SLAM3": 1.542289926771048,
+            "MASt3R-Fusion": 7.428772560474626
+          },
+          "best": "LEAP + CT3",
+          "factor": 4.789597239081767
+        },
+        "ape_repeat_delta_m": 2.5734253835896226e-05
+      },
+      "ratio": 0.9489302464630234,
+      "feasible": true
+    },
+    "garden": {
+      "pairprep": {
+        "frames": 3922,
+        "emitted": 3922,
+        "initial_omissions": 0,
+        "input_hz": 10.000218031582026,
+        "paced": false,
+        "stream_seconds": 223.9421020851005,
+        "first_result_s": 1.6478916550986469,
+        "after_trigger_ms": {
+          "p50": 217.10092783905566,
+          "p95": 299.3387137772515,
+          "p99": 311.56644582748413,
+          "max": 723.2140710111707
+        },
+        "matched": 1098,
+        "ape_rmse_m": 0.22399039575337007,
+        "stream_fps": 17.51345532386579,
+        "allocated_mib": 903.17333984375,
+        "reserved_mib": 1078.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 3923,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 17.091408503956202,
+        "margin": 1.7091035865397384,
+        "slides": {
+          "count": 1000,
+          "historical": 0.20160206544765083,
+          "ape": 0.18216133178107305,
+          "competitors": {
+            "LEAP-VO": 0.6264229067780468,
+            "LEAP + CT3": 1.0308543146061826,
+            "VINS-Fusion": 1.328222596190467,
+            "DynaVINS": 60805.33655494765,
+            "DBA-Fusion": 0.7562411825645747,
+            "ORB-SLAM3": 2.202002918270722,
+            "MASt3R-Fusion": 5.43180210581096
+          },
+          "best": "LEAP-VO",
+          "factor": 3.4388357872289856
+        }
+      },
+      "finalpace": {
+        "frames": 3922,
+        "emitted": 3922,
+        "initial_omissions": 0,
+        "input_hz": 10.000218031582026,
+        "paced": true,
+        "stream_seconds": 392.13483607699163,
+        "first_result_s": 1.3864181078970432,
+        "after_trigger_ms": {
+          "p50": 132.07917695399374,
+          "p95": 205.65270158695057,
+          "p99": 215.07334399735555,
+          "max": 586.3124071620405
+        },
+        "matched": 1098,
+        "ape_rmse_m": 0.2239874305734546,
+        "delay_ms": {
+          "p50": 219.7914207354188,
+          "p95": 295.89447638718406,
+          "p99": 313.68054853985086,
+          "max": 1386.456694919616
+        },
+        "queue_ms": {
+          "p50": 0.7004535291343927,
+          "p95": 1.2094853678718207,
+          "p99": 1.329379437956959,
+          "max": 386.4536553155631
+        },
+        "last_delay_ms": 42.94628999195993,
+        "preview": {
+          "emitted": 3908,
+          "first_index": 14,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 299.91674423217773,
+            "p95": 300.1515865325928,
+            "p99": 400.04371404647827,
+            "max": 699.9733448028564
+          },
+          "delay_ms": {
+            "p50": 0.6220751674845815,
+            "p95": 1.0932369157671928,
+            "p99": 1.1917731445282698,
+            "max": 8.812659420073032
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.10625556902975283,
+                "p95": 0.1468109885210953,
+                "p99": 0.16782405401406594,
+                "max": 0.21723750040145431
+              },
+              "rotation_deg": {
+                "p50": 2.1538675841875046,
+                "p95": 10.824945728559362,
+                "p99": 16.40145405657509,
+                "max": 23.525844974360243
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.019722272666547594,
+                "p95": 0.053265258610815325,
+                "p99": 0.07425627710734929,
+                "max": 0.16981057929458176
+              },
+              "rotation_deg": {
+                "p50": 0.20147854654763975,
+                "p95": 0.4789050082788557,
+                "p99": 0.6172104620007515,
+                "max": 0.9958655990944584
+              }
+            }
+          },
+          "matched": 1093,
+          "ape_rmse_m": 0.22181043445711626,
+          "hold": {
+            "matched": 1093,
+            "ape_rmse_m": 0.20359134810193194
+          },
+          "confirmed": {
+            "matched": 1093,
+            "ape_rmse_m": 0.2208584020856296
+          }
+        },
+        "allocated_mib": 903.3916015625,
+        "reserved_mib": 1062.0,
+        "fifo": 4,
+        "prefetch": 1,
+        "settings": {
+          "window": 8,
+          "iterations": 3,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 3923,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 1000,
+          "historical": 0.20160206544765083,
+          "ape": 0.182157948324269,
+          "competitors": {
+            "LEAP-VO": 0.6264229067780468,
+            "LEAP + CT3": 1.0308543146061826,
+            "VINS-Fusion": 1.328222596190467,
+            "DynaVINS": 60805.33655494765,
+            "DBA-Fusion": 0.7562411825645747,
+            "ORB-SLAM3": 2.202002918270722,
+            "MASt3R-Fusion": 5.43180210581096
+          },
+          "best": "LEAP-VO",
+          "factor": 3.4388996612045624
+        },
+        "ape_repeat_delta_m": 2.965179915465077e-06
+      },
+      "anchor10": {
+        "frames": 3922,
+        "emitted": 3922,
+        "initial_omissions": 0,
+        "input_hz": 10.000218031582026,
+        "paced": false,
+        "stream_seconds": 274.8778031100519,
+        "first_result_s": 1.696397801162675,
+        "after_trigger_ms": {
+          "p50": 267.84779445733875,
+          "p95": 352.09096893668175,
+          "p99": 363.04512404371053,
+          "max": 730.6903218850493
+        },
+        "matched": 1098,
+        "ape_rmse_m": 0.21327099313369652,
+        "stream_fps": 14.26815827114917,
+        "allocated_mib": 1090.556640625,
+        "reserved_mib": 1314.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false
+        },
+        "anchor": 14,
+        "stereo_calls": 3923,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.981243435217579,
+        "margin": 1.3980938606601319,
+        "slides": {
+          "count": 1000,
+          "historical": 0.20160206544765083,
+          "ape": 0.18545534282160892,
+          "competitors": {
+            "LEAP-VO": 0.6264229067780468,
+            "LEAP + CT3": 1.0308543146061826,
+            "VINS-Fusion": 1.328222596190467,
+            "DynaVINS": 60805.33655494765,
+            "DBA-Fusion": 0.7562411825645747,
+            "ORB-SLAM3": 2.202002918270722,
+            "MASt3R-Fusion": 5.43180210581096
+          },
+          "best": "LEAP-VO",
+          "factor": 3.377756053006294
+        }
+      },
+      "balanced": {
+        "frames": 3922,
+        "emitted": 3922,
+        "initial_omissions": 0,
+        "input_hz": 10.000218031582026,
+        "paced": false,
+        "stream_seconds": 274.8649037948344,
+        "first_result_s": 1.7217034769710153,
+        "after_trigger_ms": {
+          "p50": 267.81371200922877,
+          "p95": 352.10866197012365,
+          "p99": 363.7153550423682,
+          "max": 733.0631299410015
+        },
+        "matched": 1098,
+        "ape_rmse_m": 0.20800214164807868,
+        "stream_fps": 14.268827870900072,
+        "allocated_mib": 1090.556640625,
+        "reserved_mib": 1314.0,
+        "fifo": null,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 3923,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "fps": 13.987980495354826,
+        "margin": 1.398767551985258,
+        "slides": {
+          "count": 1000,
+          "historical": 0.20160206544765083,
+          "ape": 0.18634693056528168,
+          "competitors": {
+            "LEAP-VO": 0.6264229067780468,
+            "LEAP + CT3": 1.0308543146061826,
+            "VINS-Fusion": 1.328222596190467,
+            "DynaVINS": 60805.33655494765,
+            "DBA-Fusion": 0.7562411825645747,
+            "ORB-SLAM3": 2.202002918270722,
+            "MASt3R-Fusion": 5.43180210581096
+          },
+          "best": "LEAP-VO",
+          "factor": 3.3615949824222957
+        }
+      },
+      "balancedpace": {
+        "frames": 3922,
+        "emitted": 3922,
+        "initial_omissions": 0,
+        "input_hz": 10.000218031582026,
+        "paced": true,
+        "stream_seconds": 392.1612974931486,
+        "first_result_s": 1.379307792056352,
+        "after_trigger_ms": {
+          "p50": 161.22576454654336,
+          "p95": 234.76263657212257,
+          "p99": 247.33334177406505,
+          "max": 579.3572191614658
+        },
+        "matched": 1098,
+        "ape_rmse_m": 0.20799881241643395,
+        "delay_ms": {
+          "p50": 248.7713877344504,
+          "p95": 326.00223361514503,
+          "p99": 346.60561388824135,
+          "max": 1379.3968560639769
+        },
+        "queue_ms": {
+          "p50": 0.7306173210963607,
+          "p95": 1.283335464540869,
+          "p99": 1.874482303392141,
+          "max": 279.50032986700535
+        },
+        "last_delay_ms": 69.49702394194901,
+        "preview": {
+          "emitted": 3908,
+          "first_index": 14,
+          "gaps_after_first": 0,
+          "horizon_ms": {
+            "p50": 299.9424934387207,
+            "p95": 399.96981620788574,
+            "p99": 400.07373809814453,
+            "max": 699.9733448028564
+          },
+          "delay_ms": {
+            "p50": 0.6510650273412466,
+            "p95": 1.034665200859308,
+            "p99": 1.5026161284185924,
+            "max": 3.2415599562227726
+          },
+          "corrections": {
+            "hold": {
+              "position_m": {
+                "p50": 0.10957753440342642,
+                "p95": 0.15655360884250175,
+                "p99": 0.17252846607193986,
+                "max": 0.20971439088897564
+              },
+              "rotation_deg": {
+                "p50": 2.1727592159741382,
+                "p95": 11.02311953238435,
+                "p99": 16.628900181877594,
+                "max": 23.483505665222157
+              }
+            },
+            "prediction": {
+              "position_m": {
+                "p50": 0.020207847638502245,
+                "p95": 0.05503705284630103,
+                "p99": 0.07490552397222577,
+                "max": 0.18639926607805937
+              },
+              "rotation_deg": {
+                "p50": 0.20965324214656278,
+                "p95": 0.5014162767608481,
+                "p99": 0.6791512987433711,
+                "max": 1.1675185265843562
+              }
+            }
+          },
+          "matched": 1093,
+          "ape_rmse_m": 0.20773924112681583,
+          "hold": {
+            "matched": 1093,
+            "ape_rmse_m": 0.18922409081670222
+          },
+          "confirmed": {
+            "matched": 1093,
+            "ape_rmse_m": 0.20639342098297236
+          }
+        },
+        "allocated_mib": 1091.669921875,
+        "reserved_mib": 1312.0,
+        "fifo": 3,
+        "prefetch": 2,
+        "settings": {
+          "window": 10,
+          "iterations": 4,
+          "backward": false,
+          "points": 100,
+          "ba_iterations": 2,
+          "triton": true,
+          "first_estimate": false,
+          "stream_tuning": {
+            "bias_warmup": 25,
+            "tilt_speed_mps": 3.0,
+            "preferred_tracks": 32
+          }
+        },
+        "anchor": 14,
+        "stereo_calls": 3923,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "slides": {
+          "count": 1000,
+          "historical": 0.20160206544765083,
+          "ape": 0.18634276803350752,
+          "competitors": {
+            "LEAP-VO": 0.6264229067780468,
+            "LEAP + CT3": 1.0308543146061826,
+            "VINS-Fusion": 1.328222596190467,
+            "DynaVINS": 60805.33655494765,
+            "DBA-Fusion": 0.7562411825645747,
+            "ORB-SLAM3": 2.202002918270722,
+            "MASt3R-Fusion": 5.43180210581096
+          },
+          "best": "LEAP-VO",
+          "factor": 3.3616700738576855
+        },
+        "ape_repeat_delta_m": 3.329231644727537e-06
+      },
+      "ratio": 0.9286182348889558,
+      "feasible": true
+    }
+  }
+}

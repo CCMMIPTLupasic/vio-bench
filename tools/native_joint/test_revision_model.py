@@ -205,3 +205,48 @@ def test_predicted_pixel_outside_image_remains_in_objective_without_barrier():
     dx = torch.tensor([-100.0, 0, 0, 0, 0, 0], dtype=D)
     cost = m.energy(1.0, dx)
     assert np.isfinite(cost) and cost > m.energy(0.0, dx)
+
+
+@pytest.mark.parametrize("ratio", [0.5, 0.25])
+def test_early_stereo_birth_prior_agrees_with_acceptance_without_mutation(ratio):
+    m, *_ = fixture()
+    m.early_stereo_ratio = ratio
+    p = torch.tensor([100.0], dtype=D)
+    prior = torch.tensor([0.3], dtype=D)
+    rho = torch.tensor([0.2], dtype=D)
+    dx = torch.zeros(6, dtype=D)
+    m.birth(torch.tensor([0]), rho, rho, p)
+    original = m.energy(0.0, dx)
+    for _ in range(2):
+        w = m.birth(torch.tensor([0]), rho, prior, p)
+        assert w.item() == pytest.approx(100 * ratio * 5 / (4 + ratio))
+        expected = 2.5 * np.log1p(ratio / 4)
+        assert m.energy(0.0, dx) - original == pytest.approx(expected)
+    assert p.item() == 100.0
+
+
+@pytest.mark.parametrize("ratio", [0.5, 0.25])
+def test_early_stereo_preserves_pixel_information_and_missing_depth(ratio):
+    m, T, P, *_ = fixture()
+    m.early_stereo_ratio = ratio
+    m._measurements = lambda: None
+    m.map_unknown_fraction = 0.0
+    m.buffer = SimpleNamespace(summary={})
+    m.ii = torch.tensor([0, 0, 4, 0, 0])
+    m.jj = torch.tensor([1, 3, 0, 2, 0])
+    m.kk = torch.zeros(5, dtype=torch.long)
+    m.raw = torch.ones((5, 2), dtype=D)
+    m.o = SimpleNamespace(covariance_px2=torch.eye(2, dtype=D).expand(5, 2, 2))
+    m.rho = torch.full((5,), 0.2, dtype=D)
+    m.precision = torch.tensor([100., 100., 100., 0., 100.], dtype=D)
+    m.gradient = torch.zeros((5, 2), dtype=D)
+    m.extra = torch.full((5,), 0.01, dtype=D)
+    J = torch.ones((1, 5, 2, 6), dtype=D)
+    for _ in range(2):
+        m.rows(T.repeat(1, 3, 1, 1), P, None, J[..., 0], J, J, J[..., :1],
+               torch.ones(1, 5, dtype=D))
+        torch.testing.assert_close(m.M[:, :2, :2], m.o.covariance_px2)
+        np.testing.assert_allclose(m.M[:, 2, 2].numpy(),
+                                   [1/np.sqrt(.01/ratio + .01)] * 2 + [1/np.sqrt(.02), 0, 0])
+        assert m.depth_support.tolist() == [True, True, True, False, False]
+    assert m.precision.tolist() == [100., 100., 100., 0., 100.]

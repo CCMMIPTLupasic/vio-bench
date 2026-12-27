@@ -1,0 +1,431 @@
+{
+  "rosario_common": {
+    "common_poses": 1029,
+    "max_clock_delta_s": 2.384185791015625e-07,
+    "paired": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 1.8695718645352093,
+      "matched": 828,
+      "max_dt_s": 0.08
+    },
+    "fast": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 0.651423947026941,
+      "matched": 828,
+      "max_dt_s": 0.08
+    },
+    "paired_input": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 2.307692896865544,
+      "matched": 828,
+      "max_dt_s": 0.08
+    },
+    "paired_course": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 2.174162297106929,
+      "matched": 828,
+      "max_dt_s": 0.08
+    },
+    "fast_native": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 1.636369663645388,
+      "matched": 828,
+      "max_dt_s": 0.08
+    },
+    "fast_project": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 1.6060981002314796,
+      "matched": 828,
+      "max_dt_s": 0.08
+    },
+    "fast_course": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 1.6491368917168723,
+      "matched": 828,
+      "max_dt_s": 0.08
+    },
+    "baseline": {
+      "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+      "APE_m": 0.6512606266978761,
+      "matched": 828,
+      "max_dt_s": 0.08
+    }
+  },
+  "validation": {
+    "summer": {
+      "1": {
+        "time_s": 7.737273494945839,
+        "frames": 1200,
+        "pixels": 192007962,
+        "digest": "a07d695ab83b02709358399eb7567f3f12f58ccde747f1e9088d8448066912df"
+      },
+      "4": {
+        "time_s": 3.6410270768683404,
+        "frames": 1200,
+        "pixels": 192007962,
+        "digest": "a07d695ab83b02709358399eb7567f3f12f58ccde747f1e9088d8448066912df"
+      }
+    },
+    "park": {
+      "4": {
+        "time_s": 14.402224129997194,
+        "frames": 3900,
+        "pixels": 395764917,
+        "digest": "0b966644a660afeac1a1c28c86f64120ebc81074969552be1174b735cce89ee1"
+      },
+      "1": {
+        "time_s": 33.88200892601162,
+        "frames": 3900,
+        "pixels": 395764917,
+        "digest": "0b966644a660afeac1a1c28c86f64120ebc81074969552be1174b735cce89ee1"
+      }
+    },
+    "garden": {
+      "1": {
+        "time_s": 34.39645179500803,
+        "frames": 3922,
+        "pixels": 549762146,
+        "digest": "5bac5682be959727f99b5fb88aba1228532f797190dd481ef1312581deb66809"
+      },
+      "4": {
+        "time_s": 15.300949315074831,
+        "frames": 3922,
+        "pixels": 549762146,
+        "digest": "5bac5682be959727f99b5fb88aba1228532f797190dd481ef1312581deb66809"
+      }
+    },
+    "winter": {
+      "4": {
+        "time_s": 3.8875054121017456,
+        "frames": 1122,
+        "pixels": 183445402,
+        "digest": "190fd6d7b4e656beef80d8e94f5744805cf87ce420f17a958f3185a78b970d33"
+      },
+      "1": {
+        "time_s": 8.04442771198228,
+        "frames": 1122,
+        "pixels": 183445402,
+        "digest": "190fd6d7b4e656beef80d8e94f5744805cf87ce420f17a958f3185a78b970d33"
+      }
+    }
+  },
+  "results": {
+    "m3ed": {
+      "seconds": 123.12,
+      "frames": 1027,
+      "matched": 993,
+      "poses": 993,
+      "pose_clock_sha256": "5a6f1acfde5680e71b5c23a0a8ca23514199ba17f0e7264baea5338e6646ed12",
+      "applied_bias_updates": 8,
+      "baseline_bias_updates": 8,
+      "packets": 514,
+      "old": {
+        "ape": 1.3085554361626042,
+        "graph_s": 237.88458108901978,
+        "translation_s": 14.172043538885191,
+        "joint_s": 18.343714048853144,
+        "steps": 8248
+      },
+      "fast": {
+        "ape": 1.3008885385401971,
+        "native_ape": 15.703797769485655,
+        "translation_ape": 9.02558634899666,
+        "graph_s": 70.45595049858093,
+        "graph_wall_s": 73.83585963514633,
+        "translation_s": 11.189932544948533,
+        "joint_s": 17.59981479588896,
+        "steps": 2058,
+        "ba_s": 52.321701776236296
+      }
+    },
+    "winter": {
+      "seconds": 119.981503,
+      "frames": 1122,
+      "matched": 1117,
+      "poses": 1122,
+      "pose_clock_sha256": "c010f4293dd3e9446263780791a3022bd822327348eee2a43cda866277135d9c",
+      "applied_bias_updates": 8,
+      "baseline_bias_updates": 8,
+      "packets": 561,
+      "old": {
+        "ape": 0.9329547879533904,
+        "graph_s": 280.10116696357727,
+        "translation_s": 13.944146340014413,
+        "joint_s": 16.757442818954587,
+        "steps": 9008
+      },
+      "fast": {
+        "ape": 0.9405633647728099,
+        "native_ape": 1.1324359952612513,
+        "translation_ape": 1.0686418970742182,
+        "graph_s": 70.40986204147339,
+        "graph_wall_s": 82.29348930600099,
+        "translation_s": 12.042174078989774,
+        "joint_s": 15.402679839869961,
+        "steps": 2246,
+        "ba_s": 55.230512670008466
+      }
+    },
+    "summer": {
+      "seconds": 119.997324,
+      "frames": 1200,
+      "matched": 1195,
+      "poses": 1200,
+      "pose_clock_sha256": "79cd31c0af0f8dcd6620f29dbab0a5eeaf196e14cc972fd4212c31bb97b0182e",
+      "applied_bias_updates": 10,
+      "baseline_bias_updates": 10,
+      "packets": 600,
+      "old": {
+        "ape": 0.40596645687595906,
+        "graph_s": 304.1918249130249,
+        "translation_s": 12.691400478826836,
+        "joint_s": 28.476697955979034,
+        "steps": 9632
+      },
+      "fast": {
+        "ape": 0.40552032447155784,
+        "native_ape": 0.5752507578376476,
+        "translation_ape": 0.5633821031676414,
+        "graph_s": 75.94039583206177,
+        "graph_wall_s": 88.36072961194441,
+        "translation_s": 10.487708054948598,
+        "joint_s": 28.38942945189774,
+        "steps": 2413,
+        "ba_s": 60.00371494726278
+      }
+    },
+    "park": {
+      "seconds": 389.8925929,
+      "frames": 3900,
+      "matched": 746,
+      "poses": 3900,
+      "pose_clock_sha256": "d1c7528231ffd6aa7131a222c410f902bb149206f47cabf622a83d5a216dbe3e",
+      "applied_bias_updates": 36,
+      "baseline_bias_updates": 36,
+      "packets": 1950,
+      "old": {
+        "ape": 0.3653989674259137,
+        "graph_s": 934.3878962993622,
+        "translation_s": 46.97034732089378,
+        "joint_s": 73.85936443088576,
+        "steps": 31232
+      },
+      "fast": {
+        "ape": 0.35701844833293744,
+        "native_ape": 1.975220544213976,
+        "translation_ape": 1.9733603363381098,
+        "graph_s": 266.5812373161316,
+        "graph_wall_s": 307.09855506103486,
+        "translation_s": 40.355754574993625,
+        "joint_s": 72.0919232701417,
+        "steps": 7408,
+        "ba_s": 205.3274952908978
+      }
+    },
+    "garden": {
+      "seconds": 392.09145120000005,
+      "frames": 3922,
+      "matched": 1097,
+      "poses": 3922,
+      "pose_clock_sha256": "ea1ddcb8838fa52c86271fbc86e1513b6c83c73ff55f847e9d6de5283c6d02f9",
+      "applied_bias_updates": 37,
+      "baseline_bias_updates": 37,
+      "packets": 1961,
+      "old": {
+        "ape": 0.49232162253056344,
+        "graph_s": 931.1465363502502,
+        "translation_s": 45.775085222907364,
+        "joint_s": 66.40331706381403,
+        "steps": 31408
+      },
+      "fast": {
+        "ape": 0.4914873156303518,
+        "native_ape": 0.5248104941888538,
+        "translation_ape": 0.5263372488943935,
+        "graph_s": 267.5502960681915,
+        "graph_wall_s": 306.3222677549347,
+        "translation_s": 41.52183693298139,
+        "joint_s": 69.07747930497862,
+        "steps": 7862,
+        "ba_s": 207.18592779361643
+      }
+    },
+    "rosario": {
+      "seconds": 200.339,
+      "frames": 1030,
+      "matched": 828,
+      "poses": 1030,
+      "pose_clock_sha256": "1c9ea19183c925ff9156a8332e7305243f9c73a10c7c4d3bb6d8c675a1a04c34",
+      "applied_bias_updates": 9,
+      "baseline_bias_updates": 9,
+      "packets": 515,
+      "old": {
+        "ape": 0.6512606266978761,
+        "graph_s": 276.2727003097534,
+        "translation_s": 12.039765825960785,
+        "joint_s": 17.05329536087811,
+        "steps": 8272,
+        "native_ape": 1.6368649597459495,
+        "translation_ape": 1.6065734781047407,
+        "graph_wall_s": 293.7395699438639
+      },
+      "fast": {
+        "ape": 0.651423947026941,
+        "native_ape": 1.636369663645388,
+        "translation_ape": 1.6060981002314796,
+        "graph_s": 79.23856973648071,
+        "graph_wall_s": 94.62145774485543,
+        "translation_s": 14.802299633156508,
+        "joint_s": 17.35192242707126,
+        "steps": 2074,
+        "ba_s": 59.25633145007305
+      },
+      "calibration": "rosario_sequence03_rectified_rays_v1"
+    },
+    "terrasentia": {
+      "old": {
+        "frames": 300,
+        "matched": 150,
+        "gps_proxy_m": 0.0930519837333693,
+        "iters": 8,
+        "graph_s": 192.66499495506287,
+        "ba_s": 191.08977311407216,
+        "graph_incl_startup_s": 232.55280738999136,
+        "duration": 29.96635913848877,
+        "scope": "visual RGB-D only, GPS XY z=0 assumed, lever unverified"
+      },
+      "fast": {
+        "frames": 300,
+        "matched": 150,
+        "gps_proxy_m": 0.0977562223165489,
+        "iters": 4,
+        "graph_s": 52.664085149765015,
+        "ba_s": 50.016004325821996,
+        "graph_incl_startup_s": 96.73413599887863,
+        "duration": 29.96635913848877,
+        "scope": "visual RGB-D only, GPS XY z=0 assumed, lever unverified"
+      }
+    }
+  },
+  "diagnostics": {
+    "winter": {
+      "old": {
+        "normal": 0.9329547879533904,
+        "path_m": 121.2624726722182,
+        "halves": [
+          0.13111886596719521,
+          0.9921399716237653
+        ]
+      },
+      "fast": {
+        "normal": 0.9405633647728099,
+        "path_m": 121.23211420517237,
+        "halves": [
+          0.13084564044779398,
+          1.0058582084224779
+        ]
+      }
+    },
+    "summer": {
+      "old": {
+        "normal": 0.40596645687595906,
+        "path_m": 198.48388177539357,
+        "halves": [
+          0.2078540929695146,
+          0.28073138369412426
+        ]
+      },
+      "fast": {
+        "normal": 0.40552032447155784,
+        "path_m": 198.4811727251394,
+        "halves": [
+          0.20776941028521861,
+          0.2807922605821447
+        ]
+      }
+    },
+    "rosario": {
+      "old": {
+        "normal": 0.6512606266978761,
+        "path_m": 166.92226340400072,
+        "halves": [
+          0.2755782631388843,
+          0.7634805904722285
+        ]
+      },
+      "fast": {
+        "normal": 0.651423947026941,
+        "path_m": 166.924504224202,
+        "halves": [
+          0.2757026485702444,
+          0.7635477191643328
+        ]
+      }
+    },
+    "m3ed": {
+      "old": {
+        "normal": 1.3085554361626042,
+        "path_m": 837.9836949150529,
+        "halves": [
+          0.9783732900626054,
+          0.8830884642245349
+        ]
+      },
+      "fast": {
+        "normal": 1.3008885385401971,
+        "path_m": 839.179141835177,
+        "halves": [
+          0.7385724873403191,
+          0.9957343328797333
+        ]
+      }
+    },
+    "garden": {
+      "old": {
+        "normal": 0.49232162253056344,
+        "zero": 0.6012811889923506,
+        "opposite": 0.7834600950570708,
+        "path_m": 150.29116423808807,
+        "halves": [
+          0.31820768020628626,
+          0.2842558500747049
+        ]
+      },
+      "fast": {
+        "normal": 0.4914873156303518,
+        "zero": 0.6006237075080284,
+        "opposite": 0.7829757937087876,
+        "path_m": 150.29074472750077,
+        "halves": [
+          0.3176501664498426,
+          0.2838857943767694
+        ]
+      }
+    },
+    "park": {
+      "old": {
+        "normal": 0.3653989674259137,
+        "zero": 0.4580358918532602,
+        "opposite": 0.6145883875040876,
+        "path_m": 148.3903379264205,
+        "halves": [
+          0.2863528745795794,
+          0.2798295134555696
+        ]
+      },
+      "fast": {
+        "normal": 0.35701844833293744,
+        "zero": 0.45184637330429955,
+        "opposite": 0.6103237146660049,
+        "path_m": 148.3539340065417,
+        "halves": [
+          0.2865840132123845,
+          0.2728865107363632
+        ]
+      }
+    }
+  },
+  "scope": "8/8 vs 4/0, cached SuperPoint and CoTracker3, prepared depth, course & anchored scale, RTX 5060 Ti. TerraSentia is a separate RGB-D-only check.",
+  "timing": "graph_s excludes process startup/shutdown. graph_wall_s includes both. Add translation_s and joint_s for total. CPU work per sequence may overlap another sequence's GPU run.",
+  "metric": "Position APE RMSE in metres, SE3 scale1, unique nearest GT within 80 ms. Halves aligned independently. TerraSentia GPS XY only with assumed Z=0 and unverified lever."
+}

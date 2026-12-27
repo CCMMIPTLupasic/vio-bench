@@ -5,6 +5,8 @@ separately. The plan names the frontend cache, registered depth and IMU file.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from functools import lru_cache
 import hashlib
 import json
@@ -39,6 +41,32 @@ def cached_packets(cache, frames):
     return packets, expected[-1] - 1
 
 
+def depth_reader(seq, frames, pool=None):
+    """Keep ordered frame requests, allowing a bounded read-ahead on CPU."""
+    pending = {}
+
+    def load(frame):
+        stamp, name = seq.rows[frame]
+        return seq.load(int(stamp), name)
+
+    @lru_cache(maxsize=10)
+    def maps(frame):
+        if not 0 <= frame < frames:
+            raise IndexError("Depth frame outside selected range")
+        if pool is None:
+            return load(frame)
+        # Backward checks may request i+1, then revisit i from the LRU.
+        for key in list(pending):
+            if not frame <= key < frame + 4:
+                pending.pop(key).cancel()
+        for key in range(frame, min(frame + 4, frames)):
+            if key not in pending:
+                pending[key] = pool.submit(load, key)
+        return pending.pop(frame).result()
+
+    return maps
+
+
 def run(
     c,
     out,
@@ -49,6 +77,7 @@ def run(
     gyro_xy_only=False,
     legacy_rosario_depth=False,
     native_trajectory=None,
+    depth_pool=None,
     RGBDSequence,
     OnlineDepthSequence,
     sample_maps,
@@ -118,10 +147,7 @@ def run(
     splits = []
     memberships = []
 
-    @lru_cache(maxsize=10)
-    def maps(frame):
-        stamp, name = seq.rows[frame]
-        return seq.load(int(stamp), name)
+    maps = depth_reader(seq, len(stamps), depth_pool)
 
     def emit(idx):
         body = world @ np.linalg.inv(Tbc)
@@ -392,7 +418,11 @@ def main():
         "--refine-native-translation", type=Path, metavar="TUM",
         help="Offline translation refinement of saved T_world_imu poses on the camera clock.",
     )
+    parser.add_argument("--prefetch-depth", action="store_true",
+                        help="Read up to four depth maps ahead during translation refinement")
     args = parser.parse_args()
+    if args.prefetch_depth and not args.refine_native_translation:
+        parser.error("--prefetch-depth requires --refine-native-translation")
     if args.refine_native_translation and (args.visual_only or args.gyro_xy_only):
         parser.error("The gyro configuration is already determined by the supplied native poses")
     base = (args.runtime_root or args.plan.parent).resolve()
@@ -414,19 +444,21 @@ def main():
         if args.refine_native_translation else None
     )
     args.out.mkdir(parents=True, exist_ok=False)
-    _, scope = run(
-        cases[0],
-        args.out,
-        gyro_enabled=not args.visual_only,
-        detector_segments=args.detector_segments,
-        motion_groups=args.motion_groups,
-        gyro_xy_only=args.gyro_xy_only,
-        legacy_rosario_depth=args.legacy_rosario_depth,
-        native_trajectory=native,
-        RGBDSequence=RGBDSequence,
-        OnlineDepthSequence=OnlineDepthSequence,
-        sample_maps=sample_maps,
-    )
+    with (ThreadPoolExecutor(2) if args.prefetch_depth else nullcontext()) as pool:
+        _, scope = run(
+            cases[0],
+            args.out,
+            gyro_enabled=not args.visual_only,
+            detector_segments=args.detector_segments,
+            motion_groups=args.motion_groups,
+            gyro_xy_only=args.gyro_xy_only,
+            legacy_rosario_depth=args.legacy_rosario_depth,
+            native_trajectory=native,
+            depth_pool=pool,
+            RGBDSequence=RGBDSequence,
+            OnlineDepthSequence=OnlineDepthSequence,
+            sample_maps=sample_maps,
+        )
     (args.out / "scope.json").write_text(json.dumps(scope, indent=2))
 
 

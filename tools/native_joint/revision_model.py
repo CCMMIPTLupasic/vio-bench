@@ -21,7 +21,18 @@ except ImportError:
 
 
 class RevisionModel:
-    def __init__(self, slam, config, *, depth_geometry, out=None, edge_relative=0.1):
+    early_stereo_ratio = None
+    short = None
+    length_terms = None
+
+    def __init__(self, slam, config, *, depth_geometry, out=None, edge_relative=0.1,
+                 early_stereo=False):
+        # True preserves the original half-precision API.
+        if early_stereo is not False:
+            ratio = 0.5 if early_stereo is True else float(early_stereo)
+            if ratio not in (0.25, 0.5):
+                raise ValueError("Expected early stereo precision 0.25 or 0.5")
+            self.early_stereo_ratio = ratio
         c = dict(config)
         self.nu = float(c.get("student_df", 4.0))
         self.sigma = float(c.get("pixel_sigma_floor", 1.0))
@@ -63,6 +74,9 @@ class RevisionModel:
             confidence_used=False,
             corrected_queries_fed_to_tracker=False,
         )
+
+        if self.early_stereo_ratio is not None:
+            self.summary.update(early_stereo_frames=3, early_stereo_precision_ratio=self.early_stereo_ratio)
 
     def select(self, ii, jj, kk, targets, weights):
         o = self.buffer.canonical()
@@ -127,6 +141,11 @@ class RevisionModel:
         pixel = (valid[0] > 0) & (self.raw > 0).all(-1)
         depth = pixel & good & (self.precision > 0) & (self.ii != self.jj)
         p = torch.where(depth, self.precision, torch.zeros_like(self.precision))
+        if self.early_stereo_ratio is not None:
+            # Consecutive stereo measurements can share matching errors.
+            # Inflate only the sensor variance, before adding map uncertainty.
+            nearby = (self.jj - self.ii).abs() <= 3
+            p = torch.where(nearby, self.early_stereo_ratio * p, p)
         M = conditional_whitener_torch(
             self.o.covariance_px2, self.gradient, p, self.extra
         )
@@ -162,6 +181,10 @@ class RevisionModel:
         )
 
     def birth(self, ids, rho, prior, precision):
+        if self.early_stereo_ratio is not None:
+            # The prior at birth is part of the same short stereo sequence.
+            # Cache the adjusted precision for the nonlinear objective too.
+            precision = self.early_stereo_ratio * precision
         self.birth_ids = ids
         self.birth_prior = prior
         self.birth_precision = precision
@@ -195,6 +218,15 @@ class RevisionModel:
         self.pose_retract = pose_retract
         self.depth_retract = depth_retract
         self.block_matmul = block_matmul
+
+    def short_system(self, S, y):
+        poses, _, _, fixed, *_ = self.state
+        if self.short is None:
+            raise RuntimeError("Missing short-scale input")
+        self.length_terms = self.short.active(self.slam, fixed, S.shape[1])
+        if self.length_terms is None:
+            return S, y
+        return self.length_terms.add(poses, S, y)
 
     def energy(self, alpha, dx):
         self.candidate_checks["evaluations"] += 1
@@ -243,7 +275,10 @@ class RevisionModel:
         )
         if self.membership is not None:
             cost = cost * self.membership
-        return float(cost.double().sum() + birth.double().sum())
+        total = cost.double().sum() + birth.double().sum()
+        if self.length_terms is not None:
+            total += self.length_terms.evaluate(candidate)
+        return float(total)
 
     def visual_step(self, dx):
         before = self.energy(0.0, dx)

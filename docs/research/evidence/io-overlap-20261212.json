@@ -1,0 +1,705 @@
+{
+  "post": {
+    "garden": {
+      "ds": "garden",
+      "time_s": 68.23978072893806,
+      "rss_mib": 181.98828125,
+      "match": {
+        "first/traj_tum.txt": true,
+        "second/traj_tum.txt": true,
+        "second/course.txt": true,
+        "second/packet.csv": true
+      },
+      "seq_s": 110.59931623796001
+    },
+    "summer": {
+      "ds": "summer",
+      "time_s": 32.0898103248328,
+      "rss_mib": 147.02734375,
+      "match": {
+        "first/traj_tum.txt": true,
+        "second/traj_tum.txt": true,
+        "second/course.txt": true,
+        "second/packet.csv": true
+      },
+      "seq_s": 38.87713750684634
+    },
+    "park": {
+      "ds": "park",
+      "time_s": 81.89060690510087,
+      "rss_mib": 180.36328125,
+      "match": {
+        "first/traj_tum.txt": true,
+        "second/traj_tum.txt": true,
+        "second/course.txt": true,
+        "second/packet.csv": true
+      },
+      "seq_s": 112.44767784513533
+    },
+    "winter": {
+      "ds": "winter",
+      "time_s": 16.191560342907906,
+      "rss_mib": 152.671875,
+      "match": {
+        "first/traj_tum.txt": true,
+        "second/traj_tum.txt": true,
+        "second/course.txt": true,
+        "second/packet.csv": true
+      },
+      "seq_s": 27.444853918859735
+    },
+    "m3ed": {
+      "ds": "m3ed",
+      "time_s": 19.82251266296953,
+      "rss_mib": 145.98046875,
+      "match": {
+        "first/traj_tum.txt": true,
+        "second/traj_tum.txt": true,
+        "second/course.txt": true,
+        "second/packet.csv": true
+      },
+      "seq_s": 28.789747340837494
+    },
+    "rosario": {
+      "ds": "rosario",
+      "time_s": 18.245851138141006,
+      "rss_mib": 166.4921875,
+      "match": {
+        "first/traj_tum.txt": true,
+        "second/traj_tum.txt": true,
+        "second/course.txt": true,
+        "second/packet.csv": true
+      },
+      "seq_s": 32.15422206022777
+    }
+  },
+  "handoff": {
+    "summer4": {
+      "poses": 1200,
+      "period_s": 0.10008117096736294,
+      "baseline_steps": 9632,
+      "baseline_graph_s": 304.1918249130249,
+      "packets": 600,
+      "workers": 4,
+      "graph_incl_startup_s": 75.8116035212297,
+      "steps": 2414,
+      "between": 0,
+      "dataset": "summer",
+      "iters": 4,
+      "frames": 1200,
+      "ba_s": 56.06539080943912,
+      "graph_s": 68.49506735801697,
+      "translation_s": 10.589171405881643,
+      "joint_s": 28.33202060381882,
+      "total_s": 107.41625936771743,
+      "fps": 11.171493096701937,
+      "ape": [
+        0.5752536102785041,
+        0.563388236860047,
+        0.40552587281050745,
+        0.40596645687595906
+      ],
+      "matched": 1195,
+      "memory": null,
+      "reuse": {
+        "hits": 1198,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.0003248261073266799,
+      "original_ape": 0.40552032447155784,
+      "incl_s": 114.73279553093016,
+      "peak_allocated_gb": 0.102771712,
+      "valid_pixels": 192007962,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "summer004": {
+      "poses": 1200,
+      "period_s": 0.10008117096736294,
+      "baseline_steps": 9632,
+      "baseline_graph_s": 304.1918249130249,
+      "packets": 600,
+      "workers": 4,
+      "graph_incl_startup_s": 98.46694681001827,
+      "steps": 2413,
+      "between": 0,
+      "dataset": "summer",
+      "iters": 4,
+      "frames": 1200,
+      "ba_s": 67.07534087076783,
+      "graph_s": 86.26175093650818,
+      "translation_s": 11.940176180098206,
+      "joint_s": 33.682576786959544,
+      "total_s": 131.88450390356593,
+      "fps": 9.098870333374732,
+      "ape": [
+        0.5752700445236686,
+        0.5634021443285373,
+        0.40558452321117067,
+        0.40596645687595906
+      ],
+      "matched": 1195,
+      "memory": null,
+      "reuse": null,
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.0003720913866289313,
+      "original_ape": 0.40552032447155784,
+      "incl_s": 144.08969977707602,
+      "peak_allocated_gb": 0.102771712,
+      "valid_pixels": 192007962,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "garden4": {
+      "poses": 3922,
+      "period_s": 0.09999781973171648,
+      "baseline_steps": 31408,
+      "baseline_graph_s": 931.1465363502502,
+      "packets": 1961,
+      "workers": 4,
+      "graph_incl_startup_s": 259.9688659340609,
+      "steps": 7862,
+      "between": 0,
+      "dataset": "garden",
+      "iters": 4,
+      "frames": 3922,
+      "ba_s": 193.3874675068073,
+      "graph_s": 240.28158497810364,
+      "translation_s": 39.30689153983258,
+      "joint_s": 65.16846539103426,
+      "total_s": 344.7569419089705,
+      "fps": 11.376130610404253,
+      "ape": [
+        0.5247653898511894,
+        0.5262935158507729,
+        0.4914443889820536,
+        0.49232162253056344
+      ],
+      "matched": 1097,
+      "memory": null,
+      "reuse": {
+        "hits": 3920,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.0003832153441605603,
+      "original_ape": 0.4914873156303518,
+      "incl_s": 364.4442228649277,
+      "peak_allocated_gb": 0.126529024,
+      "valid_pixels": 549762146,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "winter4": {
+      "poses": 1122,
+      "period_s": 0.10703077877769504,
+      "baseline_steps": 9008,
+      "baseline_graph_s": 280.10116696357727,
+      "packets": 561,
+      "workers": 4,
+      "graph_incl_startup_s": 75.6525673631113,
+      "steps": 2246,
+      "between": 0,
+      "dataset": "winter",
+      "iters": 4,
+      "frames": 1122,
+      "ba_s": 54.49988195695914,
+      "graph_s": 67.51803135871887,
+      "translation_s": 12.697190443053842,
+      "joint_s": 17.306857159128413,
+      "total_s": 97.52207896090113,
+      "fps": 11.505086970611403,
+      "ape": [
+        1.132407064578515,
+        1.0686130772667684,
+        0.9404968789398203,
+        0.9329547879533904
+      ],
+      "matched": 1117,
+      "memory": null,
+      "reuse": {
+        "hits": 1120,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.0001877817882603783,
+      "original_ape": 0.9405633647728099,
+      "incl_s": 105.65661496529356,
+      "peak_allocated_gb": 0.1027712,
+      "valid_pixels": 183445402,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "park4": {
+      "poses": 3900,
+      "period_s": 0.09999810025825902,
+      "baseline_steps": 31232,
+      "baseline_graph_s": 934.3878962993622,
+      "packets": 1950,
+      "workers": 4,
+      "graph_incl_startup_s": 278.15091955289245,
+      "steps": 7401,
+      "between": 0,
+      "dataset": "park",
+      "iters": 4,
+      "frames": 3900,
+      "ba_s": 204.47262973641045,
+      "graph_s": 256.10626435279846,
+      "translation_s": 42.40699708694592,
+      "joint_s": 72.22178072412498,
+      "total_s": 370.73504216386937,
+      "fps": 10.519642214657855,
+      "ape": [
+        1.9760713810381214,
+        1.974219981137036,
+        0.3573258135299332,
+        0.3653989674259137
+      ],
+      "matched": 746,
+      "memory": null,
+      "reuse": {
+        "hits": 3898,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.009678270558317385,
+      "original_ape": 0.35701844833293744,
+      "incl_s": 392.77969736396335,
+      "peak_allocated_gb": 0.12628224,
+      "valid_pixels": 395764917,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "summer04": {
+      "poses": 1200,
+      "period_s": 0.10008117096736294,
+      "baseline_steps": 9632,
+      "baseline_graph_s": 304.1918249130249,
+      "packets": 600,
+      "workers": 4,
+      "graph_incl_startup_s": 85.35982666607015,
+      "steps": 2413,
+      "between": 0,
+      "dataset": "summer",
+      "iters": 4,
+      "frames": 1200,
+      "ba_s": 61.32957484177314,
+      "graph_s": 77.84151673316956,
+      "translation_s": 10.135698942933232,
+      "joint_s": 30.134638947900385,
+      "total_s": 118.11185462400317,
+      "fps": 10.159860784678012,
+      "ape": [
+        0.5752690312964095,
+        0.5634020006922507,
+        0.40555915994757635,
+        0.40596645687595906
+      ],
+      "matched": 1195,
+      "memory": null,
+      "reuse": {
+        "hits": 1198,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.0005199932691864808,
+      "original_ape": 0.40552032447155784,
+      "incl_s": 125.63016455690376,
+      "peak_allocated_gb": 0.102771712,
+      "valid_pixels": 192007962,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    }
+  },
+  "combined": {
+    "summer4": {
+      "poses": 1200,
+      "period_s": 0.10008117096736294,
+      "baseline_steps": 9632,
+      "baseline_graph_s": 304.1918249130249,
+      "packets": 600,
+      "workers": 4,
+      "graph_incl_startup_s": 75.69258512393571,
+      "steps": 2414,
+      "between": 0,
+      "dataset": "summer",
+      "iters": 4,
+      "frames": 1200,
+      "ba_s": 56.01889362093061,
+      "graph_s": 68.4279043674469,
+      "post_s": 27.13955889106728,
+      "rss_mib": 145.48046875,
+      "total_s": 102.8326003770344,
+      "fps": 11.669451084580333,
+      "ape": [
+        0.5752346071733475,
+        0.5633671259862435,
+        0.40559140634298735,
+        0.40596645687595906
+      ],
+      "matched": 1195,
+      "memory": null,
+      "reuse": {
+        "hits": 1198,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.00030399671051325674,
+      "original_ape": 0.40552032447155784,
+      "incl_s": 102.8326003770344,
+      "graph_allocated_mb": 102.77171200000001,
+      "peak_allocated_gb": 0.102771712,
+      "valid_pixels": 192007962,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "garden4": {
+      "poses": 3922,
+      "period_s": 0.09999781973171648,
+      "baseline_steps": 31408,
+      "baseline_graph_s": 931.1465363502502,
+      "packets": 1961,
+      "workers": 4,
+      "graph_incl_startup_s": 250.6643084550742,
+      "steps": 7862,
+      "between": 0,
+      "dataset": "garden",
+      "iters": 4,
+      "frames": 3922,
+      "ba_s": 187.17269827402197,
+      "graph_s": 231.72937536239624,
+      "post_s": 62.98609512206167,
+      "rss_mib": 182.09375,
+      "total_s": 313.65121153905056,
+      "fps": 12.504335566743693,
+      "ape": [
+        0.5247722130929057,
+        0.526298268049743,
+        0.49145263662812044,
+        0.49232162253056344
+      ],
+      "matched": 1097,
+      "memory": null,
+      "reuse": {
+        "hits": 3920,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.00032324758313074533,
+      "original_ape": 0.4914873156303518,
+      "incl_s": 313.65121153905056,
+      "graph_allocated_mb": 126.52902399999999,
+      "peak_allocated_gb": 0.126529024,
+      "valid_pixels": 549762146,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "winter4": {
+      "poses": 1122,
+      "period_s": 0.10703077877769504,
+      "baseline_steps": 9008,
+      "baseline_graph_s": 280.10116696357727,
+      "packets": 561,
+      "workers": 4,
+      "graph_incl_startup_s": 72.8663382108789,
+      "steps": 2247,
+      "between": 0,
+      "dataset": "winter",
+      "iters": 4,
+      "frames": 1122,
+      "ba_s": 52.496025243308395,
+      "graph_s": 64.81594347953796,
+      "post_s": 15.132909446954727,
+      "rss_mib": 153.1953125,
+      "total_s": 87.99968452192843,
+      "fps": 12.750045708634461,
+      "ape": [
+        1.132415734933685,
+        1.0686434240762372,
+        0.9404518879035246,
+        0.9329547879533904
+      ],
+      "matched": 1117,
+      "memory": null,
+      "reuse": {
+        "hits": 1120,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.00027594383485658974,
+      "original_ape": 0.9405633647728099,
+      "incl_s": 87.99968452192843,
+      "graph_allocated_mb": 102.7712,
+      "peak_allocated_gb": 0.1027712,
+      "valid_pixels": 183445402,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "park4": {
+      "poses": 3900,
+      "period_s": 0.09999810025825902,
+      "baseline_steps": 31232,
+      "baseline_graph_s": 934.3878962993622,
+      "packets": 1950,
+      "workers": 4,
+      "graph_incl_startup_s": 247.86287993495353,
+      "steps": 7411,
+      "between": 0,
+      "dataset": "park",
+      "iters": 4,
+      "frames": 3900,
+      "ba_s": 184.13304511550814,
+      "graph_s": 228.1438066959381,
+      "post_s": 69.66868411004543,
+      "rss_mib": 180.41015625,
+      "total_s": 317.53227923996747,
+      "fps": 12.282215872146553,
+      "ape": [
+        1.9751189601186876,
+        1.9731262005661847,
+        0.35728966060501094,
+        0.3653989674259137
+      ],
+      "matched": 746,
+      "memory": null,
+      "reuse": {
+        "hits": 3898,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.005534350549070511,
+      "original_ape": 0.35701844833293744,
+      "incl_s": 317.53227923996747,
+      "graph_allocated_mb": 126.31705600000001,
+      "peak_allocated_gb": 0.126317056,
+      "valid_pixels": 395764917,
+      "geometry": null,
+      "same_clock": true,
+      "same_preflight": true
+    }
+  },
+  "calibrated": {
+    "rosario4": {
+      "poses": 1030,
+      "period_s": 0.1946929059524462,
+      "baseline_steps": 2074,
+      "baseline_graph_s": 79.23856973648071,
+      "packets": 515,
+      "workers": 4,
+      "graph_incl_startup_s": 67.88114375900477,
+      "steps": 2075,
+      "between": 0,
+      "dataset": "rosario",
+      "iters": 4,
+      "frames": 1030,
+      "ba_s": 48.43962753121741,
+      "graph_s": 60.630221128463745,
+      "post_s": 16.982771073002368,
+      "rss_mib": 164.34375,
+      "total_s": 84.86519730300643,
+      "fps": 12.13689513172806,
+      "ape": [
+        1.6363607174195074,
+        1.6060896546823218,
+        0.651514112681281
+      ],
+      "matched": 828,
+      "memory": null,
+      "reuse": {
+        "hits": 1028,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.0006004073617132667,
+      "original_ape": 0.651423947026941,
+      "incl_s": 84.86519730300643,
+      "graph_allocated_mb": 102.62886400000001,
+      "peak_allocated_gb": 0.102628864,
+      "valid_pixels": 114777252,
+      "geometry": "rosario_sequence03_rectified_rays_v1",
+      "same_clock": true,
+      "same_preflight": true
+    },
+    "m3ed4": {
+      "poses": 993,
+      "period_s": 0.12000000000000001,
+      "baseline_steps": 2058,
+      "baseline_graph_s": 70.45595049858093,
+      "packets": 514,
+      "workers": 4,
+      "graph_incl_startup_s": 65.40506952395663,
+      "steps": 2058,
+      "between": 0,
+      "dataset": "m3ed",
+      "iters": 4,
+      "frames": 1027,
+      "ba_s": 47.619176323059946,
+      "graph_s": 62.26318693161011,
+      "post_s": 18.408495453884825,
+      "rss_mib": 144.54296875,
+      "total_s": 83.81428678287193,
+      "fps": 12.253280907353316,
+      "ape": [
+        15.703506168929774,
+        9.025312091652628,
+        1.3023323892510466,
+        1.3085554361626042
+      ],
+      "matched": 993,
+      "memory": null,
+      "reuse": {
+        "hits": 1026,
+        "misses": 1
+      },
+      "same": {
+        "first": false,
+        "second": false
+      },
+      "diff_m": 0.0014954661880092798,
+      "original_ape": 1.3008885385401971,
+      "incl_s": 83.81428678287193,
+      "graph_allocated_mb": 102.77171200000001,
+      "peak_allocated_gb": 0.102771712,
+      "valid_pixels": null,
+      "geometry": "m3ed_tree_tunnel_disparity_plus_1.5px_v1",
+      "same_clock": true,
+      "same_preflight": true
+    }
+  },
+  "summary": {
+    "m3ed": {
+      "seconds": 123.12,
+      "was": 102.62560697598383,
+      "now": 83.81428678287193,
+      "delta_pct": -18.33004524642088,
+      "required_hz": 8.333333333333332,
+      "hz": 12.253280907353316,
+      "was_ape": 1.3008885385401971,
+      "now_ape": 1.3023323892510466,
+      "delta_mm": 1.4438507108494036,
+      "graph_s": 65.40506952395663,
+      "post_s": 18.408495453884825,
+      "headroom_s": 39.30571321712807
+    },
+    "park": {
+      "seconds": 389.8925929,
+      "was": 419.5462329061702,
+      "now": 317.53227923996747,
+      "delta_pct": -24.31530679218796,
+      "required_hz": 10.000189977961492,
+      "hz": 12.282215872146553,
+      "was_ape": 0.35701844833293744,
+      "now_ape": 0.35728966060501094,
+      "delta_mm": 0.2712122720734955,
+      "graph_s": 247.86287993495353,
+      "post_s": 69.66868411004543,
+      "headroom_s": 72.36031366003255
+    },
+    "garden": {
+      "seconds": 392.09145120000005,
+      "was": 416.92158399289474,
+      "now": 313.65121153905056,
+      "delta_pct": -24.769735225702327,
+      "required_hz": 10.000218030767408,
+      "hz": 12.504335566743693,
+      "was_ape": 0.4914873156303518,
+      "now_ape": 0.49145263662812044,
+      "delta_mm": -0.034679002231363665,
+      "graph_s": 250.6643084550742,
+      "post_s": 62.98609512206167,
+      "headroom_s": 78.44023966094949
+    },
+    "winter": {
+      "seconds": 119.981503,
+      "was": 109.73834322486073,
+      "now": 87.99968452192843,
+      "delta_pct": -19.80953790999781,
+      "required_hz": 9.343106828725091,
+      "hz": 12.750045708634461,
+      "was_ape": 0.9405633647728099,
+      "now_ape": 0.9404518879035246,
+      "delta_mm": -0.11147686928525413,
+      "graph_s": 72.8663382108789,
+      "post_s": 15.132909446954727,
+      "headroom_s": 31.981818478071574
+    },
+    "summer": {
+      "seconds": 119.997324,
+      "was": 127.23786711879075,
+      "now": 102.8326003770344,
+      "delta_pct": -19.180820375565798,
+      "required_hz": 9.991889485802199,
+      "hz": 11.669451084580333,
+      "was_ape": 0.40552032447155784,
+      "now_ape": 0.40559140634298735,
+      "delta_mm": 0.0710818714295125,
+      "graph_s": 75.69258512393571,
+      "post_s": 27.13955889106728,
+      "headroom_s": 17.16472362296561
+    },
+    "rosario": {
+      "seconds": 200.339,
+      "was": 126.7756798050832,
+      "now": 84.86519730300643,
+      "delta_pct": -33.058771655978404,
+      "required_hz": 5.136293981701017,
+      "hz": 12.13689513172806,
+      "was_ape": 0.651423947026941,
+      "now_ape": 0.651514112681281,
+      "delta_mm": 0.09016565434005752,
+      "graph_s": 67.88114375900477,
+      "post_s": 16.982771073002368,
+      "headroom_s": 115.47380269699357
+    }
+  },
+  "protocol": {
+    "timing": "combined/calibrated wall clock from graph process start until postprocess exit. Includes startup, preflight and transfers, excludes DL feature and depth preparation, and evaluation. Sequential runs. Original 4/0 times sum graph wall and both CPU passes.",
+    "metric": "Position APE RMSE m on matched GT, SE3 scale1. ape[0] raw, [1] projected, [2] final, [3] historical comparison, not used.",
+    "post": "CPU-only comparison on identical original 4/0 raw trajectory. seq_s is the preceding study. Max RSS for an individual process, not the sum of simultaneous workers.",
+    "handoff": "Depth reuse + 4 validation workers, sequential CPU. summer04 audited map bytes, summer004 is the unchanged control. Here incl_s includes process startup, total_s and fps exclude graph startup. These jobs may overlap across records.",
+    "memory": "peak_allocated_gb from torch allocator in benchmark code. Not whole device usage."
+  }
+}

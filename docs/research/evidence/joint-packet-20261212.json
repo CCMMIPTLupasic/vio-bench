@@ -1,0 +1,2569 @@
+{
+  "memory": {
+    "chunk3/garden-full": {
+      "peak_allocated_mib": 8499.02197265625,
+      "peak_reserved_mib": 8522.0,
+      "cudnn_benchmark": true,
+      "frames": 3922,
+      "wall_s": 1556.916154384613,
+      "phases": null
+    },
+    "chunk3/terrasentia-full": {
+      "peak_allocated_mib": 8504.71435546875,
+      "peak_reserved_mib": 8564.0,
+      "cudnn_benchmark": true,
+      "frames": 3598,
+      "wall_s": 1440.7484889030457,
+      "phases": null
+    },
+    "chunk3/m3ed-full": {
+      "peak_allocated_mib": 8484.83935546875,
+      "peak_reserved_mib": 8508.0,
+      "cudnn_benchmark": true,
+      "frames": 1027,
+      "wall_s": 417.79185152053833,
+      "phases": null
+    },
+    "chunk3/park-full": {
+      "peak_allocated_mib": 8518.61962890625,
+      "peak_reserved_mib": 8542.0,
+      "cudnn_benchmark": true,
+      "frames": 4380,
+      "wall_s": 1850.084403514862,
+      "phases": null
+    },
+    "chunk3/rosario-full": {
+      "peak_allocated_mib": 8484.60107421875,
+      "peak_reserved_mib": 8508.0,
+      "cudnn_benchmark": true,
+      "frames": 1030,
+      "wall_s": 390.23618364334106,
+      "phases": null
+    },
+    "control/garden-full": {
+      "peak_allocated_mib": 8499.02197265625,
+      "peak_reserved_mib": 8522.0,
+      "cudnn_benchmark": true,
+      "frames": 3922,
+      "wall_s": 1576.6217687129974,
+      "phases": null
+    },
+    "control/terrasentia-full": {
+      "peak_allocated_mib": 8504.71435546875,
+      "peak_reserved_mib": 8564.0,
+      "cudnn_benchmark": true,
+      "frames": 3598,
+      "wall_s": 1489.408369064331,
+      "phases": null
+    },
+    "control/m3ed-full": {
+      "peak_allocated_mib": 8484.83935546875,
+      "peak_reserved_mib": 8508.0,
+      "cudnn_benchmark": true,
+      "frames": 1027,
+      "wall_s": 433.7105667591095,
+      "phases": null
+    },
+    "control/park-full": {
+      "peak_allocated_mib": 8518.61962890625,
+      "peak_reserved_mib": 8542.0,
+      "cudnn_benchmark": true,
+      "frames": 4380,
+      "wall_s": 1867.5623989105225,
+      "phases": null
+    },
+    "control/rosario-full": {
+      "peak_allocated_mib": 8484.60107421875,
+      "peak_reserved_mib": 8508.0,
+      "cudnn_benchmark": true,
+      "frames": 1030,
+      "wall_s": 386.8844780921936,
+      "phases": null
+    },
+    "autotune0/garden-full": {
+      "peak_allocated_mib": 1284.53076171875,
+      "peak_reserved_mib": 1674.0,
+      "cudnn_benchmark": false,
+      "frames": 3922,
+      "wall_s": 1592.3179967403412,
+      "phases": null
+    },
+    "autotune0/terrasentia-full": {
+      "peak_allocated_mib": 1306.69580078125,
+      "peak_reserved_mib": 1734.0,
+      "cudnn_benchmark": false,
+      "frames": 3598,
+      "wall_s": 1503.3857815265656,
+      "phases": null
+    },
+    "autotune0/m3ed-full": {
+      "peak_allocated_mib": 1261.681640625,
+      "peak_reserved_mib": 1678.0,
+      "cudnn_benchmark": false,
+      "frames": 1027,
+      "wall_s": 438.27492451667786,
+      "phases": null
+    },
+    "autotune0/park-full": {
+      "peak_allocated_mib": 1303.521484375,
+      "peak_reserved_mib": 1694.0,
+      "cudnn_benchmark": false,
+      "frames": 4380,
+      "wall_s": 1885.0347168445587,
+      "phases": null
+    },
+    "autotune0/rosario-full": {
+      "peak_allocated_mib": 1259.24658203125,
+      "peak_reserved_mib": 1718.0,
+      "cudnn_benchmark": false,
+      "frames": 1030,
+      "wall_s": 405.31121015548706,
+      "phases": null
+    }
+  },
+  "joint": {
+    "park": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3774048196262327,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3674404212720383,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3688562451039059,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "loose": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.44290586776299457,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "gyro_weak": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.36547215995272575,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "bias_tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.36769889644791215,
+          "matched": 746,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 2.482705326983705,
+          "updated": 1906,
+          "angle_mrad": [
+            2.3503952550747633,
+            5.117606069963396
+          ],
+          "bias_mrad_s": [
+            0.2935740631668885,
+            0.7377206060019579
+          ],
+          "gain_change": [
+            -0.02795785660720005,
+            -0.005539392771780804,
+            0.00794726846301453
+          ]
+        },
+        "tight": {
+          "seconds": 2.471586224157363,
+          "updated": 1906,
+          "angle_mrad": [
+            0.4792879164162723,
+            0.91755123556304
+          ],
+          "bias_mrad_s": [
+            0.3690892217566544,
+            0.8843125247911864
+          ],
+          "gain_change": [
+            -0.016095931509003167,
+            -0.004624205269737906,
+            0.0015338949820278395
+          ]
+        },
+        "loose": {
+          "seconds": 2.5237357881851494,
+          "updated": 1900,
+          "angle_mrad": [
+            13.585288554825066,
+            23.539314169881546
+          ],
+          "bias_mrad_s": [
+            0.2682559442401511,
+            0.6244091591756482
+          ],
+          "gain_change": [
+            -0.03243889691952336,
+            -0.006111368828713048,
+            0.011652556606380699
+          ]
+        },
+        "gyro_weak": {
+          "seconds": 2.4509488919284195,
+          "updated": 1906,
+          "angle_mrad": [
+            2.3757964474644404,
+            4.773544057565633
+          ],
+          "bias_mrad_s": [
+            0.02566063645807411,
+            0.06124869431123374
+          ],
+          "gain_change": [
+            -0.027815238797899444,
+            -0.005872366743506447,
+            0.007484487075279378
+          ]
+        },
+        "bias_tight": {
+          "seconds": 2.4891048120334744,
+          "updated": 1906,
+          "angle_mrad": [
+            2.3591386210493055,
+            5.1593174974942055
+          ],
+          "bias_mrad_s": [
+            7.5174601848313815e-06,
+            1.8938284129167433e-05
+          ],
+          "gain_change": [
+            -0.028149934537660418,
+            -0.005517538995638308,
+            0.008038829766319307
+          ]
+        }
+      },
+      "elapsed": 131.42808353481814
+    },
+    "summer": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4385489146775105,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.48283884519213105,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.45822976672754895,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "loose": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.46050565003713584,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "gyro_weak": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5022511309977091,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "bias_tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4827652052705341,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 0.7812263269443065,
+          "updated": 576,
+          "angle_mrad": [
+            2.0554715857133297,
+            5.3199517896028246
+          ],
+          "bias_mrad_s": [
+            0.16249990684725218,
+            0.5436983043047837
+          ],
+          "gain_change": [
+            -0.015707184582386575,
+            0.002044103729353113,
+            0.025811583614334267
+          ]
+        },
+        "tight": {
+          "seconds": 0.774602651130408,
+          "updated": 576,
+          "angle_mrad": [
+            0.4100849847923965,
+            0.8474519195202904
+          ],
+          "bias_mrad_s": [
+            0.14974356647295176,
+            0.5119689687552659
+          ],
+          "gain_change": [
+            -0.009798108727441994,
+            0.0006957736430793,
+            0.017299499341287532
+          ]
+        },
+        "loose": {
+          "seconds": 0.7673537319060415,
+          "updated": 574,
+          "angle_mrad": [
+            12.040026163165708,
+            25.29205428242556
+          ],
+          "bias_mrad_s": [
+            0.16743217733727012,
+            0.4979175845914587
+          ],
+          "gain_change": [
+            -0.01725737003711291,
+            0.0021881844788543686,
+            0.026360966807537425
+          ]
+        },
+        "gyro_weak": {
+          "seconds": 0.7898302199319005,
+          "updated": 576,
+          "angle_mrad": [
+            1.791969556782219,
+            4.681786258553646
+          ],
+          "bias_mrad_s": [
+            0.01256585527886538,
+            0.03776688026829466
+          ],
+          "gain_change": [
+            -0.018167307395075553,
+            0.002010593103695152,
+            0.0305119730140065
+          ]
+        },
+        "bias_tight": {
+          "seconds": 0.7835407319944352,
+          "updated": 576,
+          "angle_mrad": [
+            2.075068682767586,
+            5.3588195203588995
+          ],
+          "bias_mrad_s": [
+            4.206116511801439e-06,
+            1.4107753810419678e-05
+          ],
+          "gain_change": [
+            -0.01565413564830138,
+            0.0020821891041206096,
+            0.025831807647423724
+          ]
+        }
+      },
+      "elapsed": 59.58456483995542
+    },
+    "m3ed": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.4179126384425536,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9956625098680459,
+            0.9963265738771535
+          ],
+          "ratio_sum": 0.998980882965751,
+          "rmse_step_length": 0.030991116840967038
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3459245690854025,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9959701518958142,
+            0.9941422053569435
+          ],
+          "ratio_sum": 0.9979840094503721,
+          "rmse_step_length": 0.025812247877667643
+        },
+        "tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3494483694329238,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9968203629729377,
+            0.9970122696923711
+          ],
+          "ratio_sum": 0.9994460138571585,
+          "rmse_step_length": 0.029308700697058373
+        },
+        "loose": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 2.1679244688543293,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9906776533243755,
+            0.9907231609755265
+          ],
+          "ratio_sum": 0.9924976894578795,
+          "rmse_step_length": 0.02259579523179084
+        },
+        "gyro_weak": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3651248942672665,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9958406229414557,
+            0.9936653660671542
+          ],
+          "ratio_sum": 0.9975527480745654,
+          "rmse_step_length": 0.02474385195912345
+        },
+        "bias_tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3457623727524777,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.996002341749608,
+            0.99421788600724
+          ],
+          "ratio_sum": 0.9979913436528599,
+          "rmse_step_length": 0.025850514069087078
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 0.593088970053941,
+          "updated": 460,
+          "angle_mrad": [
+            5.305997082403227,
+            7.779567282645495
+          ],
+          "bias_mrad_s": [
+            0.287350712490652,
+            0.5920013653875679
+          ],
+          "gain_change": [
+            -0.022862496647157046,
+            0.0,
+            0.015169778092353989
+          ]
+        },
+        "tight": {
+          "seconds": 0.5838194089010358,
+          "updated": 460,
+          "angle_mrad": [
+            0.5154517086234214,
+            0.7963968883159913
+          ],
+          "bias_mrad_s": [
+            0.24010492856280027,
+            0.5869773157994135
+          ],
+          "gain_change": [
+            -0.008552236508863791,
+            0.00032557788479300613,
+            0.00865137356295883
+          ]
+        },
+        "loose": {
+          "seconds": 0.5670834449119866,
+          "updated": 447,
+          "angle_mrad": [
+            17.13782336270492,
+            28.502179788126845
+          ],
+          "bias_mrad_s": [
+            0.30431473486351623,
+            0.6375085434851191
+          ],
+          "gain_change": [
+            -0.03351204739704006,
+            -0.003140728581802384,
+            0.014626192143938982
+          ]
+        },
+        "gyro_weak": {
+          "seconds": 0.5650489870458841,
+          "updated": 460,
+          "angle_mrad": [
+            5.197526383274209,
+            7.404420792719382
+          ],
+          "bias_mrad_s": [
+            0.021733283289935467,
+            0.04741845324470845
+          ],
+          "gain_change": [
+            -0.02636627957888803,
+            0.0,
+            0.01813547263397516
+          ]
+        },
+        "bias_tight": {
+          "seconds": 0.569774491013959,
+          "updated": 460,
+          "angle_mrad": [
+            5.29850629277269,
+            7.7717896725847595
+          ],
+          "bias_mrad_s": [
+            7.493498895819136e-06,
+            1.5423442371178003e-05
+          ],
+          "gain_change": [
+            -0.02269474785687082,
+            0.0,
+            0.015100631815541807
+          ]
+        }
+      },
+      "elapsed": 35.47417673305608
+    },
+    "garden": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5095671459739556,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4937466743140829,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.510220708267083,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "loose": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3532031150039584,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "gyro_weak": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5060030557840958,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "bias_tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.49326565044414206,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 3.122096579056233,
+          "updated": 1901,
+          "angle_mrad": [
+            2.910055914307785,
+            5.653349992866747
+          ],
+          "bias_mrad_s": [
+            0.2606273917614858,
+            0.6927876007703595
+          ],
+          "gain_change": [
+            -0.015497330449053302,
+            -0.002302190338275248,
+            0.007727583998519061
+          ]
+        },
+        "tight": {
+          "seconds": 3.0903100648429245,
+          "updated": 1901,
+          "angle_mrad": [
+            0.46479729332404485,
+            0.8048116105592757
+          ],
+          "bias_mrad_s": [
+            0.31073762882193773,
+            0.789035045715298
+          ],
+          "gain_change": [
+            -0.008544077212522348,
+            -0.0022603107885530377,
+            0.0022185269652270465
+          ]
+        },
+        "loose": {
+          "seconds": 3.146225780947134,
+          "updated": 1891,
+          "angle_mrad": [
+            13.947169028239568,
+            25.562952004013653
+          ],
+          "bias_mrad_s": [
+            0.24714980288797925,
+            0.572476472020507
+          ],
+          "gain_change": [
+            -0.022094054613038507,
+            -0.002600805852034491,
+            0.008926306393392432
+          ]
+        },
+        "gyro_weak": {
+          "seconds": 3.104742944939062,
+          "updated": 1901,
+          "angle_mrad": [
+            2.791865252439671,
+            5.481767462748366
+          ],
+          "bias_mrad_s": [
+            0.021244618974873706,
+            0.05319813915055675
+          ],
+          "gain_change": [
+            -0.016739151451294534,
+            -0.00266878855987906,
+            0.007738593981221658
+          ]
+        },
+        "bias_tight": {
+          "seconds": 3.0666861899662763,
+          "updated": 1901,
+          "angle_mrad": [
+            2.920335566254879,
+            5.684605161510992
+          ],
+          "bias_mrad_s": [
+            6.699256137594858e-06,
+            1.7844766318710918e-05
+          ],
+          "gain_change": [
+            -0.015468604318066514,
+            -0.0023218101962486607,
+            0.007828103605311713
+          ]
+        }
+      },
+      "elapsed": 133.05903229513206
+    },
+    "rosario": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8735800473684434,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8703442304560824,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8685949854537083,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "loose": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8741345705242791,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "gyro_weak": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8673233506961293,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "bias_tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8703679525481887,
+          "matched": 828,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 0.9418393280357122,
+          "updated": 402,
+          "angle_mrad": [
+            2.6388847801858244,
+            5.970268157213627
+          ],
+          "bias_mrad_s": [
+            0.5956979762230347,
+            1.579175529451302
+          ],
+          "gain_change": [
+            -0.018169091032341086,
+            0.0,
+            0.009675153900953045
+          ]
+        },
+        "tight": {
+          "seconds": 0.94051279197447,
+          "updated": 402,
+          "angle_mrad": [
+            0.4754892057433245,
+            1.0177229451532326
+          ],
+          "bias_mrad_s": [
+            0.6865923448589699,
+            1.9317569309970528
+          ],
+          "gain_change": [
+            -0.008342210725194539,
+            -0.0003049889190904026,
+            0.0031877930380470637
+          ]
+        },
+        "loose": {
+          "seconds": 0.9487801240757108,
+          "updated": 400,
+          "angle_mrad": [
+            11.62223442417278,
+            24.993137655636687
+          ],
+          "bias_mrad_s": [
+            0.5542966830394174,
+            1.3409869769984017
+          ],
+          "gain_change": [
+            -0.024580188391319785,
+            -0.0005759471236429887,
+            0.013685135352142582
+          ]
+        },
+        "gyro_weak": {
+          "seconds": 0.9383106329478323,
+          "updated": 402,
+          "angle_mrad": [
+            2.5937064601323416,
+            5.303713247581474
+          ],
+          "bias_mrad_s": [
+            0.05299190144506321,
+            0.14825088347169083
+          ],
+          "gain_change": [
+            -0.016977099719613552,
+            0.0,
+            0.008583271372950035
+          ]
+        },
+        "bias_tight": {
+          "seconds": 0.9267152671236545,
+          "updated": 402,
+          "angle_mrad": [
+            2.7137682887220285,
+            6.062565589752309
+          ],
+          "bias_mrad_s": [
+            1.6698974998920174e-05,
+            4.37350623979694e-05
+          ],
+          "gain_change": [
+            -0.01832968346066662,
+            0.0,
+            0.010191967669911553
+          ]
+        }
+      },
+      "elapsed": 40.56170922610909
+    },
+    "winter": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9352644052626508,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9335654071040564,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.94247447813619,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "loose": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.8056480616431312,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "gyro_weak": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9162832186370546,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "bias_tight": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9334179200516287,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 0.8653962558601052,
+          "updated": 419,
+          "angle_mrad": [
+            2.3379781531318473,
+            7.481492767782414
+          ],
+          "bias_mrad_s": [
+            0.11112867331148595,
+            0.46916224854362787
+          ],
+          "gain_change": [
+            -0.013742668814256703,
+            0.0,
+            0.012801616341102226
+          ]
+        },
+        "tight": {
+          "seconds": 0.8577753228601068,
+          "updated": 419,
+          "angle_mrad": [
+            0.31475244907655886,
+            0.6124144273950052
+          ],
+          "bias_mrad_s": [
+            0.0813720085258072,
+            0.4500332342104332
+          ],
+          "gain_change": [
+            -0.007246775953532763,
+            0.0,
+            0.008786827881065303
+          ]
+        },
+        "loose": {
+          "seconds": 0.848675079876557,
+          "updated": 413,
+          "angle_mrad": [
+            10.19085964746219,
+            25.7727935805305
+          ],
+          "bias_mrad_s": [
+            0.15188155869348463,
+            0.46820424274451145
+          ],
+          "gain_change": [
+            -0.009706435567684277,
+            0.0,
+            0.01793603113743762
+          ]
+        },
+        "gyro_weak": {
+          "seconds": 0.8491925268899649,
+          "updated": 419,
+          "angle_mrad": [
+            2.3401201831153293,
+            7.205888863200601
+          ],
+          "bias_mrad_s": [
+            0.008991582620622175,
+            0.03166279377200117
+          ],
+          "gain_change": [
+            -0.017480712026254338,
+            0.0,
+            0.016946842222476215
+          ]
+        },
+        "bias_tight": {
+          "seconds": 0.8720894909929484,
+          "updated": 419,
+          "angle_mrad": [
+            2.3347441327903526,
+            7.476851673281904
+          ],
+          "bias_mrad_s": [
+            2.9042889117154726e-06,
+            1.2187721322774782e-05
+          ],
+          "gain_change": [
+            -0.01376685462016831,
+            0.0,
+            0.0127844325954432
+          ]
+        }
+      },
+      "elapsed": 35.6766463839449
+    }
+  },
+  "variants": {
+    "park": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3774048196262327,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.367440421272038,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "middle": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.36670168936666947,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3656498246257097,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "middle_depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3656944540888416,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3731827605693994,
+          "matched": 746,
+          "max_dt_s": 0.08
+        },
+        "balanced": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4335598846391228,
+          "matched": 746,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 3.0810909559950233,
+          "updated": 1906,
+          "angle_mrad": [
+            2.3503952550747607,
+            5.117606069963393
+          ],
+          "bias_mrad_s": [
+            0.2935740631668901,
+            0.7377206060019589
+          ],
+          "gain_change": [
+            -0.027957856607200078,
+            -0.005539392771780855,
+            0.007947268463014601
+          ]
+        },
+        "middle": {
+          "seconds": 3.1027140819933265,
+          "updated": 1906,
+          "angle_mrad": [
+            0.9964202011600936,
+            2.2017495075358164
+          ],
+          "bias_mrad_s": [
+            0.35936074070912033,
+            0.8738639712374189
+          ],
+          "gain_change": [
+            -0.020082448603773357,
+            -0.004751383007000737,
+            0.0023441840933013116
+          ]
+        },
+        "depth": {
+          "seconds": 3.3152708660345525,
+          "updated": 1906,
+          "angle_mrad": [
+            2.22652742876793,
+            4.869472214892069
+          ],
+          "bias_mrad_s": [
+            0.2940733324961578,
+            0.7394178384002251
+          ],
+          "gain_change": [
+            -0.024789096775470653,
+            -0.002887140368407536,
+            0.010614558238729407
+          ]
+        },
+        "middle_depth": {
+          "seconds": 3.338140503037721,
+          "updated": 1906,
+          "angle_mrad": [
+            0.9802903229760782,
+            2.146203345491447
+          ],
+          "bias_mrad_s": [
+            0.3608261282335182,
+            0.8719559177141387
+          ],
+          "gain_change": [
+            -0.016706646881874936,
+            -0.0023176648782826485,
+            0.004132992936596483
+          ]
+        },
+        "scale_only": {
+          "seconds": 3.050231154076755,
+          "updated": 1906,
+          "angle_mrad": [
+            3.337191575340997e-06,
+            6.17765579733216e-06
+          ],
+          "bias_mrad_s": [
+            0.38555337006992635,
+            0.9264509445061687
+          ],
+          "gain_change": [
+            -0.012765928384176428,
+            -0.003983860187575012,
+            0.00015784746032091365
+          ]
+        },
+        "balanced": {
+          "seconds": 3.2641014009714127,
+          "updated": 1902,
+          "angle_mrad": [
+            13.617414918743094,
+            23.794893066917012
+          ],
+          "bias_mrad_s": [
+            0.2660464804195193,
+            0.6152535010775232
+          ],
+          "gain_change": [
+            -0.029451325012958197,
+            -0.0034988960488177836,
+            0.013909296678194707
+          ]
+        }
+      },
+      "elapsed": 141.32944746990688
+    },
+    "summer": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4385489146775105,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.48283884519214015,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "middle": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.483457915047287,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.48008918412710627,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "middle_depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.48052815205881966,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.42701603277782757,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        },
+        "balanced": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4560270849553122,
+          "matched": 1195,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 0.8383993541356176,
+          "updated": 576,
+          "angle_mrad": [
+            2.055471585713326,
+            5.3199517896028246
+          ],
+          "bias_mrad_s": [
+            0.16249990684725168,
+            0.5436983043047838
+          ],
+          "gain_change": [
+            -0.015707184582386527,
+            0.002044103729353039,
+            0.025811583614334218
+          ]
+        },
+        "middle": {
+          "seconds": 0.8799713898915797,
+          "updated": 576,
+          "angle_mrad": [
+            0.7453444358793146,
+            1.6131826066858026
+          ],
+          "bias_mrad_s": [
+            0.15414235039146928,
+            0.52011837484721
+          ],
+          "gain_change": [
+            -0.01350442492235933,
+            0.001599888356404387,
+            0.024247119276049438
+          ]
+        },
+        "depth": {
+          "seconds": 0.9024459088686854,
+          "updated": 576,
+          "angle_mrad": [
+            1.9755825628736483,
+            5.025439052889217
+          ],
+          "bias_mrad_s": [
+            0.1602157621255352,
+            0.5394510193046994
+          ],
+          "gain_change": [
+            -0.01601538167520462,
+            0.0017984305482764292,
+            0.024692185710799733
+          ]
+        },
+        "middle_depth": {
+          "seconds": 0.9333864748477936,
+          "updated": 576,
+          "angle_mrad": [
+            0.7032098068221952,
+            1.5357344223879958
+          ],
+          "bias_mrad_s": [
+            0.15334322830814598,
+            0.5141269288572298
+          ],
+          "gain_change": [
+            -0.01328148885415944,
+            0.0016939929536593924,
+            0.023178921116560492
+          ]
+        },
+        "scale_only": {
+          "seconds": 0.8075612580869347,
+          "updated": 576,
+          "angle_mrad": [
+            4.23945928728547e-06,
+            9.459462297335506e-06
+          ],
+          "bias_mrad_s": [
+            0.14163826964119358,
+            0.48850599120243804
+          ],
+          "gain_change": [
+            -0.004950050653396984,
+            -0.00023388916304497773,
+            0.0063124442938470885
+          ]
+        },
+        "balanced": {
+          "seconds": 0.8620496911462396,
+          "updated": 575,
+          "angle_mrad": [
+            11.976613370774198,
+            24.579884478741
+          ],
+          "bias_mrad_s": [
+            0.1618888172514429,
+            0.49375733024432944
+          ],
+          "gain_change": [
+            -0.016775577453482494,
+            0.0020358527531583195,
+            0.02462544149505894
+          ]
+        }
+      },
+      "elapsed": 61.221543218009174
+    },
+    "m3ed": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.4179126384425536,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9956625098680459,
+            0.9963265738771535
+          ],
+          "ratio_sum": 0.998980882965751,
+          "rmse_step_length": 0.030991116840967038
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3459245690854018,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9959701518958142,
+            0.994142205356944
+          ],
+          "ratio_sum": 0.9979840094503718,
+          "rmse_step_length": 0.025812247877667765
+        },
+        "middle": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3453750994594342,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9969184104080124,
+            0.9967091740852627
+          ],
+          "ratio_sum": 0.9993280923794258,
+          "rmse_step_length": 0.029002934339695596
+        },
+        "depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.4198902864471552,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.99500282390787,
+            0.9938382240126051
+          ],
+          "ratio_sum": 0.9975068471779212,
+          "rmse_step_length": 0.026772179957127367
+        },
+        "middle_depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3909833275090915,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9956956498522658,
+            0.9956749047696902
+          ],
+          "ratio_sum": 0.9985340128982887,
+          "rmse_step_length": 0.029319869449755478
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3822713439486904,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9978006685577537,
+            0.9973166070542695
+          ],
+          "ratio_sum": 1.0001750632644002,
+          "rmse_step_length": 0.030402450769357332
+        },
+        "balanced": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 2.56739153854389,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "median_step_ratio": [
+            0.9889682439977805,
+            0.9886284752984538
+          ],
+          "ratio_sum": 0.9907132731540025,
+          "rmse_step_length": 0.023350845913319485
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 0.6037559560500085,
+          "updated": 460,
+          "angle_mrad": [
+            5.30599708240323,
+            7.779567282645492
+          ],
+          "bias_mrad_s": [
+            0.2873507124906505,
+            0.592001365387568
+          ],
+          "gain_change": [
+            -0.022862496647157147,
+            0.0,
+            0.015169778092354026
+          ]
+        },
+        "middle": {
+          "seconds": 0.601927347946912,
+          "updated": 460,
+          "angle_mrad": [
+            0.7293001050377865,
+            1.2547624987708288
+          ],
+          "bias_mrad_s": [
+            0.24551945848485138,
+            0.5784400842864257
+          ],
+          "gain_change": [
+            -0.007713858519026168,
+            0.00023928060561358595,
+            0.008373647133784256
+          ]
+        },
+        "depth": {
+          "seconds": 0.6528672089334577,
+          "updated": 460,
+          "angle_mrad": [
+            5.388399359925741,
+            7.704464000016046
+          ],
+          "bias_mrad_s": [
+            0.2865418981531184,
+            0.5737026049510782
+          ],
+          "gain_change": [
+            -0.02138317613406571,
+            0.0,
+            0.016542837204142354
+          ]
+        },
+        "middle_depth": {
+          "seconds": 0.6548852019477636,
+          "updated": 460,
+          "angle_mrad": [
+            0.7338783789273069,
+            1.214545556905656
+          ],
+          "bias_mrad_s": [
+            0.2443521084828617,
+            0.5766305234747604
+          ],
+          "gain_change": [
+            -0.008704319634084821,
+            0.0,
+            0.006430806443692599
+          ]
+        },
+        "scale_only": {
+          "seconds": 0.6091516108717769,
+          "updated": 460,
+          "angle_mrad": [
+            3.67500764435583e-06,
+            8.27288689948662e-06
+          ],
+          "bias_mrad_s": [
+            0.23207644076031322,
+            0.5989938453130043
+          ],
+          "gain_change": [
+            -0.004450355157277741,
+            0.0008108316114029612,
+            0.006996825307392468
+          ]
+        },
+        "balanced": {
+          "seconds": 0.6459081911016256,
+          "updated": 447,
+          "angle_mrad": [
+            16.96977941066246,
+            28.389585624584843
+          ],
+          "bias_mrad_s": [
+            0.3091021775156332,
+            0.6411396347301426
+          ],
+          "gain_change": [
+            -0.03371416461503888,
+            -0.004890915773339323,
+            0.013232523825650194
+          ]
+        }
+      },
+      "elapsed": 36.402176435803995
+    },
+    "garden": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5095671459739556,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4937466743140832,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "middle": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5035164106002709,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.49501879489429007,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "middle_depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5034027550745228,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5094561778629758,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        },
+        "balanced": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3628383996777632,
+          "matched": 1097,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 3.98675247002393,
+          "updated": 1901,
+          "angle_mrad": [
+            2.910055914307784,
+            5.653349992866754
+          ],
+          "bias_mrad_s": [
+            0.26062739176148475,
+            0.6927876007703593
+          ],
+          "gain_change": [
+            -0.015497330449053425,
+            -0.0023021903382752463,
+            0.0077275839985190276
+          ]
+        },
+        "middle": {
+          "seconds": 3.969169219955802,
+          "updated": 1901,
+          "angle_mrad": [
+            0.8629387880732506,
+            1.630174394240055
+          ],
+          "bias_mrad_s": [
+            0.3006572972951198,
+            0.7798472807801071
+          ],
+          "gain_change": [
+            -0.00974719767435373,
+            -0.0022591021058410896,
+            0.0024526062241725585
+          ]
+        },
+        "depth": {
+          "seconds": 4.262821360025555,
+          "updated": 1901,
+          "angle_mrad": [
+            2.695426817505935,
+            5.256279732598773
+          ],
+          "bias_mrad_s": [
+            0.262413054882646,
+            0.6834614517210634
+          ],
+          "gain_change": [
+            -0.013689002465368217,
+            -0.0007149628046161105,
+            0.008923153550072513
+          ]
+        },
+        "middle_depth": {
+          "seconds": 4.207336944062263,
+          "updated": 1901,
+          "angle_mrad": [
+            0.8347568068121164,
+            1.5752620128288428
+          ],
+          "bias_mrad_s": [
+            0.3018317774993535,
+            0.7807887026589555
+          ],
+          "gain_change": [
+            -0.007716007113246847,
+            -0.0007416111568282912,
+            0.003835355667159173
+          ]
+        },
+        "scale_only": {
+          "seconds": 3.8980920638423413,
+          "updated": 1901,
+          "angle_mrad": [
+            3.372157003580152e-06,
+            5.9973833734892455e-06
+          ],
+          "bias_mrad_s": [
+            0.32554212055564247,
+            0.808066270625493
+          ],
+          "gain_change": [
+            -0.005817049748143271,
+            -0.0017666306981972786,
+            0.0010921010541803226
+          ]
+        },
+        "balanced": {
+          "seconds": 4.150206381920725,
+          "updated": 1895,
+          "angle_mrad": [
+            13.483047985314728,
+            24.575184709275128
+          ],
+          "bias_mrad_s": [
+            0.24332775102520257,
+            0.5561502109511441
+          ],
+          "gain_change": [
+            -0.02066467574771393,
+            -0.0012383728159683779,
+            0.010400766300274127
+          ]
+        }
+      },
+      "elapsed": 145.21331666503102
+    },
+    "rosario": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8735800473684434,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8703442304560818,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "middle": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8677482301735124,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.870194535021813,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "middle_depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8678199145017786,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8712001864175003,
+          "matched": 828,
+          "max_dt_s": 0.08
+        },
+        "balanced": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8769824255071823,
+          "matched": 828,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 1.0923726980108768,
+          "updated": 402,
+          "angle_mrad": [
+            2.6388847801858253,
+            5.970268157213611
+          ],
+          "bias_mrad_s": [
+            0.595697976223033,
+            1.579175529451303
+          ],
+          "gain_change": [
+            -0.018169091032341107,
+            0.0,
+            0.009675153900953023
+          ]
+        },
+        "middle": {
+          "seconds": 1.0066150289494544,
+          "updated": 402,
+          "angle_mrad": [
+            0.8855628025705409,
+            2.6673125801803055
+          ],
+          "bias_mrad_s": [
+            0.6962398189356108,
+            1.95394023951214
+          ],
+          "gain_change": [
+            -0.010414641664500174,
+            -0.00048318786117045075,
+            0.004360658096712359
+          ]
+        },
+        "depth": {
+          "seconds": 1.0726250428706408,
+          "updated": 402,
+          "angle_mrad": [
+            2.618124554984777,
+            5.626194625614869
+          ],
+          "bias_mrad_s": [
+            0.6083350390173037,
+            1.6005168203662579
+          ],
+          "gain_change": [
+            -0.017482512894673275,
+            0.0,
+            0.010769369953004778
+          ]
+        },
+        "middle_depth": {
+          "seconds": 1.078699970850721,
+          "updated": 402,
+          "angle_mrad": [
+            0.8677156739413344,
+            2.696829600824666
+          ],
+          "bias_mrad_s": [
+            0.6971086030125558,
+            1.9491731464168665
+          ],
+          "gain_change": [
+            -0.010933255841514593,
+            0.0,
+            0.005038599683569945
+          ]
+        },
+        "scale_only": {
+          "seconds": 1.021612775977701,
+          "updated": 402,
+          "angle_mrad": [
+            3.2658930039726594e-06,
+            7.973472406310252e-06
+          ],
+          "bias_mrad_s": [
+            0.7025788329801578,
+            2.0733493751941814
+          ],
+          "gain_change": [
+            -0.004637685025746741,
+            -0.000300870364833818,
+            0.002045164297252385
+          ]
+        },
+        "balanced": {
+          "seconds": 1.1109773190692067,
+          "updated": 400,
+          "angle_mrad": [
+            12.173576919301539,
+            23.875172154972976
+          ],
+          "bias_mrad_s": [
+            0.553059547016145,
+            1.3321950592393517
+          ],
+          "gain_change": [
+            -0.022797526203469625,
+            -0.000404064803744088,
+            0.013846439498492739
+          ]
+        }
+      },
+      "elapsed": 42.29693034896627
+    },
+    "winter": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9352644052626508,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9335654071040567,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "middle": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9354344058649109,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9430445910482556,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "middle_depth": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9349589640308998,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9499342034162152,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        },
+        "balanced": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.8847336483709086,
+          "matched": 1117,
+          "max_dt_s": 0.08
+        }
+      },
+      "stats": {
+        "joint": {
+          "seconds": 0.9127390698995441,
+          "updated": 419,
+          "angle_mrad": [
+            2.3379781531318455,
+            7.481492767782398
+          ],
+          "bias_mrad_s": [
+            0.11112867331148615,
+            0.46916224854362854
+          ],
+          "gain_change": [
+            -0.013742668814256799,
+            0.0,
+            0.012801616341102226
+          ]
+        },
+        "middle": {
+          "seconds": 0.8972572959028184,
+          "updated": 419,
+          "angle_mrad": [
+            0.5142975459431454,
+            1.0123936313512114
+          ],
+          "bias_mrad_s": [
+            0.08488236677301998,
+            0.4413835212728018
+          ],
+          "gain_change": [
+            -0.00794474512918906,
+            0.0,
+            0.010116641068000868
+          ]
+        },
+        "depth": {
+          "seconds": 0.9331458460073918,
+          "updated": 419,
+          "angle_mrad": [
+            2.012688048703876,
+            4.994885065060011
+          ],
+          "bias_mrad_s": [
+            0.10279155228269195,
+            0.4616688330508066
+          ],
+          "gain_change": [
+            -0.010419584739800819,
+            0.0,
+            0.011984942149360075
+          ]
+        },
+        "middle_depth": {
+          "seconds": 0.9347315030172467,
+          "updated": 419,
+          "angle_mrad": [
+            0.44485859816594153,
+            0.811013286017536
+          ],
+          "bias_mrad_s": [
+            0.08510879177753225,
+            0.4336316768269157
+          ],
+          "gain_change": [
+            -0.006250246125430488,
+            0.0,
+            0.008949954284885021
+          ]
+        },
+        "scale_only": {
+          "seconds": 0.8941760510206223,
+          "updated": 419,
+          "angle_mrad": [
+            3.029393499917383e-06,
+            7.1659610793714574e-06
+          ],
+          "bias_mrad_s": [
+            0.06977195064897088,
+            0.4457063032554205
+          ],
+          "gain_change": [
+            -0.004628264097033143,
+            0.0,
+            0.004103936966556244
+          ]
+        },
+        "balanced": {
+          "seconds": 0.924845420056954,
+          "updated": 417,
+          "angle_mrad": [
+            12.50466266028392,
+            24.509366838224256
+          ],
+          "bias_mrad_s": [
+            0.1336841035401533,
+            0.4626989065419354
+          ],
+          "gain_change": [
+            -0.011267991568434858,
+            0.0,
+            0.01508402297740401
+          ]
+        }
+      },
+      "elapsed": 36.75940505811013
+    }
+  },
+  "causes": {
+    "park": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3774048196262327,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 153.34125533991954
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.367440421272038,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 152.19413131949256
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3731827605693994,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 152.59588500053758
+        },
+        "rotations_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3853520308251572,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 153.34125533991954
+        },
+        "joint_gain_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3597951339869251,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 152.19413131949258
+        },
+        "split": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3811365107960671,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 152.59588500053758
+        },
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.36539896742591493,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 153.00397805576273
+        },
+        "locked_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.36616771503242035,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 152.40595553596387
+        }
+      },
+      "stats": {
+        "median": {
+          "log_offset": -0.006616754507515578,
+          "distance": 153.2388254188151
+        },
+        "locked": {
+          "log_offset": -0.002068868167248947,
+          "distance": 153.2388254188151
+        }
+      },
+      "elapsed": 128.64558681682684
+    },
+    "summer": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4385489146775105,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.39982957912056,
+          "halves": [
+            0.22711799945929687,
+            0.28640758641941805
+          ]
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.48283884519214015,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.9693241511984,
+          "halves": [
+            0.17084176832333692,
+            0.3128020394578396
+          ]
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.42701603277782757,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.39605851154144,
+          "halves": [
+            0.21249094796516277,
+            0.2822319500683707
+          ]
+        },
+        "rotations_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.43471253485619826,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.3998295791206,
+          "halves": [
+            0.22793810502410614,
+            0.2896139038026563
+          ]
+        },
+        "joint_gain_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4896625514799893,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.96932415119824,
+          "halves": [
+            0.17369724172477832,
+            0.30978197579996836
+          ]
+        },
+        "split": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.42345492011218794,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.39605851154144,
+          "halves": [
+            0.213163393543345,
+            0.28535672601573026
+          ]
+        },
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.40596645687588456,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.01325885420528,
+          "halves": [
+            0.20819696454244913,
+            0.2810533331798335
+          ]
+        },
+        "locked_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.40649813216022823,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.15952692151214,
+          "halves": [
+            0.19119099946890808,
+            0.2820461675035047
+          ]
+        }
+      },
+      "stats": {
+        "median": {
+          "log_offset": 0.002669928771271527,
+          "distance": 193.49752207258217
+        },
+        "locked": {
+          "log_offset": 0.002717249569182102,
+          "distance": 193.49752207258217
+        }
+      },
+      "elapsed": 57.93588429316878
+    },
+    "m3ed": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.4179126384425536,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 837.9483421464058,
+          "halves": [
+            1.09397525262265,
+            0.9967413678863799
+          ],
+          "median_step_ratio": [
+            0.9956625098680459,
+            0.9963265738771535
+          ],
+          "ratio_sum": 0.998980882965751,
+          "rmse_step_length": 0.030991116840967038
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3459245690854018,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 837.1143099973528,
+          "halves": [
+            1.1104986921799929,
+            0.798443409816761
+          ],
+          "median_step_ratio": [
+            0.9959701518958142,
+            0.994142205356944
+          ],
+          "ratio_sum": 0.9979840094503718,
+          "rmse_step_length": 0.025812247877667765
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3822713439486904,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 838.9474506044737,
+          "halves": [
+            0.8550421400160122,
+            1.0336755370329418
+          ],
+          "median_step_ratio": [
+            0.9978006685577537,
+            0.9973166070542695
+          ],
+          "ratio_sum": 1.0001750632644002,
+          "rmse_step_length": 0.030402450769357332
+        },
+        "rotations_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3870067485035538,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 837.948342146405,
+          "halves": [
+            1.0945851385088903,
+            0.9873266129514428
+          ],
+          "median_step_ratio": [
+            0.9956625098680283,
+            0.9963265738771812
+          ],
+          "ratio_sum": 0.9989808829657499,
+          "rmse_step_length": 0.030991116840966348
+        },
+        "joint_gain_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3781022100089837,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 837.1143099973541,
+          "halves": [
+            1.1099194913083048,
+            0.80897410204438
+          ],
+          "median_step_ratio": [
+            0.9959701518958429,
+            0.9941422053569691
+          ],
+          "ratio_sum": 0.9979840094503734,
+          "rmse_step_length": 0.025812247877667588
+        },
+        "split": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3501706658749133,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 838.9474506044735,
+          "halves": [
+            0.8560601602452422,
+            1.024014340814391
+          ],
+          "median_step_ratio": [
+            0.9978006685577621,
+            0.9973166070542684
+          ],
+          "ratio_sum": 1.0001750632644,
+          "rmse_step_length": 0.030402450769356635
+        },
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.308555436162848,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 837.9836949150526,
+          "halves": [
+            0.9783043575304483,
+            0.8846018346673022
+          ],
+          "median_step_ratio": [
+            0.9968910244072311,
+            0.9951857805782365
+          ],
+          "ratio_sum": 0.9990231382179008,
+          "rmse_step_length": 0.02577128990593071
+        },
+        "locked_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.342428507441358,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 839.2873261168907,
+          "halves": [
+            0.7919198601294118,
+            1.0006652816484864
+          ],
+          "median_step_ratio": [
+            0.9983846657563806,
+            0.9968646125419036
+          ],
+          "ratio_sum": 1.0005812980806945,
+          "rmse_step_length": 0.025753873975206523
+        }
+      },
+      "stats": {
+        "median": {
+          "log_offset": -0.000988966689026699,
+          "distance": 833.2091592913392
+        },
+        "locked": {
+          "log_offset": -0.002168687722876368,
+          "distance": 833.2091592913392
+        }
+      },
+      "elapsed": 44.15795356989838
+    },
+    "garden": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5095671459739556,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.6705200645613
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4937466743140832,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.20471311511267
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5094561778629758,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.35196841808158
+        },
+        "rotations_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.4879629552734301,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.6705200645613
+        },
+        "joint_gain_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.5151395248472879,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.20471311511267
+        },
+        "split": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.488054711452696,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.35196841808164
+        },
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.49232162253056405,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.57831681705562
+        },
+        "locked_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.49337070317377135,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.30688876041697
+        }
+      },
+      "stats": {
+        "median": {
+          "log_offset": -0.0029480513452492165,
+          "distance": 154.5830982458853
+        },
+        "locked": {
+          "log_offset": -0.0009465784701468983,
+          "distance": 154.5830982458853
+        }
+      },
+      "elapsed": 139.01864108000882
+    },
+    "rosario": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8735800473684434,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 168.28619245567285
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8703442304560818,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 167.75006583432278
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8712001864175003,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 168.1141103002928
+        },
+        "rotations_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.873811822035444,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 168.2861924556729
+        },
+        "joint_gain_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8695868133050264,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 167.75006583432287
+        },
+        "split": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8715334128647503,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 168.1141103002928
+        },
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8695718645352173,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 168.11823278344758
+        },
+        "locked_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8693150536087086,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 167.973100826011
+        }
+      },
+      "stats": {
+        "median": {
+          "log_offset": -0.0029850517680156297,
+          "distance": 166.24358547354606
+        },
+        "locked": {
+          "log_offset": -0.0019742174939721786,
+          "distance": 166.24358547354606
+        }
+      },
+      "elapsed": 38.938790979096666
+    },
+    "winter": {
+      "metrics": {
+        "sequential": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9352644052626508,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.83891939675901,
+          "halves": [
+            0.12994392405575733,
+            0.9984062313161352
+          ]
+        },
+        "joint": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9335654071040567,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.85471074833524,
+          "halves": [
+            0.13117022363430245,
+            0.9948910464941166
+          ]
+        },
+        "scale_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9499342034162152,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.8159105111366,
+          "halves": [
+            0.13502180753316012,
+            1.0132937934711894
+          ]
+        },
+        "rotations_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9320091293984588,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.83891939675902,
+          "halves": [
+            0.1266648175403831,
+            0.9955358098412526
+          ]
+        },
+        "joint_gain_only": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.936892151709617,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.85471074833515,
+          "halves": [
+            0.13440753312921588,
+            0.9977928581713743
+          ]
+        },
+        "split": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9463413928867057,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.8159105111366,
+          "halves": [
+            0.13178864852055502,
+            1.010424537907363
+          ]
+        },
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9329547879534068,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.85294358838445,
+          "halves": [
+            0.13111886596719546,
+            0.993081723038184
+          ]
+        },
+        "locked_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9367300113595678,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.85326756663437,
+          "halves": [
+            0.1341356433827786,
+            0.9990821187156403
+          ]
+        }
+      },
+      "stats": {
+        "median": {
+          "log_offset": 9.42106921490491e-05,
+          "distance": 113.55238796681499
+        },
+        "locked": {
+          "log_offset": 0.00028141346475862557,
+          "distance": 113.55238796681499
+        }
+      },
+      "elapsed": 33.597589348908514
+    }
+  },
+  "verify": {
+    "park": {
+      "metrics": {
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.3653989674259137,
+          "matched": 746,
+          "max_dt_s": 0.08,
+          "length_m": 153.00397805576267
+        }
+      },
+      "stats": {
+        "scaled": 1906
+      },
+      "elapsed": 121.23253915109672
+    },
+    "summer": {
+      "metrics": {
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.40596645687595906,
+          "matched": 1195,
+          "max_dt_s": 0.08,
+          "length_m": 198.01325885420533,
+          "halves": [
+            0.20819696454243214,
+            0.2810533331798869
+          ]
+        }
+      },
+      "stats": {
+        "scaled": 576
+      },
+      "elapsed": 56.66465701791458
+    },
+    "m3ed": {
+      "metrics": {
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.3085554361626042,
+          "matched": 993,
+          "max_dt_s": 0.08,
+          "length_m": 837.9836949150529,
+          "halves": [
+            0.9783043575302343,
+            0.8846018346668689
+          ],
+          "median_step_ratio": [
+            0.9968910244072859,
+            0.9951857805782068
+          ],
+          "ratio_sum": 0.999023138217901,
+          "rmse_step_length": 0.025771289905930903
+        }
+      },
+      "stats": {
+        "scaled": 460
+      },
+      "elapsed": 36.11247551091947
+    },
+    "garden": {
+      "metrics": {
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.49232162253056344,
+          "matched": 1097,
+          "max_dt_s": 0.08,
+          "length_m": 154.57831681705562
+        }
+      },
+      "stats": {
+        "scaled": 1901
+      },
+      "elapsed": 121.99579574097879
+    },
+    "rosario": {
+      "metrics": {
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 1.8695718645352093,
+          "matched": 828,
+          "max_dt_s": 0.08,
+          "length_m": 168.11823278344764
+        }
+      },
+      "stats": {
+        "scaled": 402
+      },
+      "elapsed": 41.90772360889241
+    },
+    "winter": {
+      "metrics": {
+        "median_anchored": {
+          "metric": "Position APE RMSE, SE3 scale1, distinct nearestGT80ms, noGTorientation",
+          "APE_m": 0.9329547879533904,
+          "matched": 1117,
+          "max_dt_s": 0.08,
+          "length_m": 120.85294358838433,
+          "halves": [
+            0.13111886596719521,
+            0.9930817230381838
+          ]
+        }
+      },
+      "stats": {
+        "scaled": 419
+      },
+      "elapsed": 31.80263586784713
+    }
+  },
+  "hashes": {
+    "v1.zip": "7167c910246bbddf0faa98c80b8d5829dc87c40b2e46dd4720dec9668357868d",
+    "job.zip": "b9c420defc609cf1150c009125cc5df066a5a4a29dac56f2bb6996a351117c24",
+    "job3.zip": "fd7e7f7b6fe22c1635767b39f6d96c2719f0694561cbd3f1d52b0a5c20084fb8",
+    "job4.zip": "362b7e9f2feef112fbe4108475580f6b653b5d5504f311c1b6d64c439c3b1f6e"
+  },
+  "scope": "CPU replay after BA. GT for scoring only. Separate historical GPU memory trials."
+}
