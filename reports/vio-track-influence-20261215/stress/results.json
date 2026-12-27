@@ -1,0 +1,151 @@
+{
+  "draft": true,
+  "GT_used_in_fit": false,
+  "GPU_jobs": 0,
+  "depth_decoder_sha256": "255f21bcad7a109b71ce78b74dd144e55e61ec84e2c7bc1d5b2672541fff3916",
+  "rows": [
+    {
+      "case": "winter",
+      "packet": 563,
+      "tracks": 224,
+      "split": false,
+      "GT_motion_m": 0.05696149789495479,
+      "motion_m": {
+        "all": 0.053333198599317205,
+        "weighted": 0.053333198599317205,
+        "drop25": 0.05351731580391028
+      },
+      "absolute_step_length_error_m": {
+        "all": 0.0036282992956375854,
+        "weighted": 0.0036282992956375854,
+        "drop25": 0.0034441820910445092
+      },
+      "random25_median_error_m": 0.0036819184659384746,
+      "source_sha256": "cc76aa76f8da174822ce9e558597ddc418781873878f5ac66f08ad8c3b861494",
+      "depth_sha256": "e41abc71080c208e0936d78e65041e1f1dcce09c41f70dd8681c7b5dc6d81f6e"
+    },
+    {
+      "case": "winter",
+      "packet": 769,
+      "tracks": 237,
+      "split": true,
+      "GT_motion_m": 0.12611439374210362,
+      "motion_m": {
+        "all": 0.002139692637630026,
+        "weighted": 0.12219337235299925,
+        "drop25": 0.1178102223866916
+      },
+      "absolute_step_length_error_m": {
+        "all": 0.12397470110447359,
+        "weighted": 0.0039210213891043705,
+        "drop25": 0.008304171355412018
+      },
+      "random25_median_error_m": 0.12378155667075133,
+      "source_sha256": "6188e0bef9caac0e1bd579bb9fb1864dba50823da7e38b256c6b5245c7164ff3",
+      "depth_sha256": "5daa53ca030ce22b03e81029e701c1ef540c81d333bc1b5fe64280a5c17dc1d8",
+      "manual_shadow_score": {
+        "labels_used_in_fit": false,
+        "observations": 215,
+        "geometry_auc": 1.0,
+        "tracker_confidence_auc": 0.9055238095238095,
+        "inside_median_weight": 1.7724200304317168e-06,
+        "outside_median_weight": 0.9507073916157875,
+        "inside_median_tracker_confidence": 0.9852713346481323,
+        "outside_median_tracker_confidence": 0.9999781250953674
+      },
+      "individual_badness_vs_error_reduction_spearman": -0.328111506348946
+    },
+    {
+      "case": "winter",
+      "packet": 805,
+      "tracks": 209,
+      "split": true,
+      "GT_motion_m": 0.15033226768295194,
+      "motion_m": {
+        "all": 0.010774436512917427,
+        "weighted": 0.14785741109421857,
+        "drop25": 0.11037674059213504
+      },
+      "absolute_step_length_error_m": {
+        "all": 0.1395578311700345,
+        "weighted": 0.002474856588733365,
+        "drop25": 0.0399555270908169
+      },
+      "random25_median_error_m": 0.1396680736848776,
+      "source_sha256": "b9e7392c1ee1ec66647e008bd11cf6214fbea3cad1994eec60571da76fd28896",
+      "depth_sha256": "40dbaeb93d81471a769b04dc1f49e0fdac8c43bc015fbcabea5856cf6a435ef7",
+      "manual_shadow_score": {
+        "labels_used_in_fit": false,
+        "observations": 174,
+        "geometry_auc": 0.9802556818181818,
+        "tracker_confidence_auc": 0.8433948863636364,
+        "inside_median_weight": 2.996510315563955e-06,
+        "outside_median_weight": 0.9392264877705756,
+        "inside_median_tracker_confidence": 0.986665666103363,
+        "outside_median_tracker_confidence": 0.9999753832817078
+      },
+      "individual_badness_vs_error_reduction_spearman": 0.5402097902097902
+    },
+    {
+      "case": "summer",
+      "packet": 599,
+      "tracks": 163,
+      "split": true,
+      "GT_motion_m": 0.22345343585352911,
+      "motion_m": {
+        "all": 0.21649725277818305,
+        "weighted": 0.21699798888761626,
+        "drop25": 0.21707877560385055
+      },
+      "absolute_step_length_error_m": {
+        "all": 0.006956183075346067,
+        "weighted": 0.006455446965912853,
+        "drop25": 0.00637466024967856
+      },
+      "random25_median_error_m": 0.006980827372355475,
+      "source_sha256": "a9031b14e455446fb129a24bfc123c7fdc1c6aadfd47f429186dd5f6a88acca5",
+      "depth_sha256": "8682b2e4164608082bf8b8cf71f08df22b4791651fe9ff00f468b44300e662a1"
+    },
+    {
+      "case": "summer",
+      "packet": 819,
+      "tracks": 232,
+      "split": false,
+      "GT_motion_m": 0.11237212148153203,
+      "motion_m": {
+        "all": 0.11468513138967379,
+        "weighted": 0.11468513138967379,
+        "drop25": 0.11436867851925522
+      },
+      "absolute_step_length_error_m": {
+        "all": 0.002313009908141761,
+        "weighted": 0.002313009908141761,
+        "drop25": 0.0019965570377231956
+      },
+      "random25_median_error_m": 0.0023716224828901483,
+      "source_sha256": "dee2057920dfafe249a703267e425ae8f24f77eb1930a2ae101f326ccd2959e5",
+      "depth_sha256": "73bbb8cacdf2730cf10c5d99c6896334e816e8620ee5e77f871bc58ca9ca2cbb"
+    },
+    {
+      "case": "summer",
+      "packet": 859,
+      "tracks": 210,
+      "split": false,
+      "GT_motion_m": 0.11375375051590593,
+      "motion_m": {
+        "all": 0.11406502291344696,
+        "weighted": 0.11406502291344696,
+        "drop25": 0.11412024923802017
+      },
+      "absolute_step_length_error_m": {
+        "all": 0.0003112723975410292,
+        "weighted": 0.0003112723975410292,
+        "drop25": 0.0003664987221142363
+      },
+      "random25_median_error_m": 0.0004466594926282527,
+      "source_sha256": "0021ea58e91f336e172ff55eceb597385515f7295c2c2ea37d6068b7151efd80",
+      "depth_sha256": "1debd868baaad3aafd7aa41a2c2d44350b2a394eebcd113eeabc9479f8168ac8"
+    }
+  ],
+  "scope": "Preselected stress cases, local translation with fixed visual rotation, not full trajectory APE"
+}

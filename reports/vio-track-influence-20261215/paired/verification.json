@@ -1,0 +1,31 @@
+{
+  "python": "3.9.6",
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "opencv": "5.1.0",
+  "counts": {
+    "ct3": 6,
+    "full": 6,
+    "full_intermittent": 2,
+    "full_persistent": 2,
+    "graph": 1,
+    "groups": 6,
+    "groups_intermittent": 2,
+    "groups_persistent": 2,
+    "l2": 6,
+    "post": 1,
+    "spread": 6,
+    "student": 6
+  },
+  "matched_support": true,
+  "ape_scipy_svd_agreement_abs_tol_m": 1e-07,
+  "limits": "Known routes; no independent holdout; no robot measurements; GPU task metrics_storage quota errors",
+  "sha256": {
+    "measurements.zip": "504d0e4cb4338062c62612132ccf11359dd078153a86079693dbba9e72bc908a",
+    "trajectory.csv": "d591210e45083630af39366ba04d9f79f21d067081cae53b9d494182d69fb795",
+    "m3ed.zip": "a07f1cb1eed57e3a79ac9f0662d84d9ed8a1c82b248fd08a122dfd28f8fd48d6",
+    "revisions.zip": "7c47c581f390e35d0420e11286c48d249bdcb8218cd1995751b8bcd454f9df4b",
+    "stress.csv": "e4da4b01ea142d1adbe479258c9f6aa49468904fc68fd0d5194046c868f6a440",
+    "combined.json": "38047c9d1c88eaaf584264cef9f70d5e5802d6a71fd28cf3c3c822e4ee11d7ad"
+  }
+}

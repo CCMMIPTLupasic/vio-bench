@@ -1,0 +1,36 @@
+{
+  "draft": true,
+  "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "opencv": "5.1.0",
+  "GPU_jobs": 0,
+  "independent_auc_mannwhitney": 0.8376213639910784,
+  "independent_auc_roc_area": 0.8376213639910783,
+  "source_query_cohorts_verified": 684,
+  "maximum_revision_lag_frames": 10,
+  "maximum_track_age_frames": 9,
+  "raw_artifacts_sha256": {
+    "final/pairs.csv": "0b4f228119a651dc78ef438de3b814a716d15a0447ac44cf4b8f66277f43d0ef",
+    "final/m3ed-revision-error.csv": "b009502b89067ac32c615e992acdbec719b8f723feaeb79bf42e9e0c33a922fe",
+    "final/results.json": "7563c0c7524b9ddeb2d2280b4d5419d536d4e4127387492c5bacba5dcbec881b",
+    "final/cache-provenance.json": "4f89e43a00f40c02bdc7e4c65715591fb3e4a7694b9dd1873e3787cab1014a30",
+    "final/individual-deletions.csv": "79f2d7c5a23adaca1ce196da25096f73e6934b77c5933d64bd286477d79c163d",
+    "stress/results.json": "7fccacecc60e9fd561f6788aecdc284f20877f138f87f09cadb29e08ffd903aa",
+    "stress/individual-deletions.csv": "52b499b83832b611db4b8d99ee046586232bd50f5b8aeb4b5ba537d324934ebf"
+  },
+  "code_sha256": {
+    "tools/track_influence/test_core.py": "16af9c0a1b0682559cb63cd3fbcd5f048b00be50c1f348f84f72292fed3e2491",
+    "tools/track_influence/__init__.py": "b7835abd5f5b0ee82e082ba95bc7f2d0413109a381a135633d34875bedc4395a",
+    "tools/track_influence/core.py": "db7367d34a3b5cd5d094f937e19b7cedf8718a6922d7831455bcb54240be5b5d",
+    "tools/track_influence/build_report.py": "a82ecb7a09c3fc9e404db38aa7ff41590fa78ac773d9da9ccc6984c73562f116",
+    "tools/track_influence/stress.py": "72fdd1c9f3d76b2e1709e18eb4978d461aaf5da3698e1edef6b434c986e9d96d",
+    "tools/track_influence/study.py": "bc68236ff7a362233ce31e2bda23de32f16dd13fe8bf09ec2997a753de1eaa67"
+  },
+  "limitations": [
+    "One M3ED interval; repeated tracks, time-block bootstrap",
+    "Epipolar inconsistency is not complete 2D ground truth",
+    "Local translation diagnostics are not full TWIG APE",
+    "Per-track influence is a newly added diagnostic, not a deployed TWIG weight"
+  ]
+}
