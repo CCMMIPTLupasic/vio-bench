@@ -1,0 +1,374 @@
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -258,6 +258,16 @@
+             self.window = VelocityWindow(stamps, force, observer=tuning.tilt_observer)
+         self.joint = None
+         self.closed = False
++        self.disparity_bias = None
++
++    def enable_disparity_bias(self, fb, width, mode):
++        from .disparity_bias import DisparityBias
++        if self.joint is not None or self.closed or self.disparity_bias is not None:
++            raise ValueError("Configure disparity bias once before the first frame")
++        if (self.window is None or self.scale_continuity or self.noise.ray_power != 1.
++                or self.noise.camera_y_angle is not None or self.noise.depth_rel):
++            raise ValueError("Expected standard Observer noise and velocity window")
++        self.disparity_bias = DisparityBias(fb, width, mode)
+ 
+     def _publish(self, row, gyro, covered):
+         if self.gyro_tilt is not None:
+@@ -290,7 +300,11 @@
+         points = observe() if all(covered) else None
+         if self.turn_check is not None:
+             self.turn_check.packet(native, self.course.raw, points)
+-        rows, stats = self.joint.step(np.array(poses), Rotation.from_quat(gyros), points)
++        packet, gyro = np.array(poses), Rotation.from_quat(gyros)
++        if self.disparity_bias is None:
++            rows, stats = self.joint.step(packet, gyro, points)
++        else:
++            rows, stats = self.disparity_bias.step(self.joint, packet, gyro, points)
+         del self.queue[:2]
+         if self.window is not None:
+             evidence = None
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -127,6 +127,8 @@
+     parser.add_argument("--torch-sampler", action="store_true")
+     parser.add_argument("--first-estimate", action="store_true")
+     parser.add_argument("--right", type=Path, help="Rectified cam1/data directory for live SGBM")
++    parser.add_argument("--disparity-bias", choices=("observe", "apply"),
++                        help="Experimental residual stereo calibration for balanced-observer")
+     parser.add_argument("--stereo-prefetch", type=int, choices=(1, 2), default=1,
+                         help="Maximum number of stereo pairs submitted to the CPU loader")
+     parser.add_argument("--anchor-lag", type=int)
+@@ -145,6 +147,8 @@
+         parser.error("Choose a new output directory")
+     if not a.right and a.stereo_prefetch != 1:
+         parser.error("--stereo-prefetch needs --right")
++    if a.disparity_bias and (not a.right or a.profile != "balanced-observer"):
++        parser.error("--disparity-bias requires --right and --profile balanced-observer")
+     args = a.native[1:]
+     gyro = str(a.gyro_config.resolve(strict=True))
+     measurement = str(a.measurement_config.resolve(strict=True))
+@@ -153,6 +157,8 @@
+                    backward=a.backward, triton=not a.torch_sampler, pace=a.pace,
+                    first_estimate=a.first_estimate, anchor_lag=a.anchor_lag,
+                    right=str(a.right) if a.right else None, stereo_prefetch=a.stereo_prefetch)
++    if a.disparity_bias:
++        options["disparity_bias"] = a.disparity_bias
+     flags = {"--out": str(a.out.resolve()), "--ba-iters": str(a.ba_iters),
+              "--patches": str(a.patches), "--select": "superpoint",
+              "--tracker": "cotracker3", "--image-channels": "gray"}
+--- a/tools/native_joint/online_runtime.py
++++ b/tools/native_joint/online_runtime.py
+@@ -16,7 +16,10 @@
+     def __init__(self, slam, args, camera, config, *, iterations, backward=False,
+                  triton=False, fused=False, lag=0, pace=False, start_time=-np.inf,
+                  window=12, first_estimate=False, anchor_lag=0, right=None,
+-                 stereo_prefetch=1, stream_tuning=None):
++                 stereo_prefetch=1, stream_tuning=None, disparity_bias=None):
++        if disparity_bias is not None and not right:
++            raise ValueError("Disparity bias requires rectified stereo input")
++        self.disparity_bias = disparity_bias
+         from temporal_depth import sample_maps
+ 
+         if (args.tracker != "cotracker3" or args.select != "superpoint" or
+@@ -74,6 +77,9 @@
+         if self.right:
+             from .stereo_input import StereoReader
+             self.stereo = StereoReader(rgbd, self.right)
++            if self.disparity_bias is not None:
++                self.callback.consumer.stream.enable_disparity_bias(
++                    self.stereo.fb, int(rgbd.shape[1]), self.disparity_bias)
+ 
+     def depth(self, rgbd, stamp, name, image=None):
+         if self.stereo is not None:
+@@ -133,6 +139,9 @@
+                     raise ValueError("Incomplete stereo coverage")
+                 stats.update(stereo_calls=self.stereo.calls, sgbm_seconds=self.stereo.seconds,
+                              stereo_prefetch=self.stereo_prefetch)
++                if self.disparity_bias is not None:
++                    stream = self.callback.consumer.stream
++                    stats["disparity_bias"] = stream.disparity_bias.summary(stream.K)
+             np.save(self.directory/"arrival.npy", self.times)
+             stats["parameters"] = self.parameters
+             stats["gpu"] = torch.cuda.get_device_name()
+--- /dev/null
++++ b/tools/native_joint/disparity_bias.py
+@@ -0,0 +1,150 @@
++"""Experimental stereo calibration for the KLT scale stage of TWIG Observer.
++
++The two parameters are residuals *after* the depth provider's calibration.
++Nuisance motion in the calibration fit is discarded. Only the previous fit
++can affect the current pose. No calibration state is shared between streams.
++"""
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++from . import joint_packet as jp
++
++
++def _linearize(p, rows, K, T, gain, fb, start):
++    """Rotation, gyro bias, two free 3D steps, disparity intercept and slope."""
++    r, J, _, edge = jp._vision(p, rows, K, T, gain)
++    cam = Rotation.from_quat(p[:, 4:]).as_matrix() @ T[:3, :3]
++    i, j = rows[:, :2].astype(int).T
++    D = (cam[j, :, :2] * np.diag(K)[:2]
++         - cam[j, :, 2:] * (rows[:, 4:6] - K[:2, 2])[:, None, :])
++    step = D.transpose(0, 2, 1) * rows[:, 6:7, None] * (i-j)[:, None, None]
++    H = np.zeros((len(rows), 2, 17))
++    H[:, :, :3] = J * (1-2*edge)[:, None, None]
++    H[:, :, 3:6] = J * edge[:, None, None]
++    H[:, :, 9:12] = step * (1-edge)[:, None, None]
++    H[:, :, 12:15] = step * edge[:, None, None]
++    # The projection is affine in rho, including the IMU-to-camera lever arm.
++    infinite = rows.copy()
++    infinite[:, 6] = 0.
++    H[:, :, 15] = (jp._vision(p, infinite, K, T, gain)[0] - r) / (rows[:, 6:7] * fb)
++    H[:, :, 16] = H[:, :, 15] * (rows[:, 2:3] - K[0, 2]) / K[0, 0]
++    return r - (J @ start) * (edge == 0)[:, None], H
++
++
++def _fit(p, gyro, rows, joint, gain, fb, start, cov):
++    K, T, noise = joint.K, joint.T, joint.noise
++    r, H = _linearize(p, rows, K, T, gain, fb, start)
++    # Gyro and orientation priors follow the standard Observer packet model.
++    R = Rotation.from_quat(p[:, 4:])
++    innovation = (R[:-1] * (gyro[:-1].inv()*gyro[1:]) * R[1:].inv()).as_rotvec()
++    innovation[0] += start
++    G = np.zeros((2, 3, 17))
++    G[0, :, :3] = np.eye(3)
++    G[1, :, :3] = -np.eye(3)
++    G[1, :, 3:6] = np.eye(3)
++    G[:, :, 6:9] = R[:-1].as_matrix() * np.diff(p[:, 0])[:, None, None]
++    G = G.reshape(-1, 17) / noise.gyro
++    prior = G.T @ G + np.diag([noise.angle**-2]*6 + [noise.bias**-2]*3 + [0.]*8)
++    prior[3:6, 3:6] += np.eye(3) * (noise.end_weight-1) / noise.angle**2
++    prior[-2:, -2:] += np.linalg.inv(cov)
++    rhs = G.T @ (innovation.ravel() / noise.gyro)
++
++    # Local disparity noise (0.5 px) acts along the displacement derivative.
++    u = H[:, :, 15]
++    norm = np.linalg.norm(u, axis=1)
++    v = u / np.maximum(norm[:, None], 1.e-12)
++    shrink = 1. - 1. / np.hypot(1., norm*.5/noise.pixel)
++    W = np.eye(2) - shrink[:, None, None] * v[:, :, None] * v[:, None, :]
++    H, r = W @ H, (W @ r[:, :, None])[:, :, 0]
++    h = H.reshape(-1, 17)
++    weights = jp._ray_weights(rows, K, noise.ray_power)
++    x = np.zeros(17)
++    for _ in range(5):
++        e = r + H @ x
++        w = min(1., noise.max_tracks/len(rows)) * weights / (noise.pixel**2 + (e*e).sum(1))
++        ht = h.T * np.repeat(w, 2)
++        normal = prior + np.einsum('ik,kj->ij', ht, h)
++        x = np.linalg.solve(normal, rhs - np.einsum('ik,k->i', ht, r.ravel()))
++    if np.linalg.cond(normal) > 1.e12:
++        return None
++    return x[-2:], np.linalg.inv(normal)[-2:, -2:]
++
++
++class DisparityBias:
++    """Optional two-parameter model, evaluated on every accepted triplet."""
++
++    def __init__(self, fb, width, mode):
++        if mode not in ('observe', 'apply'):
++            raise ValueError('Expected observe or apply')
++        if not np.isfinite(fb) or fb <= 0 or not isinstance(width, int) or width <= 0:
++            raise ValueError('Expected positive stereo fB and image width')
++        self.fb, self.width, self.mode = float(fb), width, mode
++        self.theta = np.zeros(2)
++        self.cov = np.eye(2) * .5**2
++        self.updates = self.applied = self.skipped = 0
++        self.samples = self.proposed = 0
++        self.sum_px = self.max_abs_px = 0.
++
++    def common(self, K):
++        x = (np.array([-.5, self.width-.5]) - K[0, 2]) / K[0, 0]
++        endpoints = self.theta[0] + self.theta[1]*x
++        return float(np.clip(0., endpoints.min(), endpoints.max()))
++
++    def summary(self, K):
++        return dict(mode=self.mode, updates=self.updates, applied=self.applied,
++                    skipped=self.skipped, samples=self.samples, proposed=self.proposed,
++                    mean_px=self.sum_px / max(self.samples, 1), max_abs_px=self.max_abs_px,
++                    intercept_px=float(self.theta[0]),
++                    slope_px=float(self.theta[1]), next_px=self.common(K),
++                    covariance=self.cov.tolist())
++
++    def step(self, joint, packet, gyro, rows):
++        if rows is None or not len(rows):
++            return joint.step(packet, gyro, rows)
++        K, T, noise = joint.K, joint.T, joint.noise
++        b, slope = self.theta
++        calibration = rows.astype(float, copy=True)
++        calibration[:, 6] -= (b + slope*(rows[:, 2]-K[0, 2])/K[0, 0]) / self.fb
++        if not np.isfinite(calibration).all() or np.any(calibration[:, 6] <= 0.):
++            self.skipped += 1
++            return joint.step(packet, gyro, rows)
++        q = self.common(K)
++        self.samples += 1
++        self.proposed += int(q != 0.)
++        self.sum_px += q
++        self.max_abs_px = max(self.max_abs_px, abs(q))
++        motion = rows
++        if self.mode == 'apply' and q:
++            motion = rows.astype(float, copy=True)
++            motion[:, 6] -= q / self.fb
++            self.applied += 1
++        start = joint.start.copy()
++        result = joint.step(packet, gyro, motion)
++        if joint.covariance is None:
++            return result
++        p = jp.bridge(packet, gyro) if result[1][0] else packet
++        for source in (calibration, motion):
++            _, ratios, px, epi = jp.measure(p, source, K, T)
++            keep, count = jp._support(ratios, px, epi, noise)
++            if count >= noise.min_tracks:
++                break
++        else:
++            self.skipped += 1
++            return result
++        weights = jp._ray_weights(calibration[keep], K, noise.ray_power)
++        gain = jp._weighted_median(ratios[keep], weights)
++        try:
++            fit = _fit(p, gyro, calibration, joint, gain, self.fb, start, self.cov)
++            if fit is not None:
++                delta, cov = fit
++                if np.isfinite(delta).all() and np.isfinite(cov).all():
++                    np.linalg.cholesky(cov)
++                    self.theta += delta
++                    self.cov = cov
++                    self.updates += 1
++                    return result
++        except np.linalg.LinAlgError:
++            # Singular translation geometry cannot supply a calibration update.
++            pass
++        self.skipped += 1
++        return result
+--- /dev/null
++++ b/tools/native_joint/test_disparity_bias.py
+@@ -0,0 +1,80 @@
++import json
++import sys
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++
++from . import joint_packet as jp
++from .disparity_bias import DisparityBias, _linearize
++from .test_packet_scale import K, observations, trajectory
++from .run_online import main
++
++
++def make_joint(p):
++    return jp.JointStepper(K, np.eye(4), jp.PacketNoise(ray_power=1.), p[0],
++                           keep_covariance=True)
++
++
++@pytest.mark.parametrize('bias', [-.5, .5])
++def test_signed_bias_is_causal_and_inputs_are_immutable(bias):
++    p = trajectory(21)
++    raw, test, shadow = [make_joint(p) for _ in range(3)]
++    observer = DisparityBias(64., 640, 'observe')
++    calibration = DisparityBias(64., 640, 'apply')
++    for i in range(0, 20, 2):
++        poses = p[i:i+3]
++        rows = observations(poses, np.eye(4), 1.2)
++        rows[:, 6] += (bias + .2*(rows[:, 2]-320)/500) / 64
++        rows.flags.writeable = False
++        args = poses, Rotation.identity(3), rows
++        ref = raw.step(*args)[0]
++        np.testing.assert_array_equal(observer.step(shadow, *args)[0], ref)
++        out = calibration.step(test, *args)[0]
++        if i == 0:
++            np.testing.assert_array_equal(out, ref)
++    assert observer.applied == 0 and calibration.applied == 9
++    assert calibration.theta[0] == pytest.approx(bias, abs=.08)
++    assert calibration.theta[1] > 0
++    assert not np.allclose(out, ref)
++    json.dumps(calibration.summary(K), allow_nan=False)
++
++
++def test_disparity_and_motion_jacobians_for_both_directions():
++    p = trajectory(3)
++    p[:, 4:] = Rotation.from_euler('y', [0., .02, .05]).as_quat()
++    T = np.eye(4)
++    T[:3, 3] = [.4, .11, .7]
++    rows = observations(p, T, 1.2)
++    _, H = _linearize(p, rows, K, T, 1.2, 64., np.zeros(3))
++    for j in range(8):
++        def residual(eps):
++            tr, z = p.copy(), rows.copy()
++            if j < 6:
++                tr[1+j//3:, 1+j%3] += eps/1.2
++            else:
++                z[:, 6] -= eps/64. * (1. if j == 6 else (z[:, 2]-320)/500)
++            return jp._vision(tr, z, K, T, 1.2)[0]
++        derivative = (residual(.0001)-residual(-.0001))/.0002
++        np.testing.assert_allclose(derivative, H[:, :, 9+j], atol=1.e-7)
++
++
++def test_zero_crossing_and_noncentered_principal_point():
++    cal = DisparityBias(64., 640, 'apply')
++    cal.theta[:] = [.2, 1.]
++    assert cal.common(K) == 0.
++    k = K.copy()
++    k[0, 2] = 50.
++    assert cal.common(k) == pytest.approx(.2 - 50.5/500)
++    p = trajectory(3)
++    cal.step(make_joint(p), p, Rotation.identity(3), None)
++    assert cal.updates == 0
++
++
++@pytest.mark.parametrize('args', [[], ['--right', 'camera1', '--profile', 'fast']])
++def test_online_cli_requires_observer_stereo(monkeypatch, capsys, args):
++    argv = ['run_online', '--entry', 'e', '--gyro-config', 'g', '--measurement-config',
++            'm', '--out', 'unused-trajectory', '--disparity-bias', 'observe', *args, '--']
++    monkeypatch.setattr(sys, 'argv', argv)
++    with pytest.raises(SystemExit):
++        main()
++    assert '--disparity-bias requires' in capsys.readouterr().err
+--- /dev/null
++++ b/tools/native_joint/DISPARITY_BIAS.md
+@@ -0,0 +1,40 @@
++# TWIG Observer · остаточная ошибка стереоглубины
++
++Эксперимент для статичных сцен. Применяется в блоке коротких KLT-соответствий после графа SuperPoint и CoTracker3. Параметры камеры, измерения графа и исходные карты глубины остаются неизменными. Ветку RGB-D с прямым измерением глубины эта модель не описывает.
++
++## Режимы
++
++В [команде онлайн-обработки](ONLINE.md) вместе с `--profile balanced-observer` и `--right` можно перед разделителем `--` добавить один из аргументов.
++
++- `--disparity-bias observe` оценивает параметры для диагностики и сохраняет штатные позы.
++- `--disparity-bias apply` применяет оценку с предыдущей тройки кадров.
++- При отсутствии аргумента расчёт отключён.
++
++Для диагностики сначала использовать observe. В `online.json` поле `disparity_bias` хранит число троек с доступной оценкой samples, предложенные ненулевые поправки proposed, число подач изменённых треков applied, обновления параметров updates и пропуски из-за вырожденности или недопустимой глубины skipped. mean_px включает нулевые предложения. max_abs_px — максимальный модуль. intercept_px и slope_px — последние параметры b и s, next_px — предложение для следующей тройки. Фактическое влияние на позу зависит от штатной проверки опор.
++
++## Измерение
++
++Пусть d — диспаратность после штатной калибровки, f — фокусное расстояние в пикселях, B — база камер в метрах. Справа и слева должны быть синхронные ректифицированные изображения.
++
++    xᵢ = (uᵢ − cₓ) / fₓ
++    dᵢ = fₓ B / Zᵢ + b + s xᵢ + εᵢ
++    ρᵢ = (dᵢ − b − s xᵢ) / (fₓ B)
++
++b задаёт общий остаток в пикселях, s описывает изменение вдоль горизонтали кадра, εᵢ — местную ошибку. Глобальный масштаб fₓ B считается известным. Ошибку произведения fₓ B и изменение длины переноса эта модель сама по себе разделить не может. Даже при точной калибровке в b и s могут попадать систематические ошибки стереосопоставления, трекера, поворота и синхронизации.
++
++Вспомогательная задача использует все исходные короткие соответствия принятой тройки. Шесть компонент поворота, три компоненты остаточного смещения гироскопа и шесть компонент двух независимых переносов уточняются вместе с b и s. Пять итераций перевзвешивания минимизируют ошибку проекции со штрафом Коши, квадратичные ограничения от гироскопа и ориентации и отклонение от прошлой оценки (b, s). Начальная ковариация равна 0,25 I, параметры считаются постоянными в пределах потока. Для каждого трека вдоль производной проекции по диспаратности учитывается дополнительный разброс 0,5 пикселя. Ковариация параметров берётся из обратной матрицы нормальных уравнений. Это локальное приближение, соседние тройки частично зависимы.
++
++В основной решатель возвращается только общая часть. Для координат двух краёв кадра вычисляются значения b + s x. Из отрезка между ними выбирается ближайшее к нулю значение q. При разных знаках q равна нулю. На следующей тройке применяется ρ − q / (fₓ B) до выбора опор для движения. Это консервативная эвристика. Отдельных правил для городского движения, разбиения кадра на квадранты и асимметричной коррекции знака нет.
++
++## Проверка 22 декабря 2026 года
++
++Повтор CPU-части с сохранёнными входами графа и KLT, тем же временем публикации и теми же метками эталона. APE RMSE в метрах после жёсткого совмещения.
++
++| Фрагмент | Штатный и observe | apply |
++|---|---:|---:|
++| M3ED Tree Tunnel | 1,2865 | 1,2481 |
++| FoMo лето | 0,2160 | 0,2194 |
++| FoMo зима | 0,6254 | 0,6256 |
++| Rosario 03 | 0,1760 | 0,1844 |
++
++Среднее геометрическое отношение APE выросло на 0,8%. Устойчивый выигрыш на исходных записях не установлен. При искусственном добавлении ±0,5 пикселя к KLT-диспаратностям после отбора точек apply улучшил 7 из 8 сравнений с искажённой базой. На Tree Tunnel при −0,5 пикселя оба варианта дали 15,04 м. Такой тест сохраняет входы графа и не воспроизводит полную перекалибровку стереопары. Новых GPU-замеров скорости и памяти нет.
