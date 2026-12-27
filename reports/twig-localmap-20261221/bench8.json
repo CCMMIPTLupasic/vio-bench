@@ -1,0 +1,13 @@
+{
+  "machine": "arm64",
+  "os": "Darwin",
+  "cv": "5.1.0",
+  "threads": 14,
+  "stride": 8,
+  "cap": 500,
+  "iters": 4,
+  "start_peak_mib": 66.390625,
+  "peak_mib": 88.9375,
+  "keyframe_bytes": 96000,
+  "camera_rays_bytes": 48000
+}

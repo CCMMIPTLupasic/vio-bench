@@ -1,0 +1,8 @@
+rosario:256:32
+rosario:672:32
+park:976:32
+park:2536:32
+garden:976:32
+garden:2536:32
+terra:900:32
+terra:2340:32

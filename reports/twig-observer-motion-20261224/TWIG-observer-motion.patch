@@ -1,0 +1,499 @@
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -5,6 +5,17 @@
+ [Единый профиль balanced](../../docs/research/2026-12-13-balanced.md) · [Сравнение с fast](../../docs/research/reports/balanced-20261213.pdf) · [Исходные замеры](../../docs/research/2026-12-13-online.md)
+ 
+ Один процесс обрабатывает одну подготовленную запись. На вход подаются синхронные выпрямленные изображения, временные метки, параметры камер и журнал IMU. Для CoTracker3 используются веса offline, окно состоит только из уже полученных кадров. Треки, глубина и позы от предыдущих запусков не требуются при наличии правой камеры. Формат входного каталога, метаданные глубины и проверенные конфигурации остаются такими же, как у native_joint. Стандартные веса и внешние исходники в этот пакет не входят.
++
++## Гипотезы движения внутри Observer
++
++Перед разделителем `--` укажите `--profile balanced-observer --observer-motion layers`. Без флага сохраняется исходное поведение. Для источника глубины нужна калибровка `stereo_fb` либо стереопары через `--right`. Параметры `--short-scale` и `--disparity-bias` используют те же измерения и с этим опытом не совмещаются.
++
++* `length` добавляет к оценке общего масштаба двух шагов одну длину KLT на пару.
++* `layers` смешивает общую оценку и оценки по ближней и дальней половинам наблюдений. Веса пересчитываются на каждой итерации.
++* `depth` использует [потоковый фильтр](depth_motion.py) с четырьмя кандидатами переноса по картам глубины на пару. KLT уточняет вероятности. При подгонке масштаба сохраняются отдельные гипотезы, включая перенос скорости через пропуски.
++* `depth-mean` сначала усредняет те же векторы. Это контроль для `depth`.
++
++[Дополнительная функция потерь](observer_motion.py) действует только в обычном решении пакета при достаточной опоре KLT. Направление движения и поворот в этом слагаемом фиксированы. Окно и расписание публикации прежние, возможны дополнительные затраты CPU. В `online.json` поле `observer_motion` содержит режим, число обработанных пар и число пар с доступным фактором до штатной проверки опоры. Профиль проверен на повторе входов Observer. Сквозной запуск с CUDA и соблюдение бюджета времени не проверены.
+ 
+ ## Масштаб по коротким трекам
+ 
+--- a/tools/native_joint/depth_motion.py
++++ b/tools/native_joint/depth_motion.py
+@@ -123,6 +123,7 @@
+         self.n = self.next_output = 0
+         self.last = None
+         self.finished = False
++        self.last_mixture = None
+ 
+     def push(self, t0, t1, R, bank, length=None):
+         if self.finished or (self.last is not None and t0 != self.last):
+@@ -222,9 +223,11 @@
+         modes = np.vstack(values)
+         self.next_output += 1
+         self.steps.pop(i - 4, None)
++        self.last_mixture = None
+         if not np.isfinite(logw).any():
+             return i, np.zeros(12)
+         w = np.exp(logw - logsumexp(logw))
++        self.last_mixture = modes, w
+         mu = w @ modes
+         diff = modes - mu
+         C = (diff.T * w) @ diff + np.eye(3) * 0.022**2
+--- a/tools/native_joint/joint_packet.py
++++ b/tools/native_joint/joint_packet.py
+@@ -102,7 +102,7 @@
+     return float(np.interp(.5*w.sum(), np.cumsum(w)-.5*w, values[order]))
+ 
+ 
+-def _solve(packet, gyro, rows, K, T, gain, start, noise, weights=None, *, normal_out=None):
++def _solve(packet, gyro, rows, K, T, gain, start, noise, weights=None, *, normal_out=None, motion=None):
+     """Robust linearized MAP in [dtheta1, dtheta2, residual body bias, dgain]."""
+     r, J, A, edge = _vision(packet, rows, K, T, gain)
+     n = len(rows)
+@@ -149,6 +149,12 @@
+         W = np.eye(2)-shrink[:, None, None]*unit[:, :, None]*unit[:, None, :]
+         H = W @ H
+         r = (W @ r[:, :, None])[:, :, 0]
++    if motion is not None:
++        # Camera displacement in the earlier camera. Only body translation
++        # scales with gain, the metric camera lever arm remains fixed.
++        cam = R[:-1].as_matrix() @ T[:3, :3]
++        step = np.einsum("nji,nj->ni", cam, np.diff(packet[:, 1:4], axis=0))
++        lever = np.einsum("nji,nj->ni", cam, np.diff(R.apply(T[:3, 3]), axis=0))
+     h = H.reshape(-1, 10)
+     x = np.zeros(10)
+     for _ in range(5):
+@@ -158,7 +164,14 @@
+             w *= weights
+         ht = h.T * np.repeat(w, 2)
+         normal = prior + np.einsum('ik,kj->ij', ht, h)
+-        x = np.linalg.solve(normal, rhs - np.einsum('ik,k->i', ht, r.ravel()))
++        b = rhs - np.einsum('ik,k->i', ht, r.ravel())
++        if motion is not None:
++            for i, factor in enumerate(motion):
++                if factor is not None:
++                    info, grad = factor.linearize(step[i], lever[i], gain+x[9])
++                    normal[9, 9] += info
++                    b[9] += info*x[9] - grad
++        x = np.linalg.solve(normal, b)
+     if normal_out is not None:
+         normal_out[:] = normal
+     return x
+@@ -178,7 +191,7 @@
+         self.position = first[1:4].copy()
+         self.stamp = first[0]
+ 
+-    def step(self, packet, gyro, rows):
++    def step(self, packet, gyro, rows, *, motion=None):
+         if (packet.shape != (3, 8) or packet[0, 0] != self.stamp or
+                 not np.all(np.diff(packet[:, 0]) > 0) or not np.isfinite(packet).all()):
+             raise ValueError("Packets must share exactly one endpoint")
+@@ -206,8 +219,9 @@
+                     gain = _weighted_median(ratios[keep], weights)
+                 else:
+                     gain = float(np.median(ratios[keep]))
++                extra = {} if motion is None else {"motion": motion}
+                 dx = _solve(packet, gyro, selected, K, T, gain, start, noise, weights,
+-                            normal_out=self.normal)
++                            normal_out=self.normal, **extra)
+                 if (.3 < gain+dx[9] < 3 and np.linalg.norm(dx[:6]) <= .03
+                         and np.isfinite(dx).all()):
+                     x = dx
+--- a/tools/native_joint/live_packets.py
++++ b/tools/native_joint/live_packets.py
+@@ -113,7 +113,10 @@
+                 return self.observations.pop(k-2)
+             return self.observe(k-2)
+ 
+-        result = self.stream.push(native, projected, self.image(k), observe)
++        extra = {}
++        if self.stream.motion is not None and self.stream.motion.filter is not None:
++            extra["rho"] = self.depth(k)[0]
++        result = self.stream.push(native, projected, self.image(k), observe, **extra)
+         if self.anchor is None:
+             self._emit(result, available)
+         elif result:
+--- a/tools/native_joint/online_runtime.py
++++ b/tools/native_joint/online_runtime.py
+@@ -18,7 +18,11 @@
+     def __init__(self, slam, args, camera, config, *, iterations, backward=False,
+                  triton=False, fused=False, lag=0, pace=False, start_time=-np.inf,
+                  window=12, first_estimate=False, anchor_lag=0, right=None,
+-                 stereo_prefetch=1, stream_tuning=None, disparity_bias=None, short_scale=False):
++                 stereo_prefetch=1, stream_tuning=None, disparity_bias=None, short_scale=False,
++                 observer_motion=None):
++        if observer_motion and (disparity_bias or short_scale):
++            raise ValueError("Observer motion and other KLT corrections share measurements")
++        self.observer_motion = observer_motion
+         if disparity_bias is not None and not right:
+             raise ValueError("Disparity bias requires rectified stereo input")
+         self.disparity_bias = disparity_bias
+@@ -88,6 +92,14 @@
+             if self.disparity_bias is not None:
+                 self.callback.consumer.stream.enable_disparity_bias(
+                     self.stereo.fb, int(rgbd.shape[1]), self.disparity_bias)
++
++        if self.observer_motion:
++            fb = (self.stereo.fb if self.stereo is not None
++                  else getattr(rgbd, "noise", {}).get("stereo_fb"))
++            if fb is None:
++                raise ValueError("Observer motion requires stereo_fb in the registered depth calibration")
++            self.callback.consumer.stream.enable_motion(self.observer_motion, float(fb))
++            self.parameters["observer_motion"] = self.observer_motion
+ 
+     def depth(self, rgbd, stamp, name, image=None):
+         if self.stereo is not None:
+@@ -163,6 +175,9 @@
+             np.save(self.directory/"arrival.npy", self.times)
+             if self.short_input is not None:
+                 stats["short_scale"] = dict(pairs=self.short.measured, usable=self.short.usable)
++            if self.observer_motion:
++                motion = self.callback.consumer.stream.motion
++                stats["observer_motion"] = dict(mode=motion.mode, pairs=motion.pairs, usable=motion.usable)
+             stats["parameters"] = self.parameters
+             stats["gpu"] = torch.cuda.get_device_name()
+             stats["peak_allocated_mib"] = torch.cuda.max_memory_allocated()/2**20
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -137,6 +137,8 @@
+     parser.add_argument("--torch-sampler", action="store_true")
+     parser.add_argument("--first-estimate", action="store_true")
+     parser.add_argument("--right", type=Path, help="Rectified cam1/data directory for live SGBM")
++    parser.add_argument("--observer-motion", choices=("length", "layers", "depth", "depth-mean"),
++                        help="Experimental motion likelihood in balanced-observer's joint scale update")
+     parser.add_argument("--short-scale", action="store_true",
+                         help="Soft adjacent camera length factors from KLT, stereo and gyro (requires --right)")
+     parser.add_argument("--early-stereo", nargs="?", type=float, const=0.5,
+@@ -161,6 +163,11 @@
+         parser.error("Pass native input arguments after --")
+     if a.out.exists():
+         parser.error("Choose a new output directory")
++    if a.observer_motion:
++        if a.profile != "balanced-observer":
++            parser.error("--observer-motion requires --profile balanced-observer")
++        if a.disparity_bias or a.short_scale:
++            parser.error("--observer-motion shares measurements with --short-scale and --disparity-bias; choose one")
+     if a.short_scale and not a.right:
+         parser.error("--short-scale needs --right")
+     if not a.right and a.stereo_prefetch != 1:
+@@ -175,6 +182,8 @@
+                    backward=a.backward, triton=not a.torch_sampler, pace=a.pace,
+                    first_estimate=a.first_estimate, anchor_lag=a.anchor_lag,
+                    right=str(a.right) if a.right else None, stereo_prefetch=a.stereo_prefetch)
++    if a.observer_motion:
++        options["observer_motion"] = a.observer_motion
+     if a.short_scale:
+         options["short_scale"] = True
+     if a.disparity_bias:
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -259,10 +259,18 @@
+         self.joint = None
+         self.closed = False
+         self.disparity_bias = None
++        self.motion = None
++
++    def enable_motion(self, mode, fb):
++        from .observer_motion import ObserverMotion
++        if (self.joint is not None or self.closed or self.motion is not None
++                or self.disparity_bias is not None):
++            raise ValueError("Configure one Observer motion model before the first frame")
++        self.motion = ObserverMotion(mode, self.K, self.T, fb)
+ 
+     def enable_disparity_bias(self, fb, width, mode):
+         from .disparity_bias import DisparityBias
+-        if self.joint is not None or self.closed or self.disparity_bias is not None:
++        if self.joint is not None or self.closed or self.disparity_bias is not None or self.motion is not None:
+             raise ValueError("Configure disparity bias once before the first frame")
+         if (self.window is None or self.scale_continuity or self.noise.ray_power != 1.
+                 or self.noise.camera_y_angle is not None or self.noise.depth_rel):
+@@ -279,10 +287,12 @@
+         return self.window.advance(post, gyro, valid, gain, self.joint.covariance,
+                                    evidence=evidence, flush=flush)
+ 
+-    def push(self, native, projected, image, observe):
++    def push(self, native, projected, image, observe, *, rho=None):
+         if self.closed:
+             raise ValueError("Stream closed")
+         pose, gyro, covered = self.course.advance(native, projected, image)
++        if self.motion is not None:
++            self.motion.frame(self.course.raw, image, rho)
+         self.queue.append((pose, gyro.as_quat(), covered))
+         if self.joint is None:
+             if self.turn_check is not None:
+@@ -301,7 +311,10 @@
+         if self.turn_check is not None:
+             self.turn_check.packet(native, self.course.raw, points)
+         packet, gyro = np.array(poses), Rotation.from_quat(gyros)
+-        if self.disparity_bias is None:
++        if self.motion is not None:
++            factors = self.motion.packet(packet[:, 0], points)
++            rows, stats = self.joint.step(packet, gyro, points, motion=factors)
++        elif self.disparity_bias is None:
+             rows, stats = self.joint.step(packet, gyro, points)
+         else:
+             rows, stats = self.disparity_bias.step(self.joint, packet, gyro, points)
+--- /dev/null
++++ b/tools/native_joint/observer_motion.py
+@@ -0,0 +1,116 @@
++"""Optional camera-motion hypotheses for the shared gain in TWIG Observer."""
++
++import numpy as np
++from .short_scale import measure
++
++
++class GainMixture:
++    """One robust likelihood per pair, irrespective of how many modes it has.
++
++    Targets may be camera-centre lengths (N x 1) or vectors (N x 3) in the
++    earlier camera. Pose directions are held fixed in this auxiliary term.
++    """
++
++    def __init__(self, targets, inv_sd, prior):
++        self.targets = np.asarray(targets)
++        self.inv_sd = np.asarray(inv_sd)
++        self.prior = np.asarray(prior) / np.sum(prior)
++
++    def linearize(self, step, lever, gain):
++        delta = gain * step + lever
++        if self.targets.shape[1] == 1:
++            length = np.linalg.norm(delta)
++            deriv = np.array([step @ delta / max(1.0e-10, length)])
++            residual = length - self.targets
++        else:
++            deriv = step
++            residual = delta - self.targets
++        precision = self.inv_sd**2
++        scale = 1.0 + 0.25 * precision * np.sum(residual**2, axis=1)
++        # Relative posterior mass of each Student component. The component
++        # precision is a scale, not a second vote from every overlapping fit.
++        mass = self.prior * self.inv_sd ** self.targets.shape[1] / scale**2
++        weight = (mass / mass.sum()) * precision / scale
++        return float(weight.sum() * (deriv @ deriv)), float(weight @ (residual @ deriv))
++
++
++def lengths(rows, K, fb, R, layers):
++    fits = [measure(rows, K, fb, R, True)]
++    priors = [1.0]
++    if layers and len(rows) >= 16:
++        near = rows[:, 6] > np.median(rows[:, 6])
++        for group in (near, ~near):
++            fits.append(measure(rows[group], K, fb, R, True))
++            priors.append(0.5)
++    valid = np.array(fits)[:, 1] > 0
++    if not valid.any():
++        return None
++    d, w = np.array(fits)[valid].T
++    return GainMixture(d[:, None], w, np.array(priors)[valid])
++
++
++class ObserverMotion:
++    """Collect two camera increments per Observer update, with no added lag."""
++
++    def __init__(self, mode, K, T, fb):
++        if mode not in ("length", "layers", "depth", "depth-mean"):
++            raise ValueError("Unknown Observer motion mode")
++        if not np.isfinite(fb) or fb <= 0:
++            raise ValueError("Expected positive stereo focal length times baseline")
++        self.mode, self.K, self.Rbc, self.fb = mode, K, T[:3, :3], fb
++        self.filter = None
++        if mode.startswith("depth"):
++            from .depth_motion import DepthMotion
++
++            self.filter = DepthMotion(lag=0)
++        self.prev_cam = self.prev_cloud = None
++        self.edges = []
++        self.pairs = self.usable = 0
++
++    def _bank(self, image, rho, R):
++        from .depth_motion import cloud, candidates
++
++        if rho is None or image is None or rho.shape != image.shape:
++            raise ValueError("Expected registered grayscale image and inverse depth")
++        cur = cloud(image, rho[::3, ::3], self.K)
++        prev, self.prev_cloud = self.prev_cloud, cur
++        return None if prev is None else candidates(prev, cur, R)
++
++    def frame(self, raw, image, rho):
++        cam = raw.as_matrix() @ self.Rbc
++        R = None if self.prev_cam is None else self.prev_cam.T @ cam
++        bank = None if self.filter is None else self._bank(image, rho, R)
++        if R is not None:
++            self.edges.append((R, bank))
++        self.prev_cam = cam
++
++    def packet(self, times, points):
++        if len(self.edges) != 2:
++            raise ValueError("Expected two consecutive camera increments")
++        edges, self.edges = self.edges, []
++        factors = []
++        for i, (R, bank) in enumerate(edges):
++            if points is None:
++                rows = np.empty((0, 7))
++            else:
++                rows = points[np.minimum(points[:, 0], points[:, 1]) == i].copy()
++                rows[:, :2] -= i
++            if self.filter is None:
++                factor = lengths(rows, self.K, self.fb, R, self.mode == "layers")
++            else:
++                # The KLT length guides mode probabilities only. No second
++                # length residual is added for the same data in depth mode.
++                length = measure(rows, self.K, self.fb, R, True)
++                _, result = self.filter.push(times[i], times[i + 1], R, bank, length)
++                factor = None
++                support = bank[:, 3].max()
++                if support > 0:
++                    modes, w = self.filter.last_mixture
++                    if self.mode == "depth-mean":
++                        modes, w = result[None, :3], np.ones(1)
++                    inv_sd = support / (support + 4.0) / 0.022
++                    factor = GainMixture(modes, np.full(len(w), inv_sd), w)
++            factors.append(factor)
++            self.pairs += 1
++            self.usable += int(factor is not None)
++        return factors if any(factors) else None
+--- /dev/null
++++ b/tools/native_joint/test_observer_motion.py
+@@ -0,0 +1,141 @@
++from types import SimpleNamespace
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++
++from .observer_motion import GainMixture, ObserverMotion
++from .joint_packet import JointStepper, PacketNoise
++from .test_packet_scale import K, observations, trajectory
++
++
++@pytest.mark.parametrize("dim", [1, 3])
++def test_mixture_gradient_and_duplicate_invariance(dim):
++    step = np.array([-0.021, 0.026, 0.13])
++    lever = np.array([0.002, 0.007, -0.001])
++    gain = 1.17
++    targets = (
++        np.array([[0.12], [0.19]])
++        if dim == 1
++        else np.array([[0, 0, 0.1], [-0.03, 0.01, 0.16]])
++    )
++    w = np.array([29.0, 42.0])
++    prior = np.array([0.4, 0.6])
++    factor = GainMixture(targets, w, prior)
++
++    def cost(x):
++        d = x * step + lever
++        mu = np.linalg.norm(d) if dim == 1 else d
++        q = w**2 * np.sum((mu - targets) ** 2, axis=1)
++        return -np.log(np.sum(prior * w**dim / (1.0 + q / 4.0) ** 2))
++
++    h = 1.0e-6
++    info, grad = factor.linearize(step, lever, gain)
++    assert info > 0
++    assert grad == pytest.approx(
++        (cost(gain + h) - cost(gain - h)) / (2 * h), rel=1.0e-6
++    )
++    repeated = GainMixture(np.tile(targets, (2, 1)), np.tile(w, 2), np.tile(prior, 2))
++    np.testing.assert_allclose(repeated.linearize(step, lever, gain), [info, grad])
++
++
++@pytest.mark.parametrize("mode", ["length", "layers", "depth", "depth-mean"])
++def test_silent_without_support_and_recover(mode):
++    f = ObserverMotion(mode, K, np.eye(4), 45.0)
++    im = np.zeros((36, 36), dtype="B")
++    for _ in range(3):
++        f.frame(Rotation.identity(), im, im)
++    assert f.packet([0.0, 0.1, 0.2], None) is None
++    assert f.pairs == 2 and f.usable == 0 and not f.edges
++    if mode.startswith("depth"):
++        f._bank = lambda image, rho, R: np.tile([0.2, 0.0, 0.0, 12.0], (4, 1))
++    for _ in range(2):
++        f.frame(Rotation.identity(), im, im)
++    rows = observations(trajectory(3), np.eye(4), 1.0)
++    saved = rows.copy()
++    factors = f.packet([0.2, 0.3, 0.4], rows)
++    assert all(factors)
++    np.testing.assert_array_equal(rows, saved)
++    assert f.pairs == 4 and f.usable == 2 and not f.edges
++
++
++def test_camera_lever_not_scaled_and_factor_reaches_solver():
++    tr = trajectory(3)
++    r = Rotation.from_euler("y", [0.0, 0.02, 0.06])
++    tr[:, 4:] = r.as_quat()
++    T = np.eye(4)
++    T[:3, :3] = Rotation.from_rotvec([0.02, 0.1, -0.02]).as_matrix()
++    T[:3, 3] = [0.4, 0.11, 0.7]
++    rows = observations(tr, T, 1.14)
++
++    def estimate(gain):
++        p = tr[:, 1:4] * gain + r.apply(T[:3, 3])
++        d = np.einsum("nji,nj->ni", r[:-1].as_matrix() @ T[:3, :3], np.diff(p, axis=0))
++        motion = [GainMixture(x[None, :], [1000.0], [1.0]) for x in d]
++        j = JointStepper(K, T, PacketNoise(), tr[0], keep_covariance=True)
++        _, stats = j.step(tr, r, rows, motion=motion)
++        assert j.covariance is not None
++        return stats[1]
++
++    assert estimate(1.14) == pytest.approx(1.14, abs=1.0e-7)
++    assert estimate(1.145) > 1.14
++
++
++def test_registered_depth_setup():
++    from .online_runtime import Session
++
++    session = Session.__new__(Session)
++    session.right = session.stereo = None
++    session.observer_motion = "length"
++    calls = []
++    session.parameters = {}
++    stream = SimpleNamespace(enable_motion=lambda *args: calls.append(args))
++    session.callback = SimpleNamespace(consumer=SimpleNamespace(stream=stream))
++    with pytest.raises(ValueError, match="stereo_fb"):
++        session.set_source(SimpleNamespace(noise={}))
++    session.set_source(SimpleNamespace(noise=dict(stereo_fb=17.0)))
++    assert calls == [("length", 17.0)]
++
++
++def test_observer_motion_cli(monkeypatch, tmp_path):
++    import torch
++    from . import run_online
++
++    cfg = tmp_path / "config.json"
++    cfg.write_text("{}")
++    args = [
++        "run_online",
++        "--entry",
++        "entry.py",
++        "--out",
++        str(tmp_path / "result"),
++        "--measurement-config",
++        str(cfg),
++        "--gyro-config",
++        str(cfg),
++        "--observer-motion",
++        "depth",
++    ]
++    for flags in (
++        [],
++        ["--profile", "balanced-observer", "--short-scale", "--right", "cam1"],
++    ):
++        monkeypatch.setattr("sys.argv", args + flags + ["--", "--input", "images"])
++        with pytest.raises(SystemExit):
++            run_online.main()
++    monkeypatch.setattr(
++        "sys.argv", args + ["--profile", "balanced-observer", "--", "--input", "images"]
++    )
++    monkeypatch.setattr(
++        torch.cuda,
++        "get_device_properties",
++        lambda _: SimpleNamespace(total_memory=2**34),
++    )
++    monkeypatch.setattr(
++        torch.cuda, "set_per_process_memory_fraction", lambda *a, **kw: None
++    )
++    calls = []
++    monkeypatch.setattr(
++        run_online, "run", lambda entry, args, options, **kw: calls.append(options)
++    )
++    run_online.main()
++    assert calls[0]["observer_motion"] == "depth"

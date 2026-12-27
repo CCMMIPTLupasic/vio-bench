@@ -1,0 +1,479 @@
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -15,7 +15,17 @@
+ * `depth` использует [потоковый фильтр](depth_motion.py) с четырьмя кандидатами переноса по картам глубины на пару. KLT уточняет вероятности. При подгонке масштаба сохраняются отдельные гипотезы, включая перенос скорости через пропуски.
+ * `depth-mean` сначала усредняет те же векторы. Это контроль для `depth`.
+ 
+-[Дополнительная функция потерь](observer_motion.py) действует только в обычном решении пакета при достаточной опоре KLT. Направление движения и поворот в этом слагаемом фиксированы. Окно и расписание публикации прежние, возможны дополнительные затраты CPU. В `online.json` поле `observer_motion` содержит режим, число обработанных пар и число пар с доступным фактором до штатной проверки опоры. Профиль проверен на повторе входов Observer. Сквозной запуск с CUDA и соблюдение бюджета времени не проверены.
++[Дополнительная функция потерь](observer_motion.py) действует только в обычном решении пакета при достаточной опоре KLT. По умолчанию направление движения и поворот в этом слагаемом фиксированы. Окно и расписание публикации прежние, возможны дополнительные затраты CPU. В `online.json` поле `observer_motion` содержит режим, число обработанных пар и число пар с доступным фактором до штатной проверки опоры. Профиль проверен на повторе входов Observer. Сквозной запуск с CUDA и соблюдение бюджета времени не проверены.
++
++## Раздельные перемещения в Observer
++
++Опциональный параметр `--observer-steps` для `--profile balanced-observer` меняет параметризацию перемещения в `JointStepper`. Его можно использовать отдельно и вместе с `--observer-motion`. Для проверки наиболее устойчивого из новых вариантов добавьте `--observer-motion layers --observer-steps endpoint` перед разделителем `--`. Без параметра сохраняется общий масштаб. Варианты с раздельными перемещениями не проверялись с `--disparity-bias`, CLI исключает это сочетание.
++
++* `split` даёт двум шагам разные длины за счёт одной дополнительной переменной.
++* `vector` добавляет ещё четыре переменные, по две для поперечной поправки к каждому шагу.
++* `endpoint` использует те же пять переменных и мягко ограничивает сумму поправок, оставляя больше свободы для уточнения промежуточного положения.
++
++[Базис поправок](step_vectors.py) ортогонален общей поправке масштаба. При нулевой длине одного из шагов сохраняется прежняя параметризация. Дополнительные переменные маргинализуются перед передачей ковариации в окно скорости. На повторе Observer по шести полным записям `layers` с `endpoint` снизил APE на четырёх, среднее изменение −1,25% относительно штатного профиля. При этом средний относительный рост P95 составил 1,77%. Вариант исследовательский.
+ 
+ ## Масштаб по коротким трекам
+ 
+--- a/tools/native_joint/joint_packet.py
++++ b/tools/native_joint/joint_packet.py
+@@ -63,7 +63,7 @@
+     return np.stack([zero, -z, y, z, zero, -x, -y, x, zero], axis=1).reshape(-1, 3, 3)
+ 
+ 
+-def _vision(packet, rows, K, T, gain):
++def _vision(packet, rows, K, T, gain, basis=None):
+     """Residual and Jacobian w.r.t. step rotation differences and metric gain."""
+     rot = Rotation.from_quat(packet[:, 4:])
+     cam = rot.as_matrix() @ T[:3, :3]
+@@ -85,7 +85,12 @@
+     J = D @ _cross(ray + .5*gain*step)
+     J *= (j-i)[:, None, None]
+     A = np.einsum('nij,nj->ni', D, step)
+-    return r, J, A, np.minimum(i, j)
++    edge = np.minimum(i, j)
++    if basis is not None:
++        # A forward observation sees p_i - p_j, i.e. minus the body step.
++        diff = ((i-j)[:, None] * rho)[:, :, None] * (D @ basis[edge])
++        A = np.concatenate((A[:, :, None], diff), axis=2)
++    return r, J, A, edge
+ 
+ 
+ def _ray_weights(rows, K, power):
+@@ -102,14 +107,15 @@
+     return float(np.interp(.5*w.sum(), np.cumsum(w)-.5*w, values[order]))
+ 
+ 
+-def _solve(packet, gyro, rows, K, T, gain, start, noise, weights=None, *, normal_out=None, motion=None):
+-    """Robust linearized MAP in [dtheta1, dtheta2, residual body bias, dgain]."""
+-    r, J, A, edge = _vision(packet, rows, K, T, gain)
++def _solve(packet, gyro, rows, K, T, gain, start, noise, weights=None, *, normal_out=None, motion=None, basis=None):
++    """Robust MAP over rotations, bias, gain and optional step corrections."""
++    r, J, A, edge = _vision(packet, rows, K, T, gain, basis)
+     n = len(rows)
+-    H = np.zeros((n, 2, 10))
++    dim = 10 if basis is None else 10 + basis.shape[2]
++    H = np.zeros((n, 2, dim))
+     H[:, :, :3] = J*(1-2*edge)[:, None, None]
+     H[:, :, 3:6] = J*edge[:, None, None]
+-    H[:, :, 9] = A
++    H[:, :, 9:] = A[:, :, None] if basis is None else A
+     r = r - (J @ start)*(edge == 0)[:, None]
+     R = Rotation.from_quat(packet[:, 4:])
+     dt = np.diff(packet[:, 0])
+@@ -155,8 +161,17 @@
+         cam = R[:-1].as_matrix() @ T[:3, :3]
+         step = np.einsum("nji,nj->ni", cam, np.diff(packet[:, 1:4], axis=0))
+         lever = np.einsum("nji,nj->ni", cam, np.diff(R.apply(T[:3, 3]), axis=0))
+-    h = H.reshape(-1, 10)
+-    x = np.zeros(10)
++        if basis is not None:
++            local = np.einsum("nji,njk->nik", cam, basis)
++            jac = np.concatenate((step[:, :, None], local), axis=2)
++    if basis is not None:
++        # The metric standard deviation is already included in the basis.
++        expanded = np.eye(dim)
++        expanded[:10, :10] = prior
++        prior = expanded
++        rhs = np.pad(rhs, (0, dim-10))
++    h = H.reshape(-1, dim)
++    x = np.zeros(dim)
+     for _ in range(5):
+         e = r + H @ x
+         w = min(1., noise.max_tracks/n) / (noise.pixel**2 + (e*e).sum(1))
+@@ -167,12 +182,22 @@
+         b = rhs - np.einsum('ik,k->i', ht, r.ravel())
+         if motion is not None:
+             for i, factor in enumerate(motion):
+-                if factor is not None:
++                if factor is None:
++                    continue
++                if basis is None:
+                     info, grad = factor.linearize(step[i], lever[i], gain+x[9])
+                     normal[9, 9] += info
+                     b[9] += info*x[9] - grad
++                else:
++                    delta = gain*step[i] + lever[i] + jac[i] @ x[9:]
++                    info, grad = factor.linearize_steps(delta, jac[i])
++                    normal[9:, 9:] += info
++                    b[9:] += info @ x[9:] - grad
+         x = np.linalg.solve(normal, b)
+     if normal_out is not None:
++        if basis is not None:
++            from .step_vectors import marginal_information
++            normal = marginal_information(normal)
+         normal_out[:] = normal
+     return x
+ 
+@@ -180,7 +205,10 @@
+ class JointStepper:
+     """Carry the scale prior and left rotation between consecutive triplets."""
+ 
+-    def __init__(self, K, T, noise, first, *, keep_covariance=False):
++    def __init__(self, K, T, noise, first, *, keep_covariance=False, step_mode=None):
++        if step_mode not in (None, "split", "vector", "endpoint"):
++            raise ValueError("Expected split, vector or endpoint step model")
++        self.step_mode = step_mode
+         self.normal = np.empty((10, 10)) if keep_covariance else None
+         self.covariance = None
+         self.K, self.T, self.noise = K, T, noise
+@@ -203,6 +231,7 @@
+         use_bridge = False
+         count, gain = 0, 1.
+         x = np.zeros(10)
++        correction = None
+         if rows is not None and len(rows):
+             alt = bridge(packet, gyro)
+             use_bridge = bool(scores[1] < scores[0])
+@@ -220,12 +249,17 @@
+                 else:
+                     gain = float(np.median(ratios[keep]))
+                 extra = {} if motion is None else {"motion": motion}
++                if self.step_mode:
++                    from .step_vectors import basis
++                    extra["basis"] = basis(np.diff(packet[:, 1:4], axis=0), gain, self.step_mode)
+                 dx = _solve(packet, gyro, selected, K, T, gain, start, noise, weights,
+                             normal_out=self.normal, **extra)
+                 if (.3 < gain+dx[9] < 3 and np.linalg.norm(dx[:6]) <= .03
+                         and np.isfinite(dx).all()):
+-                    x = dx
++                    x = dx[:10]
+                     gain += x[9]
++                    if len(dx) > 10:
++                        correction = (extra["basis"] @ dx[10:]) / gain
+                     if self.normal is not None:
+                         self.covariance = np.linalg.inv(self.normal)
+         d = np.vstack([start, x[:3], x[3:6]])
+@@ -240,6 +274,9 @@
+             offset += length*np.clip(np.log(gain/median), -.04, .04)
+             distance += length
+             gain *= np.exp(-drift)
++        if correction is not None:
++            # Apply the same causal scale drift correction to both components.
++            step += correction
+         step = Rotation.from_rotvec(.5*(d[:-1]+d[1:])).apply(step)*gain
+         out[:, 1:4] = self.position + np.cumsum(step, axis=0)
+         out[:, 4:] = (Rotation.from_rotvec(d[1:]) *
+--- a/tools/native_joint/observer_motion.py
++++ b/tools/native_joint/observer_motion.py
+@@ -8,7 +8,7 @@
+     """One robust likelihood per pair, irrespective of how many modes it has.
+ 
+     Targets may be camera-centre lengths (N x 1) or vectors (N x 3) in the
+-    earlier camera. Pose directions are held fixed in this auxiliary term.
++    earlier camera. The auxiliary term holds the orientation of the camera fixed.
+     """
+ 
+     def __init__(self, targets, inv_sd, prior):
+@@ -25,13 +25,27 @@
+         else:
+             deriv = step
+             residual = delta - self.targets
++        weight = self._weights(residual)
++        return float(weight.sum() * (deriv @ deriv)), float(weight @ (residual @ deriv))
++
++    def linearize_steps(self, delta, jac):
++        """IRLS information and gradient w.r.t. gain and step corrections."""
++        if self.targets.shape[1] == 1:
++            length = np.linalg.norm(delta)
++            jac = (delta[None, :] @ jac) / max(1.0e-10, length)
++            residual = length - self.targets
++        else:
++            residual = delta - self.targets
++        weight = self._weights(residual)
++        return weight.sum() * (jac.T @ jac), weight @ (residual @ jac)
++
++    def _weights(self, residual):
+         precision = self.inv_sd**2
+         scale = 1.0 + 0.25 * precision * np.sum(residual**2, axis=1)
+         # Relative posterior mass of each Student component. The component
+         # precision is a scale, not a second vote from every overlapping fit.
+         mass = self.prior * self.inv_sd ** self.targets.shape[1] / scale**2
+-        weight = (mass / mass.sum()) * precision / scale
+-        return float(weight.sum() * (deriv @ deriv)), float(weight @ (residual @ deriv))
++        return (mass / mass.sum()) * precision / scale
+ 
+ 
+ def lengths(rows, K, fb, R, layers):
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -137,6 +137,8 @@
+     parser.add_argument("--torch-sampler", action="store_true")
+     parser.add_argument("--first-estimate", action="store_true")
+     parser.add_argument("--right", type=Path, help="Rectified cam1/data directory for live SGBM")
++    parser.add_argument("--observer-steps", choices=("split", "vector", "endpoint"),
++                        help="Allow separate length or 3D corrections in balanced-observer")
+     parser.add_argument("--observer-motion", choices=("length", "layers", "depth", "depth-mean"),
+                         help="Experimental motion likelihood in balanced-observer's joint scale update")
+     parser.add_argument("--short-scale", action="store_true",
+@@ -163,6 +165,9 @@
+         parser.error("Pass native input arguments after --")
+     if a.out.exists():
+         parser.error("Choose a new output directory")
++    if a.observer_steps:
++        if a.profile != "balanced-observer" or a.disparity_bias:
++            parser.error("--observer-steps requires balanced-observer without --disparity-bias")
+     if a.observer_motion:
+         if a.profile != "balanced-observer":
+             parser.error("--observer-motion requires --profile balanced-observer")
+@@ -182,6 +187,8 @@
+                    backward=a.backward, triton=not a.torch_sampler, pace=a.pace,
+                    first_estimate=a.first_estimate, anchor_lag=a.anchor_lag,
+                    right=str(a.right) if a.right else None, stereo_prefetch=a.stereo_prefetch)
++    if a.observer_steps:
++        options["stream_tuning"]["observer_steps"] = a.observer_steps
+     if a.observer_motion:
+         options["observer_motion"] = a.observer_motion
+     if a.short_scale:
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -218,6 +218,7 @@
+     velocity_window: bool = False
+     tilt_observer: bool = False
+     scale_continuity: bool = False
++    observer_steps: Optional[str] = None
+ 
+ 
+ class PoseStream:
+@@ -247,6 +248,7 @@
+             self.gyro_tilt = GyroTilt(speed_mps=tuning.tilt_speed_mps)
+         self.window = None
+         self.scale_continuity = tuning.scale_continuity
++        self.observer_steps = tuning.observer_steps
+         if self.scale_continuity and not tuning.velocity_window:
+             raise ValueError("Scale continuity requires velocity window")
+         if tuning.tilt_observer and not tuning.velocity_window:
+@@ -298,7 +300,7 @@
+             if self.turn_check is not None:
+                 self.turn_check.packet(native, self.course.raw, None)
+             self.joint = JointStepper(self.K, self.T, self.noise, pose,
+-                                      keep_covariance=self.window is not None)
++                                      keep_covariance=self.window is not None, step_mode=self.observer_steps)
+             if self.window is not None:
+                 if self.scale_continuity:
+                     self.scale_origin = native[1:4].copy(), pose[1:4].copy()
+--- /dev/null
++++ b/tools/native_joint/step_vectors.py
+@@ -0,0 +1,44 @@
++"""Soft corrections to a pair of TWIG body displacements, in world axes."""
++
++import numpy as np
++
++
++def basis(steps, gain, mode):
++    """Return (edge, xyz, parameter) Jacobian for unit-normal increments.
++
++    The common gain already spans the stacked pair of body displacements.
++    One orthogonal axis exchanges length between them. The other four axes
++    perturb their directions. Do not invent a heading for a stationary edge.
++    """
++    if mode not in ("split", "vector", "endpoint"):
++        raise ValueError("Expected split, vector or endpoint")
++    lengths = np.linalg.norm(steps, axis=1)
++    if lengths.min() < 1.0e-8:
++        return None
++    u = steps / lengths[:, None]
++    span = np.linalg.norm(lengths)
++    B = np.zeros((2, 3, 1 if mode == "split" else 5))
++    B[:, :, 0] = u * np.array([lengths[1], -lengths[0]])[:, None] / span
++    if mode != "split":
++        for i, v in enumerate(u):
++            a = np.eye(3)[np.argmin(np.abs(v))]
++            a -= (v @ a) * v
++            a /= np.linalg.norm(a)
++            B[i, :, 1 + 2 * i] = a
++            B[i, :, 2 + 2 * i] = np.cross(v, a)
++    B *= np.hypot(0.001, 0.02 * gain * span / np.sqrt(2.0))
++    if mode == "endpoint":
++        # Penalize changing the net displacement more than shifting the
++        # intermediate pose. Absorb the extra precision into the basis so
++        # _solve still uses a unit prior and the same Schur complement.
++        sigma = 0.1 * np.linalg.norm(B[:, :, 0])
++        S = B.sum(axis=0) / sigma
++        L = np.linalg.cholesky(np.eye(5) + S.T @ S)
++        B = np.linalg.solve(L, B.reshape(6, -1).T).T.reshape(B.shape)
++    return B
++
++
++def marginal_information(normal):
++    """Schur complement for the velocity window's original 10 variables."""
++    cross = normal[:10, 10:]
++    return normal[:10, :10] - cross @ np.linalg.solve(normal[10:, 10:], cross.T)
+--- /dev/null
++++ b/tools/native_joint/test_step_vectors.py
+@@ -0,0 +1,171 @@
++from types import SimpleNamespace
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++from .joint_packet import JointStepper, PacketNoise, _vision
++from .step_vectors import basis, marginal_information
++from .observer_motion import GainMixture
++from .test_packet_scale import K, observations, trajectory
++
++
++def turning():
++    p = trajectory(3)
++    p[1, 2:4] = [0.01, 0.12]
++    p[:, 4:] = Rotation.from_euler("y", [0.0, 0.03, -0.01]).as_quat()
++    T = np.eye(4)
++    T[:3, :3] = Rotation.from_rotvec([0.02, 0.1, -0.02]).as_matrix()
++    T[:3, 3] = [0.4, 0.11, 0.7]
++    return p, T
++
++
++@pytest.mark.parametrize("mode,dim", [("split", 1), ("vector", 5)])
++def test_complement_and_pixel_jacobian(mode, dim):
++    p, T = turning()
++    step = np.diff(p[:, 1:4], axis=0)
++    B = basis(step, 1.1, mode)
++    mat = B.reshape(6, dim)
++    np.testing.assert_allclose(step.ravel() @ mat, 0.0, atol=1.0e-15)
++    np.testing.assert_allclose(
++        mat.T @ mat, np.eye(dim) * np.sum(mat[:, 0] ** 2), atol=1.0e-15
++    )
++    if mode == "split":
++        np.testing.assert_allclose(np.cross(step, B[:, :, 0]), 0.0, atol=1.0e-15)
++    rows = observations(p, T, 1.12)
++    _, _, A, _ = _vision(p, rows, K, T, 1.1, B)
++
++    def residual(x):
++        perturbed = p.copy()
++        perturbed[1:, 1:4] += np.cumsum(B @ x[1:], axis=0) / (1.1 + x[0])
++        return _vision(perturbed, rows, K, T, 1.1 + x[0])[0]
++
++    for i, d in enumerate(1.0e-5 * np.eye(1 + dim)):
++        np.testing.assert_allclose(
++            (residual(d) - residual(-d)) / 2.0e-5, A[:, :, i], atol=1.0e-7
++        )
++
++
++@pytest.mark.parametrize("dim", [1, 3])
++def test_posterior_gradient_and_scalar_projection(dim):
++    rng = np.random.default_rng(dim)
++    targets = rng.normal(size=(4, dim)) * 0.1
++    w = np.array([19.0, 20.0, 28.0, 21.0])
++    prior = np.array([0.2, 0.3, 0.2, 0.3])
++    f = GainMixture(targets, w, prior)
++    B = rng.normal(size=(3, 6)) * 0.1
++    delta = np.array([0.09, 0.01, -0.02])
++    info, grad = f.linearize_steps(delta, B)
++
++    def cost(x):
++        t = delta + B @ x
++        if dim == 1:
++            t = np.linalg.norm(t)
++        err = w * w * np.sum((targets - t) ** 2, axis=1)
++        return -np.log(np.sum(prior * w**dim / (1.0 + err / 4.0) ** 2))
++
++    numeric = [(cost(e) - cost(-e)) / 2.0e-6 for e in np.eye(6) * 1.0e-6]
++    np.testing.assert_allclose(grad, numeric, atol=1.0e-8)
++    np.testing.assert_allclose(
++        [info[0, 0], grad[0]], f.linearize(B[:, 0], delta - B[:, 0], 1.0)
++    )
++
++
++def test_velocity_window_marginal():
++    A = np.random.default_rng(42).normal(size=(27, 15))
++    H = np.einsum("ni,nj->ij", A, A)
++    np.testing.assert_allclose(
++        np.linalg.inv(marginal_information(H)), np.linalg.inv(H)[:10, :10], atol=1.0e-13
++    )
++
++
++def test_separate_directions_and_fallback():
++    p = trajectory(3)
++    truth = p.copy()
++    truth[1, 2] = 0.003
++    rows = observations(truth, np.eye(4), 1.0)
++
++    def run(mode, obs):
++        j = JointStepper(
++            K,
++            np.eye(4),
++            PacketNoise(anchor_distance=5.0),
++            p[0],
++            keep_covariance=True,
++            step_mode=mode,
++        )
++        result, _ = j.step(p, Rotation.identity(3), obs)
++        if obs is not None:
++            assert j.covariance.shape == (10, 10)
++            np.linalg.cholesky(j.covariance)
++        return result
++
++    full = run("vector", rows)
++    assert 0 < full[0, 2] < 0.004
++    assert abs(full[0, 2] - 0.003) < abs(run("split", rows)[0, 2] - 0.003)
++    np.testing.assert_array_equal(run("vector", None), run(None, None))
++    assert basis(np.array([[0.0, 0.0, 0.0], [0.3, 0.1, 0.0]]), 1.0, "vector") is None
++
++
++def test_cli(monkeypatch, tmp_path):
++    import torch
++    from . import run_online
++
++    cfg = tmp_path / "config.json"
++    cfg.write_text("{}")
++    args = [
++        "run_online",
++        "--entry",
++        "entry.py",
++        "--out",
++        str(tmp_path / "result"),
++        "--measurement-config",
++        str(cfg),
++        "--gyro-config",
++        str(cfg),
++        "--observer-steps",
++        "vector",
++    ]
++    monkeypatch.setattr("sys.argv", args + ["--", "--input", "images"])
++    with pytest.raises(SystemExit):
++        run_online.main()
++    monkeypatch.setattr(
++        "sys.argv",
++        args
++        + [
++            "--profile",
++            "balanced-observer",
++            "--observer-motion",
++            "layers",
++            "--",
++            "--input",
++            "images",
++        ],
++    )
++    monkeypatch.setattr(
++        torch.cuda,
++        "get_device_properties",
++        lambda _: SimpleNamespace(total_memory=2**34),
++    )
++    monkeypatch.setattr(
++        torch.cuda, "set_per_process_memory_fraction", lambda *a, **kw: None
++    )
++    calls = []
++    monkeypatch.setattr(
++        run_online, "run", lambda entry, args, options, **kw: calls.append(options)
++    )
++    run_online.main()
++    assert calls[0]["stream_tuning"]["observer_steps"] == "vector"
++    assert calls[0]["observer_motion"] == "layers"
++
++
++def test_endpoint_is_soft_prior_on_sum_not_individual_steps():
++    p, _ = turning()
++    steps = np.diff(p[:, 1:4], axis=0)
++    B = basis(steps, 1.1, "vector")
++    Bs = basis(steps, 1.1, "endpoint")
++    sigma = 0.1 * np.linalg.norm(B[:, :, 0])
++    S = B.sum(0) / sigma
++    cov = np.linalg.inv(np.eye(5) + S.T @ S)
++    full, soft = B.reshape(6, 5), Bs.reshape(6, 5)
++    np.testing.assert_allclose(soft @ soft.T, full @ cov @ full.T, atol=1e-14)
++    assert np.linalg.matrix_rank(soft) == 5
++    assert np.linalg.norm(Bs.sum(0)) < np.linalg.norm(B.sum(0))

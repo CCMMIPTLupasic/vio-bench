@@ -1,0 +1,12 @@
+case,fraction,N,accepted,correct,wrong
+restore,0.1,60,2,2,0
+restore,0.25,60,48,48,0
+restore,0.5,60,60,60,0
+restore,1.0,60,60,60,0
+scramble,0.0,60,0,0,0
+shadow_both,0.0,60,0,0,0
+shadow_ct,0.0,60,0,0,0
+shadow_no_history,0.0,60,0,0,0
+shadow_stale,0.0,60,60,0,60
+stop,1.0,60,60,60,0
+stop_abrupt,1.0,60,0,0,0
