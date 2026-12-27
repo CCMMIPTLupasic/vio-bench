@@ -1,0 +1,37 @@
+{
+  "profile": "balanced-observer",
+  "date": "2026-12-17",
+  "source_sha256": "7fca693abf8fe2230ad38bcd278aa33232f436913c1e86bbdd048d02cd730ae5",
+  "parameters": {
+    "window": 10,
+    "iterations": 4,
+    "backward": false,
+    "points": 100,
+    "ba_iterations": 2,
+    "triton": true,
+    "first_estimate": false,
+    "stream_tuning": {
+      "bias_warmup": 25,
+      "tilt_speed_mps": 3.0,
+      "preferred_tracks": 32,
+      "reference_tau_s": 15.0,
+      "propagate_scale": true,
+      "gyro_tilt": true,
+      "turn_gain": true,
+      "ray_power": 1.0,
+      "confirm_turn": true,
+      "velocity_window": true,
+      "tilt_observer": true
+    }
+  },
+  "anchor_lag": 14,
+  "measurement": {
+    "model": "latest unique tracker revisions + correlated pixel/depth Student-t",
+    "student_df": 4.0,
+    "confidence_used": false,
+    "corrected_queries_fed_to_tracker": false,
+    "nominal_sigma_floor_px": 1.0,
+    "gyro_active": true,
+    "dispersion_is_calibrated": false
+  }
+}

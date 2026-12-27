@@ -1,0 +1,117 @@
+--- a/tools/native_joint/velocity_window.py
++++ b/tools/native_joint/velocity_window.py
+@@ -63,8 +63,11 @@
+     # dv + [v]x dtheta - v * s = 0, up to visual translation error.
+     L = np.column_stack((_skew(velocity), -velocity, np.eye(3)))
+     H = _mul(L.T, L) / (.02**2 + .002**2 * np.dot(velocity, velocity))
+-    H[:4, :4] += np.linalg.inv(_prior(covariance, gain))
+-    return _Node(t, q, gyro, velocity, force_mean, H)
++    W = np.linalg.inv(_prior(covariance, gain))
++    H[:4, :4] += W
++    node = _Node(t, q, gyro, velocity, force_mean, H)
++    node.scale_column = W[:, 3]
++    return node
+ 
+ 
+ def _pair(left, right):
+@@ -96,7 +99,7 @@
+ _SHARED = np.diag(np.repeat([1.e-6, .15**-2, .003**-2], 3))
+ 
+ 
+-def _solve(nodes, pairs):
++def _solve(nodes, pairs, bias=0.):
+     """Eliminate the local states before solving the shared 9 x 9 system."""
+     n = len(nodes)
+     A = np.stack([h for h, _ in pairs])
+@@ -110,6 +113,9 @@
+     U[1:, :, :9] += A[:, 7:14, 14:]
+     U[:-1, :, 9] += b[:, :7]
+     U[1:, :, 9] += b[:, 7:14]
++    if bias:
++        # Shift the length component of the joint rotation/length prior.
++        U[:, :4, 9] += bias * np.stack([u.scale_column for u in nodes])
+     U = U.reshape(7*n, 10)
+     shared = A[:, 14:, 14:].sum(0) + _SHARED
+     rhs = b[:, 14:].sum(0)
+@@ -141,7 +147,8 @@
+ class VelocityWindow:
+     """Emit immutable endpoint poses while revising four recent displacements."""
+ 
+-    def __init__(self, stamps, force, *, observer=False):
++    def __init__(self, stamps, force, *, observer=False, scale_consensus=False):
++        self.consensus = _Consensus() if scale_consensus else None
+         self.gravity = GravityWindow(stamps, force, observer=observer)
+         self.acc = ForceIntegral(stamps, force)
+         self.nodes = deque()
+@@ -163,6 +170,8 @@
+         dt = row[0] - self.previous[0]
+         middle, gyro, valid = self.pending[0]
+         if not valid or self.previous[0] < self.acc.times[0] or dt >= 1.:
++            if self.consensus is not None:
++                self.consensus = _Consensus()
+             self.nodes.clear()
+             self.pairs.clear()
+             self.recent.clear()
+@@ -178,6 +187,8 @@
+             self.pairs.popleft()
+         if len(self.nodes) < 3:
+             return np.zeros((len(self.nodes), 7))
++        if self.consensus is not None:
++            return _solve(self.nodes, self.pairs, self.consensus.update(self.nodes))
+         return _solve(self.nodes, self.pairs)
+ 
+     def advance(self, pose, gyro, valid, gain=1., covariance=None, *, flush=False):
+@@ -220,3 +231,53 @@
+             out.append(result)
+         self.pending.clear()
+         return out
++
++
++class _Consensus:
++    """Causal scale estimate from velocity changes in two nested intervals."""
++
++    def __init__(self):
++        self.recent = deque()
++        self.info = self.rhs = 0.
++
++    @staticmethod
++    def _measure(nodes):
++        if len(nodes) < 5:
++            return 0., 0.
++        t = np.array([u.time for u in nodes])
++        t -= t.mean()
++        w = t*t
++        w -= w.mean()
++        w -= t * (np.dot(t, w) / np.dot(t, t))
++        w /= .5 * np.sum(np.abs(w))
++        v = np.einsum("i,ij->j", w, np.array([u.velocity for u in nodes]))
++        f = np.einsum("i,ij->j", w, np.array([u.force_mean for u in nodes]))
++        m = .5 * (v + f)
++        energy = m @ m
++        shift = ((f-v) @ m) / max(energy, 1.e-12)
++        cross = f-v-shift*m
++        noise = .06**2
++        weight = energy / (noise + cross@cross) * energy / (energy + noise)
++        return shift, weight
++
++    def update(self, nodes):
++        t = nodes[-1].time
++        if not self.recent or t-self.recent[-1].time >= 1. or self.recent[-1].time < nodes[0].time:
++            self.info = self.rhs = 0.
++            self.recent.clear()
++            self.recent.extend(list(nodes)[:-1])
++        dt = t-self.recent[-1].time
++        self.recent.append(nodes[-1])
++        while t-self.recent[0].time > 6.:
++            self.recent.popleft()
++        if t-self.recent[0].time >= .8*6. and len(self.recent) >= 5:
++            u, a = self._measure([n for n in self.recent if t-n.time <= 3.])
++            v, b = self._measure(self.recent)
++            shift = .5*(u+v)
++            weight = 2*a*b / (a+b+1.e-12)
++            weight /= 1. + ((u-v)/.10)**2
++            weight /= 1. + (shift/.20)**2
++            decay = np.exp(-dt/45.*min(1., weight/10.))
++            self.info = decay*self.info + weight*dt/3.
++            self.rhs = decay*self.rhs + shift*weight*dt/3.
++        return self.rhs / (.05**-2 + self.info)

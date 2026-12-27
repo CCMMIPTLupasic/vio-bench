@@ -1,0 +1,153 @@
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -259,6 +259,14 @@
+         self.joint = None
+         self.closed = False
+         self.stereo_guard = None
++        self.turn_blend = None
++
++    def enable_turn_blend(self):
++        """Enable only on a fresh Observer stream."""
++        from .turn_blend import TurnBlend
++        if self.joint is not None or self.window is None or self.closed:
++            raise RuntimeError("Enable before the first frame with the velocity window active")
++        self.turn_blend = TurnBlend()
+ 
+     def enable_stereo_guard(self, fb, *, limit=.20, band=.30, threshold=.005):
+         """Call before the first frame. fb in px*m, after stereo calibration."""
+@@ -276,6 +284,8 @@
+ 
+     def _window_row(self, row, gyro, valid, gain=1., *, evidence=None, flush=False):
+         post = self.gyro_tilt.advance(row, gyro, valid, self.window.impulse)
++        if self.turn_blend is not None:
++            post = self.turn_blend.advance(post, valid, self.window.impulse)
+         return self.window.advance(post, gyro, valid, gain, self.joint.covariance,
+                                    evidence=evidence, flush=flush)
+ 
+@@ -283,6 +293,8 @@
+         if self.closed:
+             raise ValueError("Stream closed")
+         pose, gyro, covered = self.course.advance(native, projected, image)
++        if self.turn_blend is not None:
++            self.turn_blend.push(native)
+         self.queue.append((pose, gyro.as_quat(), covered))
+         if self.joint is None:
+             if self.turn_check is not None:
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -126,6 +126,8 @@
+     parser.add_argument("--backward", action=argparse.BooleanOptionalAction)
+     parser.add_argument("--torch-sampler", action="store_true")
+     parser.add_argument("--first-estimate", action="store_true")
++    parser.add_argument("--turn-blend", action="store_true",
++                        help="Experimental reuse of graph yaw for balanced-observer")
+     parser.add_argument("--stereo-guard", action="store_true",
+                         help="Enable KLT scale observations for balanced-observer with live stereo")
+     parser.add_argument("--right", type=Path, help="Rectified cam1/data directory for live SGBM")
+@@ -145,6 +147,8 @@
+         parser.error("Pass native input arguments after --")
+     if a.out.exists():
+         parser.error("Choose a new output directory")
++    if a.turn_blend and a.profile != "balanced-observer":
++        parser.error("--turn-blend requires --profile balanced-observer")
+     if a.stereo_guard and (not a.right or a.profile != "balanced-observer"):
+         parser.error("--stereo-guard requires --right and --profile balanced-observer")
+     if not a.right and a.stereo_prefetch != 1:
+@@ -157,6 +161,8 @@
+                    backward=a.backward, triton=not a.torch_sampler, pace=a.pace,
+                    first_estimate=a.first_estimate, anchor_lag=a.anchor_lag,
+                    right=str(a.right) if a.right else None, stereo_prefetch=a.stereo_prefetch)
++    if a.turn_blend:
++        options["turn_blend"] = True
+     if a.stereo_guard:
+         options["stereo_guard"] = True
+     flags = {"--out": str(a.out.resolve()), "--ba-iters": str(a.ba_iters),
+--- a/tools/native_joint/online_runtime.py
++++ b/tools/native_joint/online_runtime.py
+@@ -16,7 +16,9 @@
+     def __init__(self, slam, args, camera, config, *, iterations, backward=False,
+                  triton=False, fused=False, lag=0, pace=False, start_time=-np.inf,
+                  window=12, first_estimate=False, anchor_lag=0, right=None,
+-                 stereo_prefetch=1, stream_tuning=None, stereo_guard=False):
++                 stereo_prefetch=1, stream_tuning=None, stereo_guard=False, turn_blend=False):
++        if turn_blend and not (stream_tuning or {}).get("tilt_observer"):
++            raise ValueError("Turn blending requires the Observer window")
+         if stereo_guard and (not right or not (stream_tuning or {}).get("tilt_observer")):
+             raise ValueError("Stereo scale requires a right camera and the Observer window")
+         self.stereo_guard = stereo_guard
+@@ -60,6 +62,9 @@
+         self.parameters["stream_tuning"] = vars(tuning)
+         cpu = LivePackets(self.directory/"online.txt", np.asarray(cfg["T_imu_cam"]),
+                           K, stamps, imu[:, 1:4], imu[:, 4:7], sample_maps, tuning=tuning)
++        if turn_blend:
++            cpu.stream.enable_turn_blend()
++            self.parameters["turn_blend"] = True
+         self.callback = LiveCallback(cpu, lag=lag, start_time=start_time,
+                                      first_estimate=first_estimate, anchor_lag=anchor_lag)
+         if tuning.propagate_scale:
+--- /dev/null
++++ b/tools/native_joint/turn_blend.py
+@@ -0,0 +1,63 @@
++"""Experimental, bounded reuse of graph yaw increments during sustained turns."""
++
++from collections import deque
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++
++class TurnBlend:
++    """Track increments in two world frames, before velocity-window optimization.
++
++    Native poses enter on each push. The two corrected poses are consumed
++    together when the triplet is complete. Keeping a copy prevents aliasing
++    a still mutable graph buffer. No estimate earlier than t is revised.
++    """
++
++    def __init__(self):
++        self.pending = deque()
++        self.previous = None
++        self.speed = self.diff = self.rate = self.angle = 0.0
++        self.correction = np.zeros(3)
++
++    def push(self, native):
++        if len(self.pending) >= 2:
++            raise RuntimeError("Graph rotation queue overflow")
++        self.pending.append((float(native[0]), Rotation.from_quat(native[4:])))
++
++    def advance(self, pose, valid, impulse):
++        if not self.pending or self.pending[0][0] != pose[0]:
++            raise ValueError("Missing or unsynchronized graph rotation")
++        t, ref = self.pending.popleft()
++        r = Rotation.from_quat(pose[4:])
++        if self.previous is None:
++            self.pos = pose[1:4].copy()
++        else:
++            t0, p0, last, prior, covered = self.previous
++            dt = t - t0
++            if dt <= 0.0:
++                raise ValueError("Time must increase")
++            magnitude = np.linalg.norm(impulse)
++            if dt >= 1.0 or not valid or not covered or not np.isfinite(magnitude) or magnitude < 1e-6:
++                self.rate = self.diff = self.speed = 0.0
++            else:
++                up = impulse / magnitude
++                # Express the graph increment in the pose frame. Static
++                # rotations of either global coordinate system cancel.
++                error = last * prior.inv() * ref * r.inv()
++                beta = np.exp(-dt / 1.0)
++                self.diff = beta * self.diff + (1 - beta) * (error.as_rotvec() @ up) / dt
++                self.rate = beta * self.rate + (1 - beta) * ((r * last.inv()).as_rotvec() @ up) / dt
++                self.speed = beta * self.speed + (1 - beta) * np.linalg.norm(pose[1:4] - p0) / dt
++
++                # Empirical influence weights, not calibrated probabilities.
++                scale = 0.005 * abs(self.rate)
++                a = self.speed * abs(self.rate)
++                weight = 0.5 * self.rate**4 / (self.rate**4 + np.deg2rad(10.0)**4)
++                weight *= a**2 / (a**2 + 0.5**2)
++                if scale > 0.0:
++                    weight *= (scale / np.hypot(self.diff, scale))**2
++                self.angle = np.clip(self.angle + dt * weight * self.diff, -0.05, 0.05)
++                self.correction = self.angle * up
++            self.pos += Rotation.from_rotvec(self.correction).apply(pose[1:4] - p0)
++        self.previous = t, pose[1:4].copy(), r, ref, valid
++        return np.r_[t, self.pos, (Rotation.from_rotvec(self.correction) * r).as_quat()]

@@ -1,0 +1,628 @@
+--- /dev/null
++++ b/tools/native_joint/stereo_fit.py
+@@ -0,0 +1,80 @@
++"""Estimate additive error of the *applied* disparity, in pixels.
++
++The six nuisance parameters are relative translation scaled by fB, plus
++a residual gyro rotation measured in pixels at the focal length. All slide
++together with the added disparity. Input is already calibrated.
++"""
++
++import numpy as np
++
++
++def fit(A, B, d, K, R, *, parallax=0.0, rot_sd=1.0, sd=0.3, flow=0.6, niter=6, rotation=False):
++    if len(A) < 20 or R is None:
++        return
++    f = np.diag(K)[:2]
++    x = ((A - K[:2, 2]) / f) @ R[:, :2].T + R[:, 2]
++    y = (B - K[:2, 2]) / f
++    z = f * (x[:, :2] - x[:, 2:] * y)
++    good = (np.sum(z * z, axis=1) > parallax**2) & (d > 0) & np.isfinite(d)
++    if good.sum() < 20:
++        return
++    x = x[good]
++    y = y[good]
++    z = z[good]
++    d = np.asarray(d[good], float)
++    M = np.zeros((len(d), 2, 3))
++    M[:, 0, 0] = f[0]
++    M[:, 1, 1] = f[1]
++    M[:, :, 2] = -y * f
++    W = np.zeros((len(d), 3, 3))
++    W[:, 0, 1] = x[:, 2]
++    W[:, 0, 2] = -x[:, 1]
++    W[:, 1, 2] = x[:, 0]
++    W -= W.transpose(0, 2, 1).copy()
++    L = (M @ W) / f.mean()
++    w0 = 1.0 / (4.0 + d * d)
++    p = np.zeros(7)
++    D = M * d[:, None, None]
++    H = np.einsum("ijk,ijl,i->kl", D, D, w0)
++    try:
++        p[:3] = np.linalg.solve(H, -np.einsum("ijk,ij,i->k", D, z, w0))
++    except np.linalg.LinAlgError:
++        return
++    prior = np.diag([0.0, 0.0, 0.0, rot_sd**-2, rot_sd**-2, rot_sd**-2, 0.0])
++    J = np.empty((len(x), 2, 7))
++    J[:, :, 3:6] = L
++    for j in range(niter):
++        u = M @ p[:3]
++        J[:, :, :3] = M * (d + p[6])[:, None, None]
++        J[:, :, 6] = u
++        err = z + u * (d + p[6])[:, None] + L @ p[3:6]
++        uu = sd**2 / (flow**2 + sd**2 * (u * u).sum(1))
++        wr = (err - u * (uu * (u * err).sum(1))[:, None]) / (flow**2)
++        wJ = (J - np.einsum("ij,ik,i->ijk", u, np.einsum("ij,ijk->ik", u, J), uu)) / (flow**2)
++        dist = (err * wr).sum(1)
++        w = 1 / (1 + dist / (16 if j < 2 else 4))
++        H = np.einsum("ijk,ijl,i->kl", J, wJ, w) + prior
++        g = -np.einsum("ijk,ij,i->k", J, wr, w) - prior @ p
++        try:
++            v = np.linalg.solve(H[:-1, :-1], H[:-1, -1])
++            info = H[-1, -1] - v @ H[:-1, -1]
++            if info < 0.1:
++                return
++            step = np.linalg.solve(H[:-1, :-1], g[:-1])
++        except np.linalg.LinAlgError:
++            return
++        db = np.clip((g[-1] - v @ g[:-1]) / info, -1.5, 1.5)
++        p[:-1] += step - v * db
++        p[-1] += db
++        if abs(p[-1]) > 6:
++            return
++    if not np.isfinite(p).all() or info < 1 or (dist < 9).sum() < 20:
++        return
++    # t(b=0) ~= t_hat + v_t * b_hat. The first-order conversion
++    # from offset to metric scale depends on the distribution of depths.
++    sensitivity = p[:3] @ v[:3] / max(p[:3] @ p[:3], 1.0e-12)
++    med = np.median(d)
++    estimate = np.array(
++        [p[-1], info, sensitivity, med, np.linalg.norm(p[3:6]), np.median(np.sqrt(dist)), len(d)]
++    )
++    return (estimate, p[3:6] / f.mean()) if rotation else estimate
+--- /dev/null
++++ b/tools/native_joint/motion_scale.py
+@@ -0,0 +1,57 @@
++from collections import deque
++
++import numpy as np
++
++
++class MotionScale:
++    """Scale evidence from quadratic velocity and integrated acceleration contrasts."""
++
++    def __init__(self):
++        self.recent = deque()
++        self.info = self.rhs = 0.0
++
++    @staticmethod
++    def _measure(nodes):
++        if len(nodes) < 5:
++            return 0.0, 0.0
++        t = np.array([u.time for u in nodes])
++        t -= t.mean()
++        w = t * t
++        w -= w.mean()
++        w -= t * (np.dot(t, w) / np.dot(t, t))
++        w /= 0.5 * np.sum(np.abs(w))
++        v = np.einsum("i,ij->j", w, np.array([u.velocity for u in nodes]))
++        f = np.einsum("i,ij->j", w, np.array([u.force_mean for u in nodes]))
++        m = 0.5 * (v + f)
++        energy = m @ m
++        shift = ((f - v) @ m) / max(energy, 1.0e-12)
++        cross = f - v - shift * m
++        noise = 0.06**2
++        weight = energy / (noise + cross @ cross) * energy / (energy + noise)
++        return shift, weight
++
++    def update(self, nodes):
++        t = nodes[-1].time
++        if (
++            not self.recent
++            or t - self.recent[-1].time >= 1.0
++            or self.recent[-1].time < nodes[0].time
++        ):
++            self.info = self.rhs = 0.0
++            self.recent.clear()
++            self.recent.extend(list(nodes)[:-1])
++        dt = t - self.recent[-1].time
++        self.recent.append(nodes[-1])
++        while t - self.recent[0].time > 6.0:
++            self.recent.popleft()
++        if t - self.recent[0].time >= 0.8 * 6.0 and len(self.recent) >= 5:
++            u, a = self._measure([n for n in self.recent if t - n.time <= 3.0])
++            v, b = self._measure(self.recent)
++            shift = 0.5 * (u + v)
++            weight = 2 * a * b / (a + b + 1.0e-12)
++            weight /= 1.0 + ((u - v) / 0.10) ** 2
++            weight /= 1.0 + (shift / 0.20) ** 2
++            decay = np.exp(-dt / 45.0 * min(1.0, weight / 10.0))
++            self.info = decay * self.info + weight * dt / 3.0
++            self.rhs = decay * self.rhs + shift * weight * dt / 3.0
++        return self.rhs / (0.05**-2 + self.info)
+--- /dev/null
++++ b/tools/native_joint/metric_stereo.py
+@@ -0,0 +1,133 @@
++"""Stereo guard for a completed KLT triplet. All offsets are residuals in
++pixels after applying the existing stereo calibration to inverse depths.
++"""
++
++from collections import deque
++
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++from .stereo_fit import fit
++
++
++def camera_rotation(start, end, stamps, rates, T):
++    lo = np.searchsorted(stamps, start, side="right") - 1
++    hi = np.searchsorted(stamps, end, side="left")
++    if lo < 0 or end <= start or hi <= lo or end - stamps[hi - 1] > 0.05:
++        return None
++    dt = np.diff(np.r_[start, stamps[lo + 1 : hi], end])
++    if dt.max() > 0.05 or not np.isfinite(rates[lo:hi]).all():
++        return None
++    extrinsic = T[:3, :3]
++    R = extrinsic.T
++    for inc in Rotation.from_rotvec(rates[lo:hi] * dt[:, None]).as_matrix():
++        R = R @ inc
++    return (R @ extrinsic).T
++
++
++class History:
++    """One vote per completed packet, supported by both track directions."""
++
++    def __init__(self):
++        self.items = deque()
++
++    def update(self, t, samples, limit, band):
++        while self.items and self.items[0][0] < t - 10.0:
++            self.items.popleft()
++        valid = np.isfinite(samples).all(1) & (samples[:, 1] >= 1.0) & (samples[:, 2] > 0.0)
++        if valid[::2].any() and valid[1::2].any():
++            self.items.append((t, *np.median(samples[valid, :3], axis=0)))
++        if len(self.items) < 4:
++            return 0.0, 0.0
++        _, offset, info, sensitivity = np.asarray(self.items).T
++        delta = np.median(offset)
++        mad = 1.4826 * np.median(np.abs(offset - delta))
++        # Correlated votes: this term is a guard, not a calibrated confidence interval.
++        spread = max(mad, 1 / np.sqrt(np.median(info))) / np.sqrt(len(offset))
++        response = np.clip(np.median(sensitivity), 0.0, 0.40)
++
++        def correction(threshold):
++            mag = max(0.0, abs(delta) - np.hypot(threshold, 2 * spread)) * response
++            return float(-np.sign(delta) * min(limit, mag))
++
++        return correction(band), correction(0.0)
++
++
++class StereoGuard:
++    """For rectified stereo only. Native RGB-D keeps the original window."""
++
++    def __init__(self, fb, *, limit=0.20, band=0.30):
++        if (
++            not np.isfinite([fb, limit, band]).all()
++            or fb <= 0
++            or band < 0
++            or not 0.1 <= limit <= 0.25
++        ):
++            raise ValueError("Invalid stereo parameters")
++        self.fb, self.limit, self.band = float(fb), float(limit), float(band)
++        self.prev = -np.inf
++        self.turns = None
++        self.all_points, self.large_motion = History(), History()
++
++    def update(self, rows, clock, stamps, rates, T, K):
++        if self.turns is not None:
++            self.turns.clear()
++            self.turns.extend([None, None])
++        if len(clock) != 3 or not np.isfinite(clock).all():
++            raise ValueError("Expected three finite camera timestamps")
++        t = clock[-1]
++        if not (clock[0] < clock[1] < t and t > self.prev):
++            raise ValueError("Expected consecutive increasing triplets")
++        if t - self.prev >= 1.0:
++            self.all_points, self.large_motion = History(), History()
++        self.prev = t
++        if rows is None or not len(rows):
++            return 0.0, 0.0
++        rows = np.asarray(rows, float)
++        if rows.ndim != 2 or rows.shape[1] != 7:
++            raise ValueError("Expected directed packet correspondences with inverse depth")
++        valid = np.isfinite(rows).all(1) & (rows[:, 6] > 0.0)
++        if not valid.any():
++            return 0.0, 0.0
++        rows = rows[valid]
++        est = np.full((2, 4, 7), np.nan)
++        for i in (0, 1):
++            R = camera_rotation(clock[i], clock[i + 1], stamps, rates, T)
++            if R is None:
++                continue
++            rotations = []
++            for direction, (a, b, rel) in enumerate(((i, i + 1, R), (i + 1, i, R.T))):
++                v = rows[(rows[:, 0] == a) & (rows[:, 1] == b)]
++                for j, minimum in enumerate((0.0, 6.0)):
++                    recover = self.turns is not None and j == 0
++                    val = fit(v[:, 2:4], v[:, 4:6], v[:, 6] * self.fb, K, rel,
++                              parallax=minimum, rotation=recover)
++                    if val is not None:
++                        if recover:
++                            val, delta = val
++                            q = Rotation.from_rotvec(delta) * Rotation.from_matrix(rel)
++                            rotations.append(q.inv() if direction == 0 else q)
++                        est[j, 2 * i + direction] = val
++            if len(rotations) == 2:
++                # Both observations now represent the same body increment.
++                first, second = rotations
++                midpoint = first * Rotation.from_rotvec(
++                    0.5 * (first.inv() * second).as_rotvec())
++                camera = Rotation.from_matrix(T[:3, :3])
++                self.turns[i] = camera * midpoint * camera.inv()
++        u = self.all_points.update(t, est[0], self.limit, self.band)
++        v = self.large_motion.update(t, est[1], self.limit, self.band)
++        return tuple(
++            float(np.sign(a) * min(abs(a), abs(b))) if a * b > 0 else 0.0 for a, b in zip(u, v)
++        )
++
++
++def supported(guarded, relaxed, bias, threshold, require_motion=False):
++    if require_motion:
++        if not np.isfinite(bias) or relaxed * bias <= 0.0:
++            return 0.0
++        return relaxed * bias**4 / (bias**4 + threshold**4)
++    if not np.isfinite(bias) or relaxed * bias <= 0.0:
++        return guarded
++    weight = bias * bias / (bias * bias + threshold * threshold)
++    return guarded + weight * (relaxed - guarded)
+--- /dev/null
++++ b/tools/native_joint/turn_consensus.py
+@@ -0,0 +1,72 @@
++"""Consensus of graph and KLT yaw increments during sustained turns."""
++
++from collections import deque
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++
++class TurnConsensus:
++    """Track increments in two world frames, before velocity-window optimization.
++
++    Native poses enter on each push. The two corrected poses are consumed
++    together when the triplet is complete. Keeping a copy prevents aliasing
++    a still mutable graph buffer. No estimate earlier than t is revised.
++    """
++
++    def __init__(self):
++        self.pending = deque()
++        self.turns = deque()
++        self.previous = None
++        self.speed = self.diff = self.rate = self.angle = 0.0
++        self.correction = np.zeros(3)
++
++    def push(self, native):
++        if len(self.pending) >= 2:
++            raise RuntimeError("Graph rotation queue overflow")
++        self.pending.append((float(native[0]), Rotation.from_quat(native[4:])))
++
++    def advance(self, pose, valid, impulse):
++        if not self.pending or self.pending[0][0] != pose[0]:
++            raise ValueError("Missing or unsynchronized graph rotation")
++        t, ref = self.pending.popleft()
++        r = Rotation.from_quat(pose[4:])
++        if self.previous is None:
++            self.pos = pose[1:4].copy()
++        else:
++            klt = self.turns.popleft() if self.turns else None
++            t0, p0, last, prior, covered = self.previous
++            dt = t - t0
++            if dt <= 0.0:
++                raise ValueError("Time must increase")
++            magnitude = np.linalg.norm(impulse)
++            if dt >= 1.0 or not valid or not covered or not np.isfinite(magnitude) or magnitude < 1e-6:
++                self.rate = self.diff = self.speed = 0.0
++            else:
++                up = impulse / magnitude
++                # Express the graph increment in the pose frame. Static
++                # rotations of either global coordinate system cancel.
++                change = 0.0
++                if klt is not None:
++                    graph_error = last * prior.inv() * ref * r.inv()
++                    klt_error = last * klt * r.inv()
++                    graph_yaw = graph_error.as_rotvec() @ up
++                    klt_yaw = klt_error.as_rotvec() @ up
++                    if graph_yaw * klt_yaw > 0.0:
++                        change = np.sign(klt_yaw) * min(abs(graph_yaw), abs(klt_yaw))
++                beta = np.exp(-dt / 1.0)
++                self.diff = beta * self.diff + (1 - beta) * change / dt
++                self.rate = beta * self.rate + (1 - beta) * ((r * last.inv()).as_rotvec() @ up) / dt
++                self.speed = beta * self.speed + (1 - beta) * np.linalg.norm(pose[1:4] - p0) / dt
++
++                # Empirical influence weights, not calibrated probabilities.
++                scale = 0.005 * abs(self.rate)
++                a = self.speed * abs(self.rate)
++                weight = 0.5 * self.rate**4 / (self.rate**4 + np.deg2rad(10.0)**4)
++                weight *= a**2 / (a**2 + 0.5**2)
++                if scale > 0.0:
++                    weight *= (scale / np.hypot(self.diff, scale))**2
++                self.angle = np.clip(self.angle + dt * weight * self.diff, -0.05, 0.05)
++                self.correction = self.angle * up
++            self.pos += Rotation.from_rotvec(self.correction).apply(pose[1:4] - p0)
++        self.previous = t, pose[1:4].copy(), r, ref, valid
++        return np.r_[t, self.pos, (Rotation.from_rotvec(self.correction) * r).as_quat()]
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -258,6 +258,31 @@
+             self.window = VelocityWindow(stamps, force, observer=tuning.tilt_observer)
+         self.joint = None
+         self.closed = False
++        self.stereo_guard = None
++        self.turn_consensus = None
++
++    def enable_turn_consensus(self):
++        """Enable only on a fresh Observer stream."""
++        from .turn_consensus import TurnConsensus
++        if self.joint is not None or self.window is None or self.closed:
++            raise RuntimeError("Enable before the first frame with the velocity window active")
++        if self.stereo_guard is None:
++            raise RuntimeError("Enable stereo guard before turn consensus")
++        self.turn_consensus = TurnConsensus()
++        self.stereo_guard.turns = self.turn_consensus.turns
++
++    def enable_stereo_guard(self, fb, *, limit=.20, band=.30, threshold=.005,
++                            require_motion=False):
++        """Call before the first frame. fb in px*m, after stereo calibration."""
++        from .metric_stereo import StereoGuard
++        if self.joint is not None or self.window is None or self.closed:
++            raise RuntimeError("Enable before the first frame with the velocity window active")
++        if self.turn_consensus is not None:
++            raise RuntimeError("Cannot replace the stereo guard during turn consensus")
++        guard = StereoGuard(fb, limit=limit, band=band)
++        self.window.enable_acceleration_gate(threshold)
++        self.window.require_motion = bool(require_motion)
++        self.stereo_guard = guard
+ 
+     def _publish(self, row, gyro, covered):
+         if self.gyro_tilt is not None:
+@@ -266,6 +291,8 @@
+ 
+     def _window_row(self, row, gyro, valid, gain=1., *, evidence=None, flush=False):
+         post = self.gyro_tilt.advance(row, gyro, valid, self.window.impulse)
++        if self.turn_consensus is not None:
++            post = self.turn_consensus.advance(post, valid, self.window.impulse)
+         return self.window.advance(post, gyro, valid, gain, self.joint.covariance,
+                                    evidence=evidence, flush=flush)
+ 
+@@ -273,6 +300,8 @@
+         if self.closed:
+             raise ValueError("Stream closed")
+         pose, gyro, covered = self.course.advance(native, projected, image)
++        if self.turn_consensus is not None:
++            self.turn_consensus.push(native)
+         self.queue.append((pose, gyro.as_quat(), covered))
+         if self.joint is None:
+             if self.turn_check is not None:
+@@ -290,6 +319,10 @@
+         points = observe() if all(covered) else None
+         if self.turn_check is not None:
+             self.turn_check.packet(native, self.course.raw, points)
++        if self.stereo_guard is not None:
++            self.window.stereo_cue = self.stereo_guard.update(
++                points, [pose[0] for pose in poses], self.course.stamps,
++                self.course.omega, self.T, self.K)
+         rows, stats = self.joint.step(np.array(poses), Rotation.from_quat(gyros), points)
+         del self.queue[:2]
+         if self.window is not None:
+--- a/tools/native_joint/velocity_window.py
++++ b/tools/native_joint/velocity_window.py
+@@ -89,14 +89,17 @@
+     force_mean: np.ndarray
+     normal: np.ndarray
+     scale: Optional[ScaleEvidence] = None
++    stereo: tuple = (0., 0.)
++    scale_column: object = None
+ 
+ 
+ def _node(t, q, gyro, velocity, force_mean, covariance, gain):
+     # dv + [v]x dtheta - v * s = 0, up to visual translation error.
+     L = np.column_stack((_skew(velocity), -velocity, np.eye(3)))
+     H = _mul(L.T, L) / (.02**2 + .002**2 * np.dot(velocity, velocity))
+-    H[:4, :4] += np.linalg.inv(_prior(covariance, gain))
+-    return _Node(t, q, gyro, velocity, force_mean, H)
++    precision = np.linalg.inv(_prior(covariance, gain))
++    H[:4, :4] += precision
++    return _Node(t, q, gyro, velocity, force_mean, H, scale_column=precision[:, 3])
+ 
+ 
+ def _pair(left, right):
+@@ -131,7 +134,7 @@
+ _SHARED = np.diag(np.repeat([1.e-6, .15**-2, .003**-2], 3))
+ 
+ 
+-def _solve(nodes, pairs):
++def _solve(nodes, pairs, means=None):
+     """Eliminate the local states before solving the shared 9 x 9 system."""
+     n = len(nodes)
+     A = np.stack([h for h, _ in pairs])
+@@ -145,6 +148,9 @@
+     U[1:, :, :9] += A[:, 7:14, 14:]
+     U[:-1, :, 9] += b[:, :7]
+     U[1:, :, 9] += b[:, 7:14]
++    if means is not None:
++        # Change only the mean of [rotation increments, fractional scale].
++        U[:, :4, 9] += np.stack([u.scale_column * mu for u, mu in zip(nodes, means)])
+     U = U.reshape(7*n, 10)
+     shared = A[:, 14:, 14:].sum(0) + _SHARED
+     rhs = b[:, 14:].sum(0)
+@@ -164,12 +170,13 @@
+     displacement: np.ndarray
+     total: float
+     count: int = 1
++    limit: float = .10
+ 
+     def revise(self, sample):
+-        old = np.clip(self.total / self.count, -.1, .1)
++        old = np.clip(self.total / self.count, -self.limit, self.limit)
+         self.total += sample
+         self.count += 1
+-        new = np.clip(self.total / self.count, -.1, .1)
++        new = np.clip(self.total / self.count, -self.limit, self.limit)
+         return (new - old) * self.displacement
+ 
+ 
+@@ -177,6 +184,10 @@
+     """Emit immutable endpoint poses while revising four recent displacements."""
+ 
+     def __init__(self, stamps, force, *, observer=False):
++        self.stereo_cue = (0., 0.)
++        self.scale_motion = None
++        self.require_motion = False
++        self.current_limit = .10
+         self.gravity = GravityWindow(stamps, force, observer=observer)
+         self.acc = ForceIntegral(stamps, force)
+         self.nodes = deque()
+@@ -190,14 +201,24 @@
+     def impulse(self):
+         return self.gravity.acc.impulse
+ 
++    def enable_acceleration_gate(self, threshold):
++        from .motion_scale import MotionScale
++        if not np.isfinite(threshold) or threshold <= 0.:
++            raise ValueError("Expected positive motion gate threshold")
++        self.scale_motion = MotionScale()
++        self.scale_threshold = threshold
++
+     def _anchor(self, row):
+         self.previous = row.copy()
+         self.second = self.acc.second.copy()
+ 
+     def _estimate(self, row, gain, covariance, evidence):
++        self.current_limit = .10
+         dt = row[0] - self.previous[0]
+         middle, gyro, valid = self.pending[0]
+         if not valid or self.previous[0] < self.acc.times[0] or dt >= 1.:
++            if self.scale_motion is not None:
++                self.enable_acceleration_gate(self.scale_threshold)
+             self.nodes.clear()
+             self.pairs.clear()
+             self.recent.clear()
+@@ -208,12 +229,20 @@
+         node.scale = evidence
+         if self.nodes:
+             self.pairs.append(_pair(self.nodes[-1], node))
++        node.stereo = self.stereo_cue
+         self.nodes.append(node)
+         while self.nodes[0].time < node.time - 3.:
+             self.nodes.popleft()
+             self.pairs.popleft()
+         if len(self.nodes) < 3:
+             return np.zeros((len(self.nodes), 7))
++        if self.scale_motion is not None:
++            from .metric_stereo import supported
++            bias = self.scale_motion.update(self.nodes)
++            means = [supported(*n.stereo, bias, self.scale_threshold, self.require_motion)
++                     for n in self.nodes]
++            self.current_limit = max(.10, abs(means[-1]))
++            return _solve(self.nodes, self.pairs, means)
+         return _solve(self.nodes, self.pairs)
+ 
+     def advance(self, pose, gyro, valid, gain=1., covariance=None, *, evidence=None, flush=False):
+@@ -244,12 +273,12 @@
+         half = Rotation.from_rotvec(.5 * (self.rotation + angle))
+         step1 = half.apply(middle[1:4] - self.previous[1:4])
+         step2 = q.apply(row[1:4] - middle[1:4])
+-        self.recent.append(_Step(step1 + step2, scale))
++        self.recent.append(_Step(step1 + step2, scale, limit=self.current_limit))
+         self._anchor(row)
+         self.rotation = angle
+         out = []
+         for source, step in ((middle, step1), (row, step2)):
+-            self.position += (1. + np.clip(scale, -.1, .1)) * step
++            self.position += (1. + np.clip(scale, -self.current_limit, self.current_limit)) * step
+             result = source.copy()
+             result[1:4] = self.position
+             result[4:] = (q * Rotation.from_quat(source[4:])).as_quat()
+--- a/tools/native_joint/online_runtime.py
++++ b/tools/native_joint/online_runtime.py
+@@ -16,7 +16,17 @@
+     def __init__(self, slam, args, camera, config, *, iterations, backward=False,
+                  triton=False, fused=False, lag=0, pace=False, start_time=-np.inf,
+                  window=12, first_estimate=False, anchor_lag=0, right=None,
+-                 stereo_prefetch=1, stream_tuning=None):
++                 stereo_prefetch=1, stream_tuning=None, stereo_guard=False,
++                 turn_consensus=False, require_motion=False):
++        if require_motion and not stereo_guard:
++            raise ValueError("Motion confirmation requires stereo guard")
++        self.require_motion = require_motion
++        if turn_consensus and not stereo_guard:
++            raise ValueError("Turn consensus requires stereo guard")
++        self.turn_consensus = turn_consensus
++        if stereo_guard and (not right or not (stream_tuning or {}).get("tilt_observer")):
++            raise ValueError("Stereo scale requires a right camera and the Observer window")
++        self.stereo_guard = stereo_guard
+         from temporal_depth import sample_maps
+ 
+         if (args.tracker != "cotracker3" or args.select != "superpoint" or
+@@ -74,6 +84,19 @@
+         if self.right:
+             from .stereo_input import StereoReader
+             self.stereo = StereoReader(rgbd, self.right)
++            if self.stereo_guard:
++                # The reader checks fB against the rectified camera manifest.
++                stream = self.callback.consumer.stream
++                stream.enable_stereo_guard(self.stereo.fb, require_motion=self.require_motion)
++                if self.require_motion:
++                    self.parameters["require_motion"] = True
++                if self.turn_consensus:
++                    stream.enable_turn_consensus()
++                    self.parameters["turn_consensus"] = True
++                guard = stream.stereo_guard
++                self.parameters["stereo_guard"] = dict(
++                    fb=guard.fb, limit=guard.limit, band=guard.band,
++                    threshold=stream.window.scale_threshold)
+ 
+     def depth(self, rgbd, stamp, name, image=None):
+         if self.stereo is not None:
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -126,6 +126,12 @@
+     parser.add_argument("--backward", action=argparse.BooleanOptionalAction)
+     parser.add_argument("--torch-sampler", action="store_true")
+     parser.add_argument("--first-estimate", action="store_true")
++    parser.add_argument("--require-motion", action="store_true",
++                        help="Require agreement with inertial scale evidence for --stereo-guard")
++    parser.add_argument("--turn-consensus", action="store_true",
++                        help="Experimental KLT and graph yaw check for --stereo-guard")
++    parser.add_argument("--stereo-guard", action="store_true",
++                        help="Enable KLT scale observations for balanced-observer with live stereo")
+     parser.add_argument("--right", type=Path, help="Rectified cam1/data directory for live SGBM")
+     parser.add_argument("--stereo-prefetch", type=int, choices=(1, 2), default=1,
+                         help="Maximum number of stereo pairs submitted to the CPU loader")
+@@ -143,6 +149,12 @@
+         parser.error("Pass native input arguments after --")
+     if a.out.exists():
+         parser.error("Choose a new output directory")
++    if a.require_motion and not a.stereo_guard:
++        parser.error("--require-motion requires --stereo-guard")
++    if a.turn_consensus and not a.stereo_guard:
++        parser.error("--turn-consensus requires --stereo-guard")
++    if a.stereo_guard and (not a.right or a.profile != "balanced-observer"):
++        parser.error("--stereo-guard requires --right and --profile balanced-observer")
+     if not a.right and a.stereo_prefetch != 1:
+         parser.error("--stereo-prefetch needs --right")
+     args = a.native[1:]
+@@ -153,6 +165,12 @@
+                    backward=a.backward, triton=not a.torch_sampler, pace=a.pace,
+                    first_estimate=a.first_estimate, anchor_lag=a.anchor_lag,
+                    right=str(a.right) if a.right else None, stereo_prefetch=a.stereo_prefetch)
++    if a.require_motion:
++        options["require_motion"] = True
++    if a.turn_consensus:
++        options["turn_consensus"] = True
++    if a.stereo_guard:
++        options["stereo_guard"] = True
+     flags = {"--out": str(a.out.resolve()), "--ba-iters": str(a.ba_iters),
+              "--patches": str(a.patches), "--select": "superpoint",
+              "--tracker": "cotracker3", "--image-channels": "gray"}

@@ -1,0 +1,28 @@
+    cli=(snap/rel/'run_online.py').read_text()
+    cli=swap(cli,'    parser.add_argument("--right",','''    parser.add_argument("--stereo-guard", action="store_true",
+                        help="Enable KLT scale observations for balanced-observer with live stereo")
+    parser.add_argument("--right",''')
+    cli=swap(cli,'    if not a.right and a.stereo_prefetch != 1:', '''    if a.stereo_guard and (not a.right or a.profile != "balanced-observer"):
+        parser.error("--stereo-guard requires --right and --profile balanced-observer")
+    if not a.right and a.stereo_prefetch != 1:''')
+    cli=swap(cli,'    flags = {"--out":', '''    if a.stereo_guard:
+        options["stereo_guard"] = True
+    flags = {"--out":''')
+    write('run_online.py',cli)
+    rt=(snap/rel/'online_runtime.py').read_text()
+    rt=swap(rt,'                 stereo_prefetch=1, stream_tuning=None):','''                 stereo_prefetch=1, stream_tuning=None, stereo_guard=False):
+        if stereo_guard and (not right or not (stream_tuning or {}).get("tilt_observer")):
+            raise ValueError("Stereo scale requires a right camera and the Observer window")
+        self.stereo_guard = stereo_guard''')
+    rt=swap(rt,'            self.stereo = StereoReader(rgbd, self.right)','''            self.stereo = StereoReader(rgbd, self.right)
+            if self.stereo_guard:
+                # The reader checks fB against the rectified camera manifest.
+                stream = self.callback.consumer.stream
+                stream.enable_stereo_guard(self.stereo.fb)
+                guard = stream.stereo_guard
+                self.parameters["stereo_guard"] = dict(
+                    fb=guard.fb, limit=guard.limit, band=guard.band,
+                    threshold=stream.window.scale_threshold)''')
+    write('online_runtime.py',rt)
+    for name in ('stereo_fit.py','motion_scale.py','metric_stereo.py'):
+        write(name,(out/'addon'/name).read_text())
