@@ -1,0 +1,56 @@
+--- a/tools/native_joint/revision_model.py
++++ b/tools/native_joint/revision_model.py
+@@ -18,11 +18,29 @@
+     from revisions_torch import install_revision_buffer
+     from uncertainty import local_depth_geometry
+     from uncertainty_torch import conditional_whitener_torch, student_t_torch
++
++
++def first_visible_index(point, target, prediction, weights, latest):
++    """Choose coordinates within surviving buffer rows. Latest controls visibility."""
++    if not latest.numel():
++        return latest
++    _, groups = torch.unique(torch.stack((point, target), dim=1), dim=0,
++                             sorted=True, return_inverse=True)
++    visible = (weights > 0).all(dim=1)
++    first_time = torch.full_like(latest, torch.iinfo(torch.int64).max)
++    first_time.scatter_reduce_(0, groups[visible], prediction[visible], reduce="amin")
++    eligible = visible & (prediction == first_time[groups])
++    first = torch.full_like(latest, len(point))
++    first.scatter_reduce_(0, groups[eligible], torch.nonzero(eligible).flatten(), reduce="amin")
++    return torch.where(visible[latest], first[groups[latest]], latest)
+ 
+ 
+ class RevisionModel:
+     def __init__(self, slam, config, *, depth_geometry, out=None, edge_relative=0.1):
+         c = dict(config)
++        self.coordinate_policy = c.get("coordinate_policy", "latest")
++        if self.coordinate_policy not in ("latest", "first_visible"):
++            raise ValueError("Invalid coordinate_policy")
+         self.nu = float(c.get("student_df", 4.0))
+         self.sigma = float(c.get("pixel_sigma_floor", 1.0))
+         self.backtracks = int(c.get("backtracking_steps", 12))
+@@ -57,7 +75,8 @@
+         self.steps = 0
+         self.step_alpha = 1.0
+         self.summary = dict(
+-            model="latest unique tracker revisions + correlated pixel/depth Student-t",
++            model=self.coordinate_policy + " unique tracker revisions + correlated pixel/depth Student-t",
++            coordinate_policy=self.coordinate_policy,
+             nominal_scales=True,
+             student_df=self.nu,
+             confidence_used=False,
+@@ -77,7 +96,12 @@
+         self.ii = ii[idx]
+         self.jj = jj[idx]
+         self.kk = kk[idx]
+-        self.targets = targets[:, idx]
++        coordinate_idx = idx
++        if self.coordinate_policy == "first_visible":
++            coordinate_idx = first_visible_index(
++                kk, jj, self.buffer.prediction, self.buffer.raw_weights, idx
++            )
++        self.targets = targets[:, coordinate_idx]
+         self.raw = self.buffer.raw_weights[idx]
+         if not bool(((self.raw == 0) | (self.raw == 1)).all()) or not torch.equal(
+             self.raw[:, 0], self.raw[:, 1]

@@ -1,0 +1,209 @@
+--- a/tools/native_joint/revision_model.py
++++ b/tools/native_joint/revision_model.py
+@@ -20,9 +20,27 @@
+     from uncertainty_torch import conditional_whitener_torch, student_t_torch
+ 
+ 
++def first_visible_index(point, target, prediction, weights, latest):
++    """Choose coordinates within surviving buffer rows. Latest controls visibility."""
++    if not latest.numel():
++        return latest
++    _, groups = torch.unique(torch.stack((point, target), dim=1), dim=0,
++                             sorted=True, return_inverse=True)
++    visible = (weights > 0).all(dim=1)
++    first_time = torch.full_like(latest, torch.iinfo(torch.int64).max)
++    first_time.scatter_reduce_(0, groups[visible], prediction[visible], reduce="amin")
++    eligible = visible & (prediction == first_time[groups])
++    first = torch.full_like(latest, len(point))
++    first.scatter_reduce_(0, groups[eligible], torch.nonzero(eligible).flatten(), reduce="amin")
++    return torch.where(visible[latest], first[groups[latest]], latest)
++
++
+ class RevisionModel:
+     def __init__(self, slam, config, *, depth_geometry, out=None, edge_relative=0.1):
+         c = dict(config)
++        self.coordinate_policy = c.get("coordinate_policy", "latest")
++        if self.coordinate_policy not in ("latest", "first_visible"):
++            raise ValueError("Invalid coordinate_policy")
+         self.nu = float(c.get("student_df", 4.0))
+         self.sigma = float(c.get("pixel_sigma_floor", 1.0))
+         self.backtracks = int(c.get("backtracking_steps", 12))
+@@ -57,7 +75,8 @@
+         self.steps = 0
+         self.step_alpha = 1.0
+         self.summary = dict(
+-            model="latest unique tracker revisions + correlated pixel/depth Student-t",
++            model=self.coordinate_policy + " unique tracker revisions + correlated pixel/depth Student-t",
++            coordinate_policy=self.coordinate_policy,
+             nominal_scales=True,
+             student_df=self.nu,
+             confidence_used=False,
+@@ -77,7 +96,12 @@
+         self.ii = ii[idx]
+         self.jj = jj[idx]
+         self.kk = kk[idx]
+-        self.targets = targets[:, idx]
++        coordinate_idx = idx
++        if self.coordinate_policy == "first_visible":
++            coordinate_idx = first_visible_index(
++                kk, jj, self.buffer.prediction, self.buffer.raw_weights, idx
++            )
++        self.targets = targets[:, coordinate_idx]
+         self.raw = self.buffer.raw_weights[idx]
+         if not bool(((self.raw == 0) | (self.raw == 1)).all()) or not torch.equal(
+             self.raw[:, 0], self.raw[:, 1]
+--- /dev/null
++++ b/tools/native_joint/gate.py
+@@ -0,0 +1,71 @@
++"""Incremental, independent KLT validation. One stream per camera."""
++import cv2
++import numpy as np
++
++class CycleGate:
++    def __init__(self,window=10,border=9):
++        if window<2 or border<0:raise ValueError('invalid window or border')
++        self.window=window;self.border=border
++        self.last=None;self.prev=None
++        self.ids=np.empty(0,np.int64);self.birth=self.ids.copy()
++        self.xy=np.empty((0,2),np.float32)
++        self.err=np.empty(0,np.float32)
++    @staticmethod
++    def _lk(a,b,q):
++        r,status,_=cv2.calcOpticalFlowPyrLK(a,b,q,None,winSize=(17,17),maxLevel=3,
++            criteria=(cv2.TERM_CRITERIA_COUNT|cv2.TERM_CRITERIA_EPS,30,.01))
++        return r,status.ravel().astype(bool)
++    def advance(self,frame,image,ids=(),xy=()):
++        """Process one real frame and its newly born queries. Missing outputs mean failure."""
++        if self.last is not None and frame!=self.last+1:raise ValueError('nonconsecutive frames')
++        if image.ndim!=2 or image.dtype!=np.uint8:raise ValueError('single channel uint8 input required')
++        if self.prev is not None and self.prev.shape!=image.shape:raise ValueError('image shape changed')
++        ids=np.asarray(ids,dtype=np.int64).ravel()
++        xy=np.asarray(xy,dtype=np.float32).reshape(-1,2)
++        if len(xy)!=len(ids) or not np.isfinite(xy).all() or len(np.unique(ids))!=len(ids) or np.intersect1d(self.ids,ids).size:
++            raise ValueError('bad query shape or duplicated track ID')
++        active=frame-self.birth<self.window
++        old=self.xy[active]
++        if len(old):
++            nxt,ok=self._lk(self.prev,image,old)
++            back,rev=self._lk(image,self.prev,nxt)
++            limit=np.array(image.shape[::-1])-self.border
++            ok&=rev&(nxt>=self.border).all(1)&(nxt<limit).all(1)&np.isfinite(back).all(1)
++            err=np.maximum(self.err[active],np.linalg.norm(back-old,axis=1))
++            old=nxt[ok];err=err[ok]
++            active[active]=ok
++        else:err=np.empty(0,np.float32)
++        surviving=self.ids[active]
++        self.birth=np.r_[self.birth[active],np.full(len(ids),frame,dtype=np.int64)]
++        self.ids=np.r_[surviving,ids]
++        self.xy=np.vstack([old,xy])
++        self.err=np.r_[err,np.zeros(len(ids),np.float32)]
++        self.last=frame;self.prev=image.copy()
++        return surviving,old,err
++
++def preserve_links(source,target,valid,passed,min_count=3):
++    """Keep accepted edges, then rescue only necessary edges in time order.
++    Works on an available batch, with no future edges needed for a decision.
++    """
++    s=np.asarray(source,int);t=np.asarray(target,int)
++    valid=np.asarray(valid,bool);accept=valid&np.asarray(passed,bool)
++    if np.any(t<=s) or np.any(s<0):raise ValueError('forward edges required')
++    if not len(s):return accept
++    pairs,ix=np.unique(np.c_[t,s],axis=0,return_inverse=True)
++    ix=ix.ravel()
++    original=np.bincount(ix[valid],minlength=len(pairs))
++    filtered=np.bincount(ix[accept],minlength=len(pairs))
++    parent=np.arange(t.max()+1)
++    def root(k):
++        while parent[k]!=k:
++            parent[k]=parent[parent[k]];k=parent[k]
++        return k
++    restore=np.zeros(len(pairs),bool)
++    # Within one target frame connect all surviving pairs first.
++    for q in np.lexsort((-original,-filtered,(filtered<min_count).astype(int),pairs[:,0])):
++        if original[q]<min_count:continue
++        j,i=pairs[q];u,v=root(i),root(j)
++        if u!=v:
++            if filtered[q]<min_count:restore[q]=True
++            parent[u]=v
++    return accept|(valid&restore[ix])
+--- /dev/null
++++ b/tools/native_joint/cycle_adapter.py
+@@ -0,0 +1,67 @@
++"""Experimental, opt-in measurement adapter. It never mutates cached CT3 coordinates."""
++import numpy as np
++from .gate import CycleGate,preserve_links
++
++class ObservationBank:
++    def __init__(self,width,window):
++        self.M=width
++        self.gate=CycleGate(window)
++        self.records=[]
++    def add(self,k,gray,queries,valid):
++        if k!=len(self.records):raise ValueError('frame numbering changed or a frame was skipped')
++        valid=np.asarray(valid,bool)
++        if valid.shape!=(self.M,) or queries.shape!=(self.M,2):raise ValueError('bad source queries')
++        ids,xy,err=self.gate.advance(k,gray,k*self.M+np.flatnonzero(valid),queries[valid])
++        ok=err<.5
++        self.records.append((ids[ok],xy[ok]))
++    def adjust(self,s,t,point,xy,visible,mode):
++        if mode not in ('guard','replace'):raise ValueError(mode)
++        valid=visible&(s<t)
++        if np.any((point[valid]//self.M)!=s[valid]) or (valid.any() and (s[valid].min()<0 or t[valid].max()>=len(self.records))):
++            raise ValueError('unexpected source or target IDs')
++        out=xy.copy();mask=visible.copy();passed=np.zeros(len(t),bool)
++        for j in np.unique(t[valid]):
++            rows=np.flatnonzero(valid&(t==j))
++            ids,q=self.records[j]
++            if not len(ids):continue
++            u=np.searchsorted(ids,point[rows])
++            ok=(u<len(ids))&(ids[u.clip(max=len(ids)-1)]==point[rows])
++            passed[rows[ok]]=True
++            if mode=='replace':out[rows[ok]]=q[u[ok]]
++        if mode=='guard':
++            mask[valid]=preserve_links(s[valid],t[valid],visible[valid],passed[valid])
++        return out,mask,passed
++
++def install(slam,mode):
++    """Call after sparse_frontend.install, before the first image. No global modifications."""
++    import torch
++    if mode not in ('guard','replace') or slam.n or hasattr(slam,'cycle_adapter'):
++        raise ValueError('install exactly once on an empty stream')
++    model=slam.joint_revision_model
++    original=slam.generate_patches;select=model.select
++    def cpu(x):return x.detach().cpu().numpy()
++    summary={'mode':mode,'frames':0,'calls':0,'last_pass':0,'last_removed':0}
++    model.summary['klt_check']=summary
++    def generate(image):
++        k=int(slam.n)
++        patches,color=original(image)
++        if not hasattr(slam,'cycle_adapter'):
++            slam.cycle_adapter=ObservationBank(int(slam.M),int(slam.S))
++        if image.ndim!=3 or image.shape[0] not in (1,3):raise ValueError('expected CHW grayscale')
++        gray=cpu(image[0])
++        if gray.min()<0 or gray.max()>255 or gray.max()<=1:raise ValueError('expected unnormalized 8-bit intensities')
++        slam.cycle_adapter.add(k,gray.astype(np.uint8),cpu(patches[0,:,:2,0,0]),cpu(slam.frontend_query_valid[k]))
++        summary['frames']+=1
++        return patches,color
++    def filtered(*args,**kwargs):
++        ii,jj,kk,targets,weights=select(*args,**kwargs)
++        if not ii.numel():return ii,jj,kk,targets,weights
++        xy,keep,passed=slam.cycle_adapter.adjust(cpu(ii),cpu(jj),cpu(kk),cpu(targets[0]),cpu(weights[0,:,0])>0,mode)
++        if mode=='replace':
++            model.targets=torch.as_tensor(xy,device=targets.device,dtype=targets.dtype)[None]
++        else:
++            model.raw=model.raw*torch.as_tensor(keep,device=weights.device)[:,None]
++        summary.update(calls=summary['calls']+1,last_pass=int(passed.sum()),last_removed=int((cpu(weights[0,:,0])>0).sum()-keep.sum()))
++        return ii,jj,kk,model.targets,model.raw[None]
++    slam.generate_patches=generate
++    model.select=filtered
+--- a/tools/native_joint/sparse_frontend.py
++++ b/tools/native_joint/sparse_frontend.py
+@@ -105,3 +105,8 @@
+         raise ValueError("Unexpected native frontend")
+     detector.nms_fast = heatmap_nms
+     model._measurements = MethodType(measurements, model)
++    import os
++    mode = os.environ.get("TWIG_RESEARCH_KLT", "")
++    if mode:
++        from .cycle_adapter import install as install_cycle
++        install_cycle(slam, mode)
