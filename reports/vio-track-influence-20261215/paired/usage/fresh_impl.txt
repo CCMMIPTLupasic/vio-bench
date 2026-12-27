@@ -1,0 +1,28 @@
+def fresh_cov(kk,ii,jj,counts,C,valid,shuffle=False):
+    """Match within track; no extrapolated coordinate or new track."""
+    if not kk.numel():return C,0,0
+    now=jj.max()
+    newest=(jj==now) & (counts==1) & valid
+    history=(jj==now-2) & (counts==2) & valid
+    # Canonical observations are unique by (kk,jj). No row for missing history.
+    ids=torch.where(newest)[0]
+    prev=torch.where(history)[0]
+    if not len(prev) or not len(ids):return C,len(ids),0
+    keys,order=kk[prev].sort()
+    idx=torch.searchsorted(keys,kk[ids]).clamp_max(len(keys)-1)
+    good=keys[idx]==kk[ids]
+    a=ids[good]
+    b=prev[order[idx[good]]]
+    if shuffle and len(a):
+        s=ii[a].argsort(stable=True)
+        a,b=a[s],b[s]
+        _,sizes=torch.unique_consecutive(ii[a],return_counts=True)
+        ends=sizes.cumsum(0)
+        dest=torch.arange(len(a),device=ids.device)+1
+        dest[ends-1]=ends-sizes
+        b=b[dest]
+    updated=C.clone()
+    noise=.5*(C[b,0,0]+C[b,1,1])
+    updated[a]=torch.eye(2,device=C.device,dtype=C.dtype)*noise[:,None,None]
+    return updated,len(ids),len(a)
+

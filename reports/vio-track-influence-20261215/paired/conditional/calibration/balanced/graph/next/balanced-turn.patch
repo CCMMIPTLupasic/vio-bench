@@ -1,0 +1,359 @@
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -21,6 +21,12 @@
+ ~~~
+ 
+ Для стерео RIGHT указывает на каталог cam1/data. Рядом нужен cam1/data.csv с двумя столбцами, наносекунды и имя файла. Время левой и правой экспозиций должно совпадать. Параметры SGBM и произведение фокусного расстояния на базу берутся из depth-manifest.json в ASL. Для FoMo обе камеры подготовлены в оттенках серого при одинаковом размере 640 × 400. На M3ED сохраняется поправка диспаратности +1,5 пикселя, на Rosario используются калиброванные лучи. Если убрать --right, будет прочитана готовая глубина.
++
++## Экспериментальный профиль balanced-turn
++
++При тех же входах укажите новый каталог вывода и `--profile balanced-turn`. Профиль наследует `balanced-tilt`. При оценке масштаба плавно уменьшается вес наблюдений на периферии изображения. Дополнительно сравниваются повороты графа и гироскопа по осям X и Y камеры. При устойчивом расхождении, характерном для оси Y, меняется только следующий прирост курса. Оценка смещения нуля и исходная калибровка датчиков сохраняются.
++
++Обе правки проверены на CPU на сохранённых данных шести поездок. Поправка курса активировалась только на Rosario 03. Перед использованием на другом устройстве нужна независимая проверка на поворотах. Частота полного прогона с этим профилем на GPU ещё не измерена.
+ 
+ ## Поправка наклона в balanced-tilt
+ 
+--- a/tools/native_joint/joint_packet.py
++++ b/tools/native_joint/joint_packet.py
+@@ -28,13 +28,15 @@
+     camera_y_angle: Optional[float] = None  # anchor SD around local camera Y, radians
+     preferred_tracks: int = 0  # 0 disables adaptive parallax selection
+ 
++    ray_power: float = 0.     # relative precision based on off-axis distance
++
+     def __post_init__(self):
+         if type(self.min_tracks) is not int or self.min_tracks < 1:
+             raise ValueError("min_tracks must be a positive integer")
+         if type(self.preferred_tracks) is not int or (self.preferred_tracks and
+                                                      self.preferred_tracks < self.min_tracks):
+             raise ValueError("preferred_tracks must be zero or at least min_tracks")
+-        optional = {'depth_rel', 'anchor_distance', 'preferred_tracks'}
++        optional = {'depth_rel', 'anchor_distance', 'preferred_tracks', 'ray_power'}
+         if not all(np.isfinite(v) and (v >= 0 if k in optional else v > 0)
+                    for k, v in vars(self).items() if not (k == "camera_y_angle" and v is None)):
+             raise ValueError("Noise and support parameters must be finite and positive")
+@@ -86,7 +88,21 @@
+     return r, J, A, np.minimum(i, j)
+ 
+ 
+-def _solve(packet, gyro, rows, K, T, gain, start, noise):
++def _ray_weights(rows, K, power):
++    """Symmetric weights at the two endpoints, normalized to preserve support."""
++    f, center = np.diag(K)[:2], K[:2, 2]
++    radius2 = .5 * sum(np.sum(((rows[:, i:i+2]-center)/f)**2, axis=1) for i in (2, 4))
++    weights = (1.+radius2)**(-power)
++    return weights/weights.mean()
++
++
++def _weighted_median(values, weights):
++    order = np.argsort(values)
++    w = weights[order]
++    return float(np.interp(.5*w.sum(), np.cumsum(w)-.5*w, values[order]))
++
++
++def _solve(packet, gyro, rows, K, T, gain, start, noise, weights=None):
+     """Robust linearized MAP in [dtheta1, dtheta2, residual body bias, dgain]."""
+     r, J, A, edge = _vision(packet, rows, K, T, gain)
+     n = len(rows)
+@@ -138,6 +154,8 @@
+     for _ in range(5):
+         e = r + H @ x
+         w = min(1., noise.max_tracks/n) / (noise.pixel**2 + (e*e).sum(1))
++        if weights is not None:
++            w *= weights
+         ht = h.T * np.repeat(w, 2)
+         x = np.linalg.solve(prior + np.einsum('ik,kj->ij', ht, h),
+                             rhs - np.einsum('ik,k->i', ht, r.ravel()))
+@@ -176,8 +194,14 @@
+             _, ratios, px, epi = results[int(use_bridge)]
+             keep, count = _support(ratios, px, epi, noise)
+             if count >= noise.min_tracks:
+-                gain = float(np.median(ratios[keep]))
+-                dx = _solve(packet, gyro, rows[keep], K, T, gain, start, noise)
++                selected = rows[keep]
++                weights = None
++                if noise.ray_power:
++                    weights = _ray_weights(selected, K, noise.ray_power)
++                    gain = _weighted_median(ratios[keep], weights)
++                else:
++                    gain = float(np.median(ratios[keep]))
++                dx = _solve(packet, gyro, selected, K, T, gain, start, noise, weights)
+                 if (.3 < gain+dx[9] < 3 and np.linalg.norm(dx[:6]) <= .03
+                         and np.isfinite(dx).all()):
+                     x = dx
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -65,9 +65,12 @@
+ 
+ PROFILES["balanced-horizon"] = PROFILES["balanced"].copy()
+ PROFILES["balanced-tilt"] = PROFILES["balanced"].copy()
++PROFILES["balanced-turn"] = PROFILES["balanced"].copy()
+ 
+ 
+ def stream_tuning(profile):
++    if profile == "balanced-turn":
++        return dict(stream_tuning("balanced-tilt"), ray_power=1., turn_gain=True)
+     if profile == "balanced-tilt":
+         return dict(stream_tuning("balanced-horizon"), gyro_tilt=True)
+     if profile == "balanced-horizon":
+@@ -92,7 +95,7 @@
+         if overrides.get("anchor_lag"):
+             raise ValueError("Choose either first-estimate or a lagged anchor")
+         settings["anchor_lag"] = 0
+-    if profile in ("balanced-horizon", "balanced-tilt") and not settings["anchor_lag"]:
++    if profile in ("balanced-horizon", "balanced-tilt", "balanced-turn") and not settings["anchor_lag"]:
+         raise ValueError("The horizon profile requires a lagged anchor")
+     return settings
+ 
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -118,6 +118,7 @@
+         self.bias = self.old_bias = np.zeros(3)
+         self.changed_at = -np.inf
+         self.count = 0
++        self.turn = None
+ 
+     def _interval(self, t0, t):
+         s = self.stamps
+@@ -172,6 +173,8 @@
+             self.raw = self.raw * raw
+             self.corrected = self.corrected * corrected
+             if self.anchor is not None:
++                if self.turn is not None:
++                    heading = self.turn.correct(self.anchor, heading, self.up, self.T[:3, 2])
+                 self.anchor = self.anchor * heading
+                 r0, r1 = Rotation.from_quat([self.previous[4:], projected[4:]])
+                 fwd = self.T[:3, 2]
+@@ -185,8 +188,12 @@
+                 step = _mid(r0, r1).inv().apply(projected[1:4]-self.previous[1:4])
+                 result[1:4] = self.out[1:4]+_mid(Rotation.from_quat(self.out[4:]), h).apply(step)
+                 result[4:] = h.as_quat()
++        if valid and self.turn is not None:
++            self.turn.observe(native, self.raw)
+         bias = self._observe(native, image) if valid else None
+         if bias is not None:
++            if self.turn is not None:
++                self.turn.update()
+             self.old_bias, self.bias = self.bias, bias
+             self.changed_at = t
+             if self.anchor is None:
+@@ -205,6 +212,8 @@
+     reference_tau_s: Optional[float] = None
+     propagate_scale: bool = False
+     gyro_tilt: bool = False
++    turn_gain: bool = False
++    ray_power: float = 0.
+ 
+ 
+ class PoseStream:
+@@ -212,11 +221,15 @@
+ 
+     def __init__(self, T, K, stamps, rates, force, noise=None, *, tuning=StreamTuning()):
+         self.course = CourseStream(T, K, stamps, rates, warmup=tuning.bias_warmup)
++        if tuning.turn_gain:
++            from .turn_gain import TurnGain
++            self.course.turn = TurnGain(T[:3, :3])
+         self.tilt = TiltStream(stamps, force, speed_mps=tuning.tilt_speed_mps,
+                                reference_tau_s=tuning.reference_tau_s)
+         self.T, self.K = T, K
+         self.noise = noise or PacketNoise(anchor_distance=5., cross_track_px=1.2,
+-                                          preferred_tracks=tuning.preferred_tracks)
++                                          preferred_tracks=tuning.preferred_tracks,
++                                          ray_power=tuning.ray_power)
+         self.queue = []
+         self.gyro_tilt = None
+         if tuning.gyro_tilt:
+--- /dev/null
++++ b/tools/native_joint/test_turn_gain.py
+@@ -0,0 +1,87 @@
++"""Tests for independent yaw gain and symmetric ray weighting."""
++
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++from .turn_gain import TurnGain
++from .joint_packet import _weighted_median, _ray_weights, PacketNoise
++from .run_online import parameters, stream_tuning
++from .streaming import StreamTuning, PoseStream
++
++
++def synthetic(kx, ky, move=True):
++    model = TurnGain(np.eye(3))
++    raw = vision = Rotation.identity()
++    for i in range(61):
++        if i:
++            rate = np.array([0.15 * np.sin(i), 0.3 * np.cos(0.5 * i), 0.0])
++            raw = raw * Rotation.from_rotvec(0.5 * rate)
++            corrected = rate * [1.0 + kx, 1.0 + ky, 1.0] + np.array(
++                [0.001, -0.002, 0.0]
++            )
++            vision = vision * Rotation.from_rotvec(0.5 * corrected)
++        model.observe(np.r_[0.5 * i, 0.2 * i * move, 0.0, 0.0, vision.as_quat()], raw)
++        if i == 30:
++            model.update()
++            assert model.gain == 0.0
++    model.update()
++    return model
++
++
++@pytest.mark.parametrize("ky", [0.05, -0.05])
++def test_two_consistent_turn_estimates(ky):
++    model = synthetic(0.0, ky)
++    assert model.gain == pytest.approx(ky, abs=0.0002)
++    start = Rotation.from_rotvec([0.0, 0.4, 0.0])
++    step = Rotation.from_rotvec([0.0, 0.2, 0.0])
++    adjusted = model.correct(
++        start, step, np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0])
++    )
++    assert adjusted.as_rotvec()[1] == pytest.approx(0.2 * (1.0 + ky), abs=0.0001)
++    assert step.as_rotvec()[1] == pytest.approx(0.2)
++    model.observe(np.r_[40.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], Rotation.identity())
++    assert model.gain == 0.0 and not model.history
++
++
++def test_reject_common_gain_and_missing_motion():
++    assert synthetic(0.05, 0.05).gain == 0.0
++    assert synthetic(0.04, 0.0).gain == 0.0
++    assert synthetic(0.0, 0.05, False).gain == 0.0
++    assert synthetic(0.0, 0.3).gain == 0.0
++    with pytest.raises(ValueError):
++        TurnGain(np.eye(3), span=0.0)
++
++
++def test_ray_weight_symmetry_and_scale():
++    K = np.array([[200.0, 0.0, 320.0], [0.0, 250.0, 200.0], [0.0, 0.0, 1.0]])
++    points = np.array(
++        [
++            [0, 1, 320, 200, 320, 200, 1],
++            [0, 1, 520, 200, 520, 200, 1],
++            [0, 1, 320, 450, 320, 200, 1],
++        ],
++        float,
++    )
++    w = _ray_weights(points, K, 1.0)
++    assert w.mean() == pytest.approx(1.0)
++    assert w[0] == pytest.approx(2 * w[1])
++    assert w[0] == pytest.approx(1.5 * w[2])
++    np.testing.assert_array_equal(
++        w, _ray_weights(points[:, [1, 0, 4, 5, 2, 3, 6]], K, 1.0)
++    )
++    assert _weighted_median(np.array([2.0, 1.0, 4.0, 3.0]), np.ones(4)) == 2.5
++    with pytest.raises(ValueError):
++        PacketNoise(ray_power=-1.0)
++
++
++def test_preset_keeps_baseline_available():
++    assert parameters("balanced-turn", {}) == parameters("balanced-tilt", {})
++    with pytest.raises(ValueError):
++        parameters("balanced-turn", dict(first_estimate=True))
++    for label in ("balanced-turn", "balanced-tilt", "balanced"):
++        clock = np.arange(100) * 0.01
++        imu = np.zeros((100, 3))
++        opts = StreamTuning(**stream_tuning(label))
++        stream = PoseStream(np.eye(4), np.eye(3), clock, imu, imu, tuning=opts)
++        assert (stream.course.turn is not None) == (label == "balanced-turn")
++        assert stream.noise.ray_power == float(label == "balanced-turn")
+--- /dev/null
++++ b/tools/native_joint/turn_gain.py
+@@ -0,0 +1,101 @@
++"""Estimate a proportional heading discrepancy on moving, non-overlapping intervals."""
++
++from collections import deque
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++
++def _fit(x, y):
++    """Robust intercept and slope. The spread is an internal scale, not a calibrated CI."""
++    intercept = float(np.median(y))
++    slope = 0.0
++    for _ in range(6):
++        residual = y - intercept - x * slope
++        scale = max(0.001, 1.4826 * np.median(np.abs(residual)))
++        weight = 1 / np.sqrt(1 + (residual / (1.5 * scale)) ** 2)
++        xm = weight @ x / weight.sum()
++        ym = weight @ y / weight.sum()
++        info = (weight * (x - xm)) @ (x - xm) + (scale / 0.03) ** 2
++        slope = ((weight * (x - xm)) @ (y - ym)) / info
++        intercept = ym - slope * xm
++    return slope, scale / np.sqrt(info)
++
++
++class TurnGain:
++    """Adjust future heading increments only when two distinct axes disagree.
++
++    A comparable mismatch on both camera axes can reflect visual scale error.
++    Require evidence of an axis-specific discrepancy on two consecutive fits.
++    The visual estimate itself may already include gyro information.
++    """
++
++    def __init__(self, body_from_camera, *, span=0.5, threshold=3.0):
++        if not np.isfinite([span, threshold]).all() or min(span, threshold) <= 0:
++            raise ValueError("Expected positive turn span and threshold")
++        self.axes = np.asarray(body_from_camera, float)
++        if self.axes.shape != (3, 3) or not np.isfinite(self.axes).all():
++            raise ValueError("Expected a finite body-from-camera rotation")
++        self.span = span
++        self.threshold = threshold
++        self.history = deque(maxlen=1024)
++        self.left = None
++        self.last = -np.inf
++        self.candidate = 0.0
++        self.gain = 0.0
++        self.fit = None
++
++    def observe(self, pose, raw):
++        t = pose[0]
++        if t <= self.last or not np.isfinite(pose).all():
++            raise ValueError("Expected finite poses with increasing timestamps")
++        if t - self.last > 1.0:
++            self.left = None
++            self.history.clear()
++            self.candidate = self.gain = 0.0
++            self.fit = None
++        self.last = t
++        if self.left is None:
++            self.left = (pose.copy(), raw)
++            return
++        before, gyro = self.left
++        dt = t - before[0]
++        if dt < self.span:
++            return
++        self.left = (pose.copy(), raw)
++        if np.linalg.norm(pose[1:4] - before[1:4]) <= 0.15 * dt:
++            return
++        start, end = Rotation.from_quat([before[4:], pose[4:]])
++        imu = (gyro.inv() * raw).as_rotvec() @ self.axes / dt
++        visual = (start.inv() * end).as_rotvec() @ self.axes / dt
++        self.history.append((imu[:2], visual[:2] - imu[:2]))
++
++    def update(self):
++        if len(self.history) < 10:
++            self.candidate = self.gain = 0.0
++            self.fit = None
++            return
++        data = np.asarray(self.history)
++        kx, sx = _fit(data[:, 0, 0], data[:, 1, 0])
++        ky, sy = _fit(data[:, 0, 1], data[:, 1, 1])
++        self.fit = (kx, sx, ky, sy)
++        accept = (
++            abs(kx) < abs(ky) < 0.10
++            and abs(ky) >= self.threshold * sy
++            and abs(ky - kx) >= self.threshold * np.hypot(sx, sy)
++        )
++        self.gain = ky if accept and self.candidate * ky > 0 else 0.0
++        self.candidate = ky if accept else 0.0
++
++    def correct(self, anchor, increment, up, forward):
++        if self.gain == 0.0:
++            return increment
++        a, b = anchor.apply(forward), (anchor * increment).apply(forward)
++        a -= (a @ up) * up
++        b -= (b @ up) * up
++        if min(np.linalg.norm(a), np.linalg.norm(b)) <= 0.4:
++            return increment
++        turn = np.arctan2(np.cross(a, b) @ up, a @ b)
++        return (
++            Rotation.from_rotvec(anchor.inv().apply(up) * (self.gain * turn))
++            * increment
++        )

@@ -1,0 +1,10 @@
+{
+ "target": "Paired APE delta from enabling revision covariance while retaining both motion group paths",
+ "sequences": ["m3ed", "winter"],
+ "interventions": ["intermittent", "persistent"],
+ "px": 10,
+ "fraction": 0.25,
+ "seed": 20261215,
+ "modes": ["full","groups"],
+ "scope": "After CT3 inference, before native graph and motion correction. Query positions and visibility unchanged. No altered pixels fed into CT3. Same selected support verified by injection SHA per pair. Confidence not recomputed."
+}

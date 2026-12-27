@@ -1,0 +1,253 @@
+diff --git a/tools/native_joint/streaming.py b/tools/native_joint/streaming.py
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -214,6 +214,7 @@
+     gyro_tilt: bool = False
+     turn_gain: bool = False
+     ray_power: float = 0.
++    confirm_turn: bool = False
+ 
+ 
+ class PoseStream:
+@@ -221,7 +222,13 @@
+ 
+     def __init__(self, T, K, stamps, rates, force, noise=None, *, tuning=StreamTuning()):
+         self.course = CourseStream(T, K, stamps, rates, warmup=tuning.bias_warmup)
+-        if tuning.turn_gain:
++        self.turn_check = None
++        if tuning.confirm_turn:
++            if not tuning.turn_gain:
++                raise ValueError("Turn confirmation requires turn gain")
++            from .turn_check import CheckedTurn
++            self.turn_check = self.course.turn = CheckedTurn(T[:3, :3], K)
++        elif tuning.turn_gain:
+             from .turn_gain import TurnGain
+             self.course.turn = TurnGain(T[:3, :3])
+         self.tilt = TiltStream(stamps, force, speed_mps=tuning.tilt_speed_mps,
+@@ -249,12 +256,16 @@
+         pose, gyro, covered = self.course.advance(native, projected, image)
+         self.queue.append((pose, gyro.as_quat(), covered))
+         if self.joint is None:
++            if self.turn_check is not None:
++                self.turn_check.packet(native, self.course.raw, None)
+             self.joint = JointStepper(self.K, self.T, self.noise, pose)
+             return [self._publish(pose, self.queue[0][1], covered)]
+         if len(self.queue) < 3:
+             return []
+         poses, gyros, covered = zip(*self.queue)
+         points = observe() if all(covered) else None
++        if self.turn_check is not None:
++            self.turn_check.packet(native, self.course.raw, points)
+         rows, _ = self.joint.step(np.array(poses), Rotation.from_quat(gyros), points)
+         del self.queue[:2]
+         return [self._publish(row, g, ok) for row, g, ok in zip(rows, gyros[1:], covered[1:])]
+diff --git a/tools/native_joint/run_online.py b/tools/native_joint/run_online.py
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -66,9 +66,12 @@
+ PROFILES["balanced-horizon"] = PROFILES["balanced"].copy()
+ PROFILES["balanced-tilt"] = PROFILES["balanced"].copy()
+ PROFILES["balanced-turn"] = PROFILES["balanced"].copy()
++PROFILES["balanced-turn-check"] = PROFILES["balanced"].copy()
+ 
+ 
+ def stream_tuning(profile):
++    if profile == "balanced-turn-check":
++        return dict(stream_tuning("balanced-turn"), confirm_turn=True)
+     if profile == "balanced-turn":
+         return dict(stream_tuning("balanced-tilt"), ray_power=1., turn_gain=True)
+     if profile == "balanced-tilt":
+@@ -95,7 +98,7 @@
+         if overrides.get("anchor_lag"):
+             raise ValueError("Choose either first-estimate or a lagged anchor")
+         settings["anchor_lag"] = 0
+-    if profile in ("balanced-horizon", "balanced-tilt", "balanced-turn") and not settings["anchor_lag"]:
++    if profile in ("balanced-horizon", "balanced-tilt", "balanced-turn", "balanced-turn-check") and not settings["anchor_lag"]:
+         raise ValueError("The horizon profile requires a lagged anchor")
+     return settings
+ 
+diff --git a/tools/native_joint/ONLINE.md b/tools/native_joint/ONLINE.md
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -97,3 +97,7 @@
+ - **online.json** содержит параметры, счётчики и память PyTorch. Для задержки используйте delay_ms из online_metrics. P95 означает, что 95 % значений не превышают указанную границу.
+ 
+ Для работы с физическими камерами потребуется заменить источник кадров и журнал IMU на синхронизированные буферы, добавить восстановление после потери синхронизации и проверить длительную работу. В текущем адаптере размеры части структур LEAP задаются по длине подготовленной последовательности.
++
++## Экспериментальный профиль balanced-turn-check
++
++Профиль наследует `balanced-turn` и перед применением поправки курса сверяет её с поворотами PnP на уже доступных парах KLT. Используется история завершённых пакетов. Если данных мало или подтверждения нет, поправка равна нулю. При согласии применяется среднее двух оценок. Калибровка и расчёт смещения нуля сохраняются. Оба визуальных решения могут ошибиться одинаково. Дополнительная нагрузка приходится на CPU. Прямой замер полной скорости на GPU для этой версии ещё нужен.
+diff --git a/tools/native_joint/turn_check.py b/tools/native_joint/turn_check.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/turn_check.py
+@@ -0,0 +1,89 @@
++"""Cross-check heading gain with a second pose solver on completed KLT packets."""
++
++from collections import deque
++
++import cv2
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++from .turn_gain import TurnGain, _fit
++
++
++def _rotation(rows, K):
++    """Object-to-camera transform from inverse depth and pixel correspondences."""
++    rows = rows[np.isfinite(rows).all(axis=1) & (rows[:, 6] > 0)]
++    if len(rows) < 20:
++        return None
++    rays = (rows[:, 2:4] - K[:2, 2]) / np.diag(K)[:2]
++    xyz = np.column_stack((rays, np.ones(len(rows)))) / rows[:, 6, None]
++    uv = rows[:, 4:6].copy()
++    try:
++        ok, r, t, idx = cv2.solvePnPRansac(
++            xyz, uv, K, None, iterationsCount=60, reprojectionError=1.5,
++            confidence=0.995, flags=cv2.SOLVEPNP_EPNP,
++        )
++        if not ok or idx is None or len(idx) < max(16, 0.4 * len(rows)):
++            return None
++        keep = idx[:, 0]
++        r, _ = cv2.solvePnPRefineLM(xyz[keep], uv[keep], K, None, r, t)
++    except cv2.error:
++        return None
++    if np.isfinite(r).all():
++        return Rotation.from_rotvec(r.ravel())
++    return None
++
++
++def confirmed_gain(k, m, spread, threshold=3.0):
++    """Require the graph correction to reduce the discrepancy seen by PnP."""
++    if (0 < abs(k) < 0.10 and threshold * spread < abs(m) < 0.10
++            and abs(k - m) < abs(m)):
++        return 0.5 * (k + m)
++    return 0.0
++
++
++class CheckedTurn(TurnGain):
++    """Use only previously completed packets. Never revise emitted poses."""
++
++    def __init__(self, body_from_camera, K):
++        super().__init__(body_from_camera)
++        self.K = np.asarray(K, dtype=float)
++        self.samples = deque(maxlen=1024)
++        self.start = None
++        self.check_fit = None
++
++    def observe(self, pose, raw):
++        if pose[0] - self.last > 1.0:
++            self.samples.clear()
++            self.start = self.check_fit = None
++        super().observe(pose, raw)
++
++    def packet(self, pose, raw, points):
++        previous = self.start
++        self.start = (pose.copy(), raw)
++        if previous is None or points is None or len(points) == 0:
++            return
++        before, gyro = previous
++        dt = pose[0] - before[0]
++        if dt <= 0 or np.linalg.norm(pose[1:4] - before[1:4]) <= 0.15 * dt:
++            return
++        rows = np.asarray(points, dtype=float)
++        motions = []
++        for i in (0, 1):
++            use = (rows[:, 0] == i) & (rows[:, 1] == i + 1)
++            r = _rotation(rows[use], self.K)
++            if r is None:
++                return
++            motions.append(r)
++        # Camera motion is the inverse of the coordinate transform.
++        visual = (motions[1] * motions[0]).inv().as_rotvec()[1] / dt
++        imu = (gyro.inv() * raw).as_rotvec() @ self.axes[:, 1] / dt
++        self.samples.append((imu, visual - imu))
++
++    def update(self):
++        super().update()
++        self.check_fit = None
++        if not self.gain or len(self.samples) < 10:
++            self.gain = 0.0
++            return
++        self.check_fit = _fit(*np.asarray(self.samples).T)
++        self.gain = confirmed_gain(self.gain, *self.check_fit, self.threshold)
+diff --git a/tools/native_joint/test_turn_check.py b/tools/native_joint/test_turn_check.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/test_turn_check.py
+@@ -0,0 +1,75 @@
++"""Profile isolation, packet conventions and conservative fallback."""
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++
++from .turn_check import CheckedTurn, confirmed_gain
++from .run_online import parameters, stream_tuning
++from .streaming import PoseStream, StreamTuning
++
++
++def test_agreement_and_fallback():
++    for sign in (-1, 1):
++        k = 0.05 * sign
++        assert confirmed_gain(k, 0.06 * sign, 0.002) == pytest.approx(0.055 * sign)
++        for m, s in [(-k, 0.001), (k, 0.02), (k / 3, 0.001), (0.12, 0.001),
++                     (np.nan, 0.001), (0, 0)]:
++            assert confirmed_gain(k, m, s) == 0.0
++        assert confirmed_gain(0, k, 0.001) == 0.0
++
++
++def test_camera_axes_composition_and_gap():
++    K = np.array([[300., 0., 320.], [0., 290., 240.], [0., 0., 1.]])
++    extrinsic = Rotation.from_rotvec([0.6, -0.5, 0.4])
++    state = CheckedTurn(extrinsic.as_matrix(), K)
++    steps = Rotation.from_rotvec([[0.08, -0.05, 0.01], [0.02, 0.03, -0.07]])
++    rng = np.random.default_rng(42)
++    xyz = rng.uniform([-1., -1., 3.], [1., 1., 8.], size=(100, 3))
++    def uv(z):
++        return (z @ K.T)[:, :2] / z[:, 2:]
++    rows = []
++    for i, rot in enumerate(steps):
++        nxt = rot.apply(xyz) + [0.12, 0.04, -0.03]
++        rows.append(np.column_stack([np.full(len(xyz), i), np.full(len(xyz), i+1),
++                                     uv(xyz), uv(nxt), 1.0 / xyz[:, 2]]))
++        xyz = nxt
++    start = np.r_[0., 0., 0., 0., 0., 0., 0., 1.]
++    end = np.r_[0.4, 0.3, 0., 0., 0., 0., 0., 1.]
++    motion = (steps[1] * steps[0]).inv()
++    imu = extrinsic * motion * extrinsic.inv()
++    state.observe(start, Rotation.identity())
++    state.packet(start, Rotation.identity(), None)
++    state.observe(end, imu)
++    state.packet(end, imu, np.vstack(rows))
++    assert len(state.samples) == 1
++    assert state.samples[0][0] == pytest.approx(motion.as_rotvec()[1] / .4)
++    assert abs(state.samples[0][1]) < 1.e-6
++    end[0] += 2.
++    state.observe(end, imu)
++    assert not state.samples and state.start is None
++
++
++def test_empty_packets_are_not_evidence():
++    state = CheckedTurn(np.eye(3), np.eye(3))
++    for j in range(101):
++        rate = 0.2 * np.sin(j)
++        r = Rotation.from_rotvec([0.05 * np.cos(j), rate, 0.])
++        row = np.r_[0.5*j, 0.2*j, 0., 0., Rotation.from_rotvec([1., 1.05, 1.] * r.as_rotvec()).as_quat()]
++        state.observe(row, r)
++        state.packet(row, r, np.zeros((30, 7)))
++        if j in (50, 100):
++            state.update()
++    assert state.candidate > 0 and state.gain == 0 and not state.samples
++
++
++def test_opt_in_and_lag():
++    label = "balanced-turn-check"
++    assert parameters(label, {}) == parameters("balanced-turn", {})
++    assert "confirm_turn" not in stream_tuning("balanced-turn")
++    with pytest.raises(ValueError):
++        parameters(label, {"first_estimate": True})
++    time = np.arange(100) * .01
++    gyro = np.zeros((100, 3))
++    stream = PoseStream(np.eye(4), np.eye(3), time, gyro, gyro,
++                        tuning=StreamTuning(**stream_tuning(label)))
++    assert isinstance(stream.course.turn, CheckedTurn)

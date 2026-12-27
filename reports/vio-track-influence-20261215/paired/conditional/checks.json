@@ -1,0 +1,40 @@
+{
+  "m3ed": {
+    "base_repeat_m": 0.0,
+    "direct_vs_replay_m": 1.1869775688666263e-05,
+    "quat_max_abs": 0.0,
+    "placebo_vs_replay_m": 1.3048778986707844e-05,
+    "shared_group_m": 0.0,
+    "shared_pooled_m": 0.0013373348028891557,
+    "shared_vs_offline_m": 0.00127851352978121
+  },
+  "winter": {
+    "base_repeat_m": 0.0,
+    "direct_vs_replay_m": 4.450786373271754e-06,
+    "quat_max_abs": 0.0,
+    "placebo_vs_replay_m": 2.744059306872899e-06
+  },
+  "summer": {
+    "base_repeat_m": 0.0,
+    "direct_vs_replay_m": 1.9519789940386947e-07,
+    "quat_max_abs": 0.0
+  },
+  "garden": {
+    "base_repeat_m": 0.0,
+    "direct_vs_replay_m": 2.874258900621515e-07,
+    "quat_max_abs": 0.0
+  },
+  "park": {
+    "base_repeat_m": 0.0,
+    "direct_vs_replay_m": 5.487807728140745e-05,
+    "quat_max_abs": 0.0
+  },
+  "rosario": {
+    "base_repeat_m": 0.0,
+    "direct_vs_replay_m": 3.018042997052261e-07,
+    "quat_max_abs": 0.0,
+    "shared_group_m": 0.0,
+    "shared_pooled_m": 0.014944501969658889,
+    "shared_vs_offline_m": 0.014847622251701754
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "rows": 31255,
+  "source_cache_packets": 114,
+  "unique_points": 7558,
+  "revision_spearman": 0.4793881541389589,
+  "confidence_spearman": 0.5147805696047524,
+  "revision_auc_3px": 0.8374839603618678,
+  "auc_threshold_sensitivity": {
+    "1": 0.7656523758729734,
+    "2": 0.8143870799483799,
+    "3": 0.8374839603618678,
+    "5": 0.8598030259183391
+  },
+  "bootstrap_blocks": 14,
+  "bootstrap_block_seconds": 2.0,
+  "bootstrap_auc_95pct": [
+    0.7998169740549658,
+    0.8814971773387951
+  ],
+  "bootstrap_spearman_95pct": [
+    0.4374333220935445,
+    0.4935212973677621
+  ],
+  "controlled_age_revision_strata": [
+    {
+      "age_frames": 1,
+      "revisions": 2,
+      "observations": 184,
+      "spearman": 0.5055017241047177
+    },
+    {
+      "age_frames": 1,
+      "revisions": 3,
+      "observations": 174,
+      "spearman": 0.5692269142059853
+    },
+    {
+      "age_frames": 1,
+      "revisions": 4,
+      "observations": 187,
+      "spearman": 0.5284354710249983
+    },
+    {
+      "age_frames": 1,
+      "revisions": 5,
+      "observations": 264,
+      "spearman": 0.4658733833782258
+    },
+    {
+      "age_frames": 1,
+      "revisions": 6,
+      "observations": 6209,
+      "spearman": 0.4148302262713915
+    },
+    {
+      "age_frames": 2,
+      "revisions": 2,
+      "observations": 158,
+      "spearman": 0.5052688104977645
+    },
+    {
+      "age_frames": 2,
+      "revisions": 3,
+      "observations": 158,
+      "spearman": 0.37835794444131743
+    },
+    {
+      "age_frames": 2,
+      "revisions": 4,
+      "observations": 328,
+      "spearman": 0.291027483488075
+    },
+    {
+      "age_frames": 2,
+      "revisions": 5,
+      "observations": 4087,
+      "spearman": 0.41540639256609674
+    },
+    {
+      "age_frames": 3,
+      "revisions": 2,
+      "observations": 130,
+      "spearman": 0.48473965232353305
+    },
+    {
+      "age_frames": 3,
+      "revisions": 3,
+      "observations": 129,
+      "spearman": 0.0826308139534884
+    },
+    {
+      "age_frames": 3,
+      "revisions": 4,
+      "observations": 173,
+      "spearman": 0.46383922570237945
+    },
+    {
+      "age_frames": 3,
+      "revisions": 5,
+      "observations": 3607,
+      "spearman": 0.46526595894410977
+    },
+    {
+      "age_frames": 4,
+      "revisions": 2,
+      "observations": 80,
+      "spearman": 0.3059071729957806
+    },
+    {
+      "age_frames": 4,
+      "revisions": 3,
+      "observations": 90,
+      "spearman": 0.3236531259003169
+    },
+    {
+      "age_frames": 4,
+      "revisions": 4,
+      "observations": 2939,
+      "spearman": 0.5046476902180893
+    },
+    {
+      "age_frames": 5,
+      "revisions": 2,
+      "observations": 91,
+      "spearman": 0.47118967988533206
+    },
+    {
+      "age_frames": 5,
+      "revisions": 3,
+      "observations": 157,
+      "spearman": 0.2943859736168049
+    },
+    {
+      "age_frames": 5,
+      "revisions": 4,
+      "observations": 2805,
+      "spearman": 0.4897934552516066
+    },
+    {
+      "age_frames": 6,
+      "revisions": 2,
+      "observations": 153,
+      "spearman": 0.27793414016324225
+    },
+    {
+      "age_frames": 6,
+      "revisions": 3,
+      "observations": 2589,
+      "spearman": 0.5033763773826206
+    },
+    {
+      "age_frames": 7,
+      "revisions": 2,
+      "observations": 95,
+      "spearman": 0.40088185890257555
+    },
+    {
+      "age_frames": 7,
+      "revisions": 3,
+      "observations": 2246,
+      "spearman": 0.4611134420212326
+    },
+    {
+      "age_frames": 8,
+      "revisions": 2,
+      "observations": 2105,
+      "spearman": 0.4551616218528242
+    },
+    {
+      "age_frames": 9,
+      "revisions": 2,
+      "observations": 2117,
+      "spearman": 0.4741605903977639
+    }
+  ],
+  "confidence_available_rows": 31255,
+  "confidence_auc_3px": 0.8796250778769614,
+  "error_median_px": 0.6302504764195008,
+  "quintiles": [
+    {
+      "n": 6251,
+      "median_uncertainty_px": 1.4166358790790456,
+      "median_epipolar_error_px": 0.30576833343551396,
+      "fraction_above_3px": 0.001919692849144137
+    },
+    {
+      "n": 6251,
+      "median_uncertainty_px": 1.4271821460564462,
+      "median_epipolar_error_px": 0.4405505157172179,
+      "fraction_above_3px": 0.004959206526955687
+    },
+    {
+      "n": 6251,
+      "median_uncertainty_px": 1.4700589928275984,
+      "median_epipolar_error_px": 0.6886539485616671,
+      "fraction_above_3px": 0.03455447128459446
+    },
+    {
+      "n": 6251,
+      "median_uncertainty_px": 1.6472870192083768,
+      "median_epipolar_error_px": 0.9804834061419978,
+      "fraction_above_3px": 0.09950407934730443
+    },
+    {
+      "n": 6251,
+      "median_uncertainty_px": 2.6473301075026914,
+      "median_epipolar_error_px": 1.4407579045310022,
+      "fraction_above_3px": 0.23228283474644057
+    }
+  ],
+  "scope": "GT epipolar inconsistency, not full 2D tracking error. Cached offline CT3; no depth and no GT in uncertainty score."
+}

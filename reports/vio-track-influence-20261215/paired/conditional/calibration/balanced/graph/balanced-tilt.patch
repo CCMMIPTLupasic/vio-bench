@@ -1,0 +1,271 @@
+--- /dev/null
++++ b/tools/native_joint/gyro_tilt.py
+@@ -0,0 +1,76 @@
++"""Causal pitch and roll correction after the triplet fit, before gravity alignment."""
++
++from collections import deque
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++
++class GyroTilt:
++    """Track short-term rotation disagreement in world coordinates.
++
++    Memory grows where the existing gravity estimate loses weight. A common
++    rotation of the IMU reference cancels in consecutive gyro increments.
++    Only the component perpendicular to the previous gravity estimate changes
++    the pose. This preserves the independent heading update to first order.
++    """
++
++    def __init__(self, *, speed_mps=3.0, short_s=1.0, long_s=15.0, max_rad=0.05):
++        if not np.isfinite([speed_mps, short_s, long_s, max_rad]).all() or not (
++            speed_mps > 0 and 0 < short_s <= long_s and max_rad > 0
++        ):
++            raise ValueError("Invalid tilt memory parameters")
++        self.speed = speed_mps
++        self.short = short_s
++        self.long = long_s
++        self.limit = max_rad
++        self.previous = None
++        self.last_frame = None
++        self.travel = 0.0
++        self.history = deque()
++        self.residual = np.zeros(3)
++        self.delta = np.zeros(3)
++        self.tau = short_s
++
++    def advance(self, pose, gyro_xyzw, valid, previous_impulse):
++        t = pose[0]
++        if not np.isfinite(pose).all() or (
++            self.previous is not None and t <= self.previous[0]
++        ):
++            raise ValueError("Expected finite poses with increasing timestamps")
++        rot = Rotation.from_quat(pose[4:])
++        frame = rot * Rotation.from_quat(gyro_xyzw).inv() if valid else None
++        if self.previous is None:
++            self.pos = pose[1:4].copy()
++            self.previous = pose.copy()
++            self.last_frame = frame
++            self.history.append((t, 0.0))
++            return pose.copy()
++        dt = t - self.previous[0]
++        step = pose[1:4] - self.previous[1:4]
++        self.travel += np.linalg.norm(step)
++        self.history.append((t, self.travel))
++        while self.history[0][0] < t - 5.0:
++            self.history.popleft()
++        t0, d0 = self.history[0]
++        speed = (self.travel - d0) / max(0.001, t - t0)
++        gravity_weight = 1.0 / (1.0 + (speed / self.speed) ** 4)
++        self.tau = self.short * gravity_weight + self.long * (1.0 - gravity_weight)
++        correction = np.zeros(3)
++        if frame is None or self.last_frame is None or dt > self.short:
++            self.residual.fill(0.0)
++        else:
++            innovation = (self.last_frame * frame.inv()).as_rotvec()
++            self.residual = np.exp(-dt / self.tau) * (self.residual + innovation)
++            magnitude = np.linalg.norm(previous_impulse)
++            if magnitude > 1.0e-8 and np.isfinite(magnitude):
++                up = previous_impulse / magnitude
++                tilt = self.residual - up * (up @ self.residual)
++                correction = tilt * min(
++                    1.0, self.limit / max(np.linalg.norm(tilt), 1.0e-9)
++                )
++        # Rotate the step around its origin. Never rescale a metric step.
++        self.pos += Rotation.from_rotvec(0.5 * (self.delta + correction)).apply(step)
++        self.previous = pose.copy()
++        self.delta = correction
++        self.last_frame = frame
++        return np.r_[t, self.pos, (Rotation.from_rotvec(correction) * rot).as_quat()]
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -204,6 +204,7 @@
+     preferred_tracks: int = 0
+     reference_tau_s: Optional[float] = None
+     propagate_scale: bool = False
++    gyro_tilt: bool = False
+ 
+ 
+ class PoseStream:
+@@ -217,8 +218,17 @@
+         self.noise = noise or PacketNoise(anchor_distance=5., cross_track_px=1.2,
+                                           preferred_tracks=tuning.preferred_tracks)
+         self.queue = []
++        self.gyro_tilt = None
++        if tuning.gyro_tilt:
++            from .gyro_tilt import GyroTilt
++            self.gyro_tilt = GyroTilt(speed_mps=tuning.tilt_speed_mps)
+         self.joint = None
+         self.closed = False
++
++    def _publish(self, row, gyro, covered):
++        if self.gyro_tilt is not None:
++            row = self.gyro_tilt.advance(row, gyro, covered, self.tilt.impulse)
++        return self.tilt.advance(row)
+ 
+     def push(self, native, projected, image, observe):
+         if self.closed:
+@@ -227,14 +237,14 @@
+         self.queue.append((pose, gyro.as_quat(), covered))
+         if self.joint is None:
+             self.joint = JointStepper(self.K, self.T, self.noise, pose)
+-            return [self.tilt.advance(pose)]
++            return [self._publish(pose, self.queue[0][1], covered)]
+         if len(self.queue) < 3:
+             return []
+         poses, gyros, covered = zip(*self.queue)
+         points = observe() if all(covered) else None
+         rows, _ = self.joint.step(np.array(poses), Rotation.from_quat(gyros), points)
+         del self.queue[:2]
+-        return [self.tilt.advance(row) for row in rows]
++        return [self._publish(row, g, ok) for row, g, ok in zip(rows, gyros[1:], covered[1:])]
+ 
+     def flush(self):
+         """One unpaired final frame receives the last offset, without a new fit."""
+@@ -245,4 +255,4 @@
+             return []
+         last = self.queue[1][0].copy()
+         last[1:4] += self.joint.position-self.queue[0][0][1:4]
+-        return [self.tilt.advance(last)]
++        return [self._publish(last, self.queue[1][1], self.queue[1][2])]
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -64,9 +64,12 @@
+ 
+ 
+ PROFILES["balanced-horizon"] = PROFILES["balanced"].copy()
++PROFILES["balanced-tilt"] = PROFILES["balanced"].copy()
+ 
+ 
+ def stream_tuning(profile):
++    if profile == "balanced-tilt":
++        return dict(stream_tuning("balanced-horizon"), gyro_tilt=True)
+     if profile == "balanced-horizon":
+         return dict(stream_tuning("balanced"), reference_tau_s=15., propagate_scale=True)
+     if profile == "balanced":
+@@ -89,7 +92,7 @@
+         if overrides.get("anchor_lag"):
+             raise ValueError("Choose either first-estimate or a lagged anchor")
+         settings["anchor_lag"] = 0
+-    if profile == "balanced-horizon" and not settings["anchor_lag"]:
++    if profile in ("balanced-horizon", "balanced-tilt") and not settings["anchor_lag"]:
+         raise ValueError("The horizon profile requires a lagged anchor")
+     return settings
+ 
+--- /dev/null
++++ b/tools/native_joint/test_gyro_tilt.py
+@@ -0,0 +1,99 @@
++"""Numerical checks for the optional causal tilt correction."""
++
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++from .gyro_tilt import GyroTilt
++from .run_online import parameters, stream_tuning
++from .streaming import StreamTuning, PoseStream
++
++
++def pose(t):
++    return np.array([t, t, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++
++
++def sample(state, t, rv=(0, 0, 0), valid=True):
++    return state.advance(
++        pose(t), Rotation.from_rotvec(rv).as_quat(), valid, np.array([0.0, 0.0, 1.0])
++    )
++
++
++def test_pitch_direction_length_and_immutable_prefix():
++    f = GyroTilt()
++    start = sample(f, 0)
++    first = sample(f, 0.1, (0, 0.02, 0))
++    assert 0 < first[5] < 0.01 and first[3] < 0
++    assert np.linalg.norm(first[1:4]) == pytest.approx(0.1)
++    snapshot = first.copy()
++    nxt = sample(f, 0.2, (0, 0.02, 0))
++    assert np.linalg.norm(first[1:4] - nxt[1:4]) == pytest.approx(0.1)
++    assert 0 < nxt[5] < first[5]
++    np.testing.assert_array_equal(start, pose(0))
++    np.testing.assert_array_equal(first, snapshot)
++    with pytest.raises(ValueError):
++        sample(f, 0.2)
++
++
++def test_yaw_only_and_missing_gyro():
++    f = GyroTilt()
++    sample(f, 0)
++    np.testing.assert_allclose(sample(f, 0.1, (0, 0, 0.2)), pose(0.1))
++    np.testing.assert_allclose(sample(f, 0.2, (0.1, 0.1, 0), False), pose(0.2))
++    np.testing.assert_allclose(sample(f, 0.3, (0.2, 0.1, 0)), pose(0.3))
++    np.testing.assert_allclose(sample(f, 2.0, (0.7, 0, 0)), pose(2.0))
++
++
++def test_speed_and_bound():
++    slow = GyroTilt()
++    fast = GyroTilt()
++    for f in (slow, fast):
++        sample(f, 0)
++    sample(slow, 0.1, (1.0, 0.0, 0.0))
++    fast.advance(
++        pose(0.1) * [1, 10, 1, 1, 1, 1, 1, 1],
++        Rotation.from_rotvec([1.0, 0.0, 0.0]).as_quat(),
++        True,
++        np.array([0.0, 0.0, 1.0]),
++    )
++    assert 1 < slow.tau < fast.tau < 15
++    assert np.linalg.norm(slow.delta) == pytest.approx(0.05)
++    with pytest.raises(ValueError):
++        GyroTilt(short_s=0.0)
++
++
++def test_gyro_zero_and_world_frame_do_not_matter():
++    q = Rotation.from_rotvec([0.2, 0.4, -0.3])
++    h = Rotation.from_rotvec([0.3, -0.4, 0.1])
++    a, b = GyroTilt(), GyroTilt()
++    for i in range(10):
++        p = pose(0.1 * i)
++        g = Rotation.from_rotvec([0.003 * i, 0.002 * i, 0])
++        u = np.array([0.0, 0.0, 1.0])
++        prev = a.advance(p, g.as_quat(), True, u)
++        z = np.r_[p[0], q.apply(p[1:4]), q.as_quat()]
++        other = b.advance(z, (h * g).as_quat(), True, q.apply(u))
++        np.testing.assert_allclose(q.apply(prev[1:4]), other[1:4], atol=1.0e-10)
++        np.testing.assert_allclose(
++            (q * Rotation.from_quat(prev[4:])).as_matrix(),
++            Rotation.from_quat(other[4:]).as_matrix(),
++            atol=1.0e-10,
++        )
++
++
++def test_profile_is_opt_in_and_flushes():
++    assert parameters("balanced-tilt", {}) == parameters("balanced-horizon", {})
++    with pytest.raises(ValueError):
++        parameters("balanced-tilt", dict(first_estimate=True))
++    for label in ("balanced-horizon", "balanced-tilt"):
++        tuning = StreamTuning(**stream_tuning(label))
++        assert tuning.propagate_scale
++        t = np.arange(100) * 0.01
++        acc = np.tile([0.0, 0.0, 9.81], (len(t), 1))
++        stream = PoseStream(np.eye(4), np.eye(3), t, acc * 0.0, acc, tuning=tuning)
++        assert (stream.gyro_tilt is not None) == (label == "balanced-tilt")
++        rows = []
++        for i in range(4):
++            p = pose(i * 0.1)
++            rows.extend(stream.push(p, p, None, lambda: None))
++        rows.extend(stream.flush())
++        np.testing.assert_allclose(rows, [pose(0.1 * i) for i in range(4)])
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -21,6 +21,12 @@
+ ~~~
+ 
+ Для стерео RIGHT указывает на каталог cam1/data. Рядом нужен cam1/data.csv с двумя столбцами, наносекунды и имя файла. Время левой и правой экспозиций должно совпадать. Параметры SGBM и произведение фокусного расстояния на базу берутся из depth-manifest.json в ASL. Для FoMo обе камеры подготовлены в оттенках серого при одинаковом размере 640 × 400. На M3ED сохраняется поправка диспаратности +1,5 пикселя, на Rosario используются калиброванные лучи. Если убрать --right, будет прочитана готовая глубина.
++
++## Поправка наклона в balanced-tilt
++
++Для проверки выберите `--profile balanced-tilt` с теми же входами и новым каталогом вывода. Профиль наследует `balanced-horizon`. После совместного решения для трёх поз и до коррекции по акселерометру система сравнивает каждый относительный поворот с интегралом гироскопа после вычитания оценённого смещения. Поправка меняет наклон и направление шага, сохраняя его длину. Курс по-прежнему задаёт исходная модель.
++
++Время затухания поправки растёт от 1 до 15 с с увеличением скорости. Для этого используется то же ослабление доверия к вертикали, что и в основном алгоритме. При отсутствии данных гироскопа состояние сбрасывается, поправка ограничена 0,05 рад. Профиль проверен на CPU по сохранённым выходам фронтенда. Скорость полного запуска на GPU с этим изменением ещё не измерена.
+ 
+ ## Экспериментальный профиль balanced-horizon
+ 

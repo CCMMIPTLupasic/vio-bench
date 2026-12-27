@@ -1,0 +1,343 @@
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -21,6 +21,12 @@
+ ~~~
+ 
+ Для стерео RIGHT указывает на каталог cam1/data. Рядом нужен cam1/data.csv с двумя столбцами, наносекунды и имя файла. Время левой и правой экспозиций должно совпадать. Параметры SGBM и произведение фокусного расстояния на базу берутся из depth-manifest.json в ASL. Для FoMo обе камеры подготовлены в оттенках серого при одинаковом размере 640 × 400. На M3ED сохраняется поправка диспаратности +1,5 пикселя, на Rosario используются калиброванные лучи. Если убрать --right, будет прочитана готовая глубина.
++
++## Экспериментальный профиль balanced-horizon
++
++Для сравнения замените в команде ниже только `--profile balanced` на `--profile balanced-horizon` и укажите новый каталог вывода. Профиль использует те же камеры, параметры глубины, трекер и граф. Требуется опорная поза с задержкой, по умолчанию 14 кадров.
++
++При публикации текущей позы масштаб смещения от последней опоры учитывает изменение длины пройденного пути за последнюю секунду уточнённых поз. На малых перемещениях поправка стремится к нулю. При оценке опорной вертикали вес новых наблюдений убывает с постоянной времени 15 с. Местная вертикаль по-прежнему обновляется в окне 5 с. Уже опубликованные позы остаются неизменными.
+ 
+ ## Запуск
+ 
+--- a/tools/native_joint/anchor_stream.py
++++ b/tools/native_joint/anchor_stream.py
+@@ -9,10 +9,13 @@
+     def __init__(self):
+         self.rotation, self.offset = Rotation.identity(), np.zeros(3)
+         self.time = -np.inf
++        self.scale = None
+ 
+     def update(self, original, corrected):
+         if original[0] != corrected[0] or original[0] <= self.time:
+             raise ValueError("Expected matched, increasing anchor timestamps")
++        if self.scale is not None:
++            self.scale.update(original[0], original[1:4], corrected[1:4])
+         self.time = original[0]
+         self.rotation = Rotation.from_quat(corrected[4:])*Rotation.from_quat(original[4:]).inv()
+         self.offset = corrected[1:4]-self.rotation.apply(original[1:4])
+@@ -25,4 +28,4 @@
+         out = rows.copy()
+         out[:, 1:4] = self.rotation.apply(rows[:, 1:4])+self.offset
+         out[:, 4:] = (self.rotation*Rotation.from_quat(rows[:, 4:])).as_quat()
+-        return out
++        return out if self.scale is None else self.scale.apply(out)
+--- /dev/null
++++ b/tools/native_joint/horizon_scale.py
+@@ -0,0 +1,57 @@
++"""Small causal correction in the Balanced output path. Never edits the graph."""
++
++from collections import deque
++import numpy as np
++
++
++class HorizonScale:
++    """Transport only the displacement since the most recent settled pose."""
++
++    def __init__(self, span_s=1.0, prior_m=0.5, reference_m=1.0, clip=0.12):
++        if not (
++            np.isfinite([span_s, prior_m, reference_m, clip]).all()
++            and min(span_s, prior_m, reference_m, clip) > 0
++        ):
++            raise ValueError("Invalid scale window")
++        self.span = span_s
++        self.prior = prior_m
++        self.reference = reference_m
++        self.clip = clip
++        self.window = deque()
++        self.factor = 1.0
++
++    def update(self, t, native, corrected):
++        a, b = np.asarray(native, float), np.asarray(corrected, float)
++        if a.shape != (3,) or b.shape != (3,) or not np.isfinite(np.r_[t, a, b]).all():
++            raise ValueError("Need a timestamp and two finite positions")
++        if self.window and t <= self.window[-1][0]:
++            raise ValueError("Expected strictly increasing timestamps")
++        if self.window and t - self.window[-1][0] > self.span:
++            self.window.clear()
++        self.window.append((t, a.copy(), b.copy()))
++        while len(self.window) > 1 and self.window[1][0] <= t - self.span:
++            self.window.popleft()
++        if len(self.window) < 2:
++            self.factor = 1.0
++            return self.factor
++        q = np.array([v[1:] for v in self.window])
++        u, v = np.linalg.norm(np.diff(q, axis=0), axis=-1).T
++        w = np.minimum(
++            1.0, self.clip / np.maximum(np.abs(v / np.maximum(u, 1.0e-8) - 1.0), 1.0e-6)
++        )
++        w[u < 1.0e-6] = 0.0
++        gain = (w @ v + self.prior) / (w @ u + self.prior)
++        distance = np.linalg.norm(a - self.window[0][1])
++        confidence = 1.0 / (1.0 + (self.reference / max(distance, 1.0e-6)) ** 4)
++        self.factor = 1.0 + confidence * (gain - 1.0)
++        return self.factor
++
++    def apply(self, output):
++        if not len(output) or not self.window:
++            return output
++        t, _, c = self.window[-1]
++        if output[0, 0] < t:
++            raise ValueError("Future anchor")
++        p = output.copy()
++        p[:, 1:4] = c + self.factor * (p[:, 1:4] - c)
++        return p
+--- a/tools/native_joint/online_runtime.py
++++ b/tools/native_joint/online_runtime.py
+@@ -52,11 +52,16 @@
+         fx, fy, cx, cy = camera
+         K = np.array([[fx, 0., cx], [0., fy, cy], [0., 0., 1.]])
+         tuning = StreamTuning(**(stream_tuning or {}))
++        if tuning.propagate_scale and not anchor_lag:
++            raise ValueError("Scale propagation requires a lagged anchor")
+         self.parameters["stream_tuning"] = vars(tuning)
+         cpu = LivePackets(self.directory/"online.txt", np.asarray(cfg["T_imu_cam"]),
+                           K, stamps, imu[:, 1:4], imu[:, 4:7], sample_maps, tuning=tuning)
+         self.callback = LiveCallback(cpu, lag=lag, start_time=start_time,
+                                      first_estimate=first_estimate, anchor_lag=anchor_lag)
++        if tuning.propagate_scale:
++            from .horizon_scale import HorizonScale
++            cpu.anchor.scale = HorizonScale()
+         slam.frontend_track_output = self.callback
+         self.pace, self.times, self.clock = pace, [], None
+         self.right, self.stereo = right, None
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -63,7 +63,12 @@
+ }
+ 
+ 
++PROFILES["balanced-horizon"] = PROFILES["balanced"].copy()
++
++
+ def stream_tuning(profile):
++    if profile == "balanced-horizon":
++        return dict(stream_tuning("balanced"), reference_tau_s=15., propagate_scale=True)
+     if profile == "balanced":
+         return dict(bias_warmup=25, tilt_speed_mps=3., preferred_tracks=32)
+     return {}
+@@ -84,6 +89,8 @@
+         if overrides.get("anchor_lag"):
+             raise ValueError("Choose either first-estimate or a lagged anchor")
+         settings["anchor_lag"] = 0
++    if profile == "balanced-horizon" and not settings["anchor_lag"]:
++        raise ValueError("The horizon profile requires a lagged anchor")
+     return settings
+ 
+ 
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -6,6 +6,7 @@
+ """
+ from collections import deque
+ from dataclasses import dataclass
++from typing import Optional
+ 
+ import numpy as np
+ from scipy.spatial.transform import Rotation
+@@ -21,10 +22,13 @@
+ class TiltStream:
+     """Hold body force between samples and integrate once, in chronological order."""
+ 
+-    def __init__(self, stamps, force, speed_mps=2., span_s=5.):
++    def __init__(self, stamps, force, speed_mps=2., span_s=5., reference_tau_s=None):
+         if speed_mps <= 0 or span_s < 1:
+             raise ValueError("Invalid tilt parameters")
+         self.stamps, self.force = stamps, force
++        if reference_tau_s is not None and (not np.isfinite(reference_tau_s) or reference_tau_s <= 0):
++            raise ValueError("Expected a positive vertical reference time constant")
++        self.reference_tau_s = reference_tau_s
+         self.span, self.speed = span_s, speed_mps
+         self.up_sum = np.zeros(3)
+         self.impulse = np.zeros(3)
+@@ -39,6 +43,7 @@
+         s = self.stamps
+         end = s.searchsorted(t, side="right")
+         if self.previous is None:
++            self.reference_start = t
+             self.pos = p.copy()
+             if end:
+                 self.last_force = Rotation.from_quat(pose[4:]).apply(self.force[end-1])
+@@ -80,7 +85,11 @@
+         magnitude = np.linalg.norm(up)/max(.001, dt)
+         change = np.zeros(3)
+         if dt >= self.span-.3 and i[5] and 6 < magnitude < 14:
+-            self.up_sum += _unit(up)
++            # Decay the weight of later observations in the reference only.
++            # The current local vertical continues to use a sliding window.
++            w = (1. if self.reference_tau_s is None else
++                 np.exp(-(t - self.reference_start) / self.reference_tau_s))
++            self.up_sum += w * _unit(up)
+             change = np.cross(_unit(up), _unit(self.up_sum))
+             speed = (self.travel-i[6])/dt
+             change *= min(.05/max(np.linalg.norm(change), 1.e-9), 1.)/(1+(speed/self.speed)**4)
+@@ -193,6 +202,8 @@
+     bias_warmup: int = 20
+     tilt_speed_mps: float = 2.
+     preferred_tracks: int = 0
++    reference_tau_s: Optional[float] = None
++    propagate_scale: bool = False
+ 
+ 
+ class PoseStream:
+@@ -200,7 +211,8 @@
+ 
+     def __init__(self, T, K, stamps, rates, force, noise=None, *, tuning=StreamTuning()):
+         self.course = CourseStream(T, K, stamps, rates, warmup=tuning.bias_warmup)
+-        self.tilt = TiltStream(stamps, force, speed_mps=tuning.tilt_speed_mps)
++        self.tilt = TiltStream(stamps, force, speed_mps=tuning.tilt_speed_mps,
++                               reference_tau_s=tuning.reference_tau_s)
+         self.T, self.K = T, K
+         self.noise = noise or PacketNoise(anchor_distance=5., cross_track_px=1.2,
+                                           preferred_tracks=tuning.preferred_tracks)
+--- /dev/null
++++ b/tools/native_joint/test_horizon_scale.py
+@@ -0,0 +1,135 @@
++"""Regression tests for the optional balanced-horizon publication model."""
++
++import numpy as np
++import pytest
++
++from .anchor_stream import Anchor
++from .horizon_scale import HorizonScale
++from .run_online import parameters, stream_tuning
++from .streaming import StreamTuning, TiltStream
++
++
++def pose(t, x):
++    return np.array([t, x, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++
++
++def test_lag_and_original_profile():
++    assert parameters("balanced-horizon", {}) == parameters("balanced", {})
++    assert not StreamTuning(**stream_tuning("balanced")).propagate_scale
++    profile = StreamTuning(**stream_tuning("balanced-horizon"))
++    assert profile.reference_tau_s == 15.0 and profile.propagate_scale
++    for overrides in [{"anchor_lag": 0}, {"first_estimate": True}]:
++        with pytest.raises(ValueError):
++            parameters("balanced-horizon", overrides)
++
++
++def test_apply_is_causal_and_does_not_change_rotation_or_previous_outputs():
++    anchor = Anchor()
++    anchor.scale = HorizonScale()
++    head = pose(2.0, 4.0)[None, :]
++    anchor.update(pose(0.0, 0.0), pose(0.0, 1.0))
++    old = anchor.apply(head)
++    anchor.update(pose(1.0, 2.0), pose(1.0, 3.2))
++    factor = 1.0 + (2.7 / 2.5 - 1.0) * 16.0 / 17.0
++    now = anchor.apply(head)
++    np.testing.assert_allclose(now[0], pose(2.0, 3.2 + 2.0 * factor))
++    np.testing.assert_array_equal(old[0], pose(2.0, 5.0))
++    np.testing.assert_array_equal(head[0], pose(2.0, 4.0))
++    with pytest.raises(ValueError):
++        anchor.apply(pose(0.9, 0.0)[None, :])
++
++
++def test_stop_gap_and_outlier():
++    scale = HorizonScale()
++    zero = np.zeros(3)
++    assert scale.update(0.0, zero, zero) == 1.0
++    assert scale.update(0.25, zero, zero + 1.0) == 1.0
++    assert scale.update(2.0, zero, zero) == 1.0
++    assert len(scale.window) == 1
++    assert 1.0 < scale.update(2.5, [1.0, 0.0, 0.0], [100.0, 0.0, 0.0]) < 1.13
++    for t in (2.0, 2.5, np.nan):
++        with pytest.raises(ValueError):
++            scale.update(t, zero, zero)
++    assert scale.update(4.0, zero, zero) == 1.0
++
++
++def test_tilt_reference_preserves_local_window():
++    stamps = np.arange(501) / 100.0
++    force = np.tile([0.0, 0.0, 9.81], (len(stamps), 1))
++    force[301:, 0] = 0.5
++    with pytest.raises(ValueError):
++        TiltStream(stamps, force, reference_tau_s=0.0)
++    base = TiltStream(stamps, force, span_s=1.0)
++    early = TiltStream(stamps, force, span_s=1.0, reference_tau_s=1.0)
++    for t in stamps[::10]:
++        base.advance(pose(t, 0.0))
++        current = early.advance(pose(t, 0.0))
++    assert np.isfinite(current).all()
++    np.testing.assert_allclose(base.history[0][4], early.history[0][4])
++    assert 0 < early.up_sum[0] / early.up_sum[2] < base.up_sum[0] / base.up_sum[2]
++
++
++@pytest.mark.parametrize("profile", ["balanced", "balanced-horizon"])
++def test_profile_reaches_live_consumer(profile, tmp_path, monkeypatch):
++    """Build the real CPU stream and publisher without loading the GPU tracker."""
++    import hashlib
++    import json
++    import sys
++    from types import SimpleNamespace
++    from . import online_runtime
++
++    monkeypatch.setitem(
++        sys.modules, "temporal_depth", SimpleNamespace(sample_maps=None)
++    )
++    monkeypatch.setattr(online_runtime, "install", lambda *a, **kw: None)
++    imu = tmp_path / "imu.csv"
++    imu.write_text("0,0,0,0,0,0,9.81\n10000000,0,0,0,0,0,9.81\n")
++    cfg = tmp_path / "cfg.json"
++    cfg.write_text(
++        json.dumps(
++            dict(
++                imu_csv=str(imu),
++                imu_sha256=hashlib.sha256(imu.read_bytes()).hexdigest(),
++                time_offset_s=0.0,
++                T_imu_cam=np.eye(4).tolist(),
++            )
++        )
++    )
++    slam = SimpleNamespace(
++        kf_stride=2,
++        M=100,
++        n=0,
++        local_window=0,
++        cfg=SimpleNamespace(slam=SimpleNamespace(num_init=8, ITER=2)),
++    )
++    args = SimpleNamespace(
++        tracker="cotracker3",
++        select="superpoint",
++        mode="rgbd",
++        output_frame="imu",
++        image_channels="gray",
++        stride=1,
++        save_front_cache=False,
++        out=tmp_path,
++    )
++    params = parameters(profile, {})
++    session = online_runtime.Session(
++        slam,
++        args,
++        (500.0, 500.0, 320.0, 200.0),
++        cfg,
++        iterations=params["iterations"],
++        window=params["window"],
++        anchor_lag=params["anchor_lag"],
++        stream_tuning=stream_tuning(profile),
++    )
++    consumer = session.callback.consumer
++    try:
++        enabled = profile == "balanced-horizon"
++        assert isinstance(consumer.anchor.scale, HorizonScale) == enabled
++        assert consumer.stream.tilt.reference_tau_s == (15.0 if enabled else None)
++        assert consumer.stream.noise.preferred_tracks == 32
++        assert session.callback.anchor_lag == 14
++    finally:
++        consumer.pool.shutdown()
++        consumer.file.close()

@@ -1,0 +1,17 @@
+from pathlib import Path
+p=Path('report.py')
+s=p.read_text()
+for i,n in reversed(list(enumerate(['response','limit','protocol','support','tilt','field','sources'],12))):
+ s=s.replace(f'page({i},',f'page({i+1},').replace(f"end('{i}-{n}'",f"end('{i+1}-{n}'")
+s=s.replace('def transient():',Path('tree.py').read_text()+'\ndef transient():').replace('  transient();','  tree();transient();')
+s=s.replace("page(1,'Стерео  /  M3ED'", "page(1,'Стерео  /  M3ED  /  Исходные записи'")
+s=s.replace("Стерео  /  Изменение во времени","Стресс-тест  /  Искусственный скачок")
+s=s.replace('Стерео  /  Ограничения','Стресс-тест  /  Искусственное искажение')
+s=s.replace("page(5,'Чувствительность'", "page(5,'Стресс-тест  /  Искусственный сдвиг'")
+s=s.replace('Стерео  /  Момент коррекции','Стресс-тест  /  Искусственный сдвиг')
+s=s.replace('Стерео  /  Проверка по траектории','Стерео  /  Исходные записи')
+s=s.replace('В 35 с смещаем правый снимок на один пиксель влево, в 75 с на два пикселя вправо. Ниже показан эффект на разность координат.', 'На 35-й секунде сдвигаем правый снимок на пиксель влево, на 75-й — на два пикселя вправо.')
+s=s.replace('Воспроизведение записей на RTX 5060 Ti. В расчёт времени входят SuperPoint и CoTracker3, для M3ED также расчёт стереоглубины.','RTX 5060 Ti. Время включает SuperPoint и CoTracker3, на M3ED также вычисление стереоглубины.')
+s=s.replace('Сдвиг, пикс.', 'Искусственный сдвиг, пикс.')
+s=s.replace('page(17,','page(17 if ("city","FeedSix") in lookup else 16,').replace('page(19,','page(19 if ("city","Field") in lookup else 17,')
+p.write_text(s)
