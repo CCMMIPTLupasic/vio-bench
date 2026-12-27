@@ -1,0 +1,9 @@
+route,kind,checked,warnings,error
+m3ed,selection,22587947,19620,0.0
+summer,selection,57569733,215262,0.0
+winter,selection,79241369,214215,0.0
+rosario,selection,90896230,197376,0.0
+m3ed,bias,1358,0,8.673617379884035e-19
+summer,bias,1940,1164,1.214306433183765e-17
+winter,bias,1358,0,2.42861286636753e-17
+rosario,bias,1746,0,2.168404344971009e-18

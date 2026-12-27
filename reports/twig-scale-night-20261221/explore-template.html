@@ -1,0 +1,69 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TWIG-VIO · Поворот на Sand</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163349;background:#f4f7f8;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1220px;margin:0 auto;padding:24px}
+header,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small,footer,figcaption{color:#466276;font-size:13px}header{font-weight:650;color:#00776d;letter-spacing:1px;font-size:12px}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.13;margin:14px 0 8px}h2{font-size:16px;margin:0}
+p{margin:7px 0 16px}article{border:1px solid #dfe7ea;background:white;border-radius:14px;padding:18px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;align-items:center}
+svg{display:block;width:100%;overflow:visible}figure{padding:0;margin:0}img{width:100%;display:block;border-radius:8px;aspect-ratio:1.6;background:#eee}figcaption{text-align:center;margin-top:5px}
+.controls{margin:10px 0 13px;display:flex;gap:14px;align-items:center}input{width:100%;min-width:50px;accent-color:#00776d}output{font-weight:700;color:#00776d;font-size:24px;min-width:95px;font-variant-numeric:tabular-nums}
+button{white-space:nowrap}button,select{font:inherit;color:#163349;border:1px solid #bdcdd5;border-radius:9px;padding:7px 12px;background:white;cursor:pointer}button:hover,select:hover{background:#e2f4ef}button:focus-visible,select:focus-visible{outline:2px solid teal}
+.legend{justify-content:flex-start;gap:12px 23px;font-size:13px}.legend span:before{content:'';display:inline-block;width:20px;height:4px;background:var(--ink);margin-right:7px;vertical-align:middle}
+#chart{cursor:crosshair}strong{font-variant-numeric:tabular-nums}a{color:#00776d}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:12px}article{padding:13px}.grid figure{max-width:440px;margin:auto}button,select{font-size:13px}.controls{gap:6px;flex-wrap:wrap}input{order:3}output{flex:1}}
+</style>
+<main><header><span>TWIG-VIO &nbsp; / &nbsp; M3ED SAND</span><span>ОДНА ЗАПИСЬ &nbsp; · &nbsp; 155,04 С</span></header>
+<h1>Где меняется траектория после поворота</h1>
+<p>На 60–90-й секундах поправка курса выросла примерно на 0,46°. Проведи по графику или передвинь ползунок, чтобы увидеть, как меняется ошибка на обратном пути.</p>
+<article><div class="grid"><div>
+<div class="row"><h2>Траектория сверху</h2><select aria-label="Масштаб карты" id="view"><option value="near">Вблизи машины</option><option value="all">Весь путь</option></select></div>
+<svg viewBox="0 0 720 265" id="map" role="img" aria-label="Проекция траектории на две главные оси"></svg>
+<div class="legend"><span style="--ink:#163349">Эталон</span><span style="--ink:#9aaeb9">Observer</span><span style="--ink:#296daf">Масштаб</span><span style="--ink:#00776d">Масштаб и курс</span></div></div>
+<figure><img id="photo" alt="Левая камера автомобиля M3ED"><figcaption id="caption"></figcaption></figure></div>
+<div class="controls"><output id="time"></output><input type="range" min="0" max="1292" value="625" step="1" id="slider" aria-label="Время записи"><button data-i="125">Разгон</button><button data-i="625">Поворот</button><button data-i="1100">Обратный путь</button></div>
+<div class="row"><strong id="values"></strong><small id="angle"></small></div></article>
+<article><div class="row"><h2>Ошибка положения, м</h2><select id="align" aria-label="Совмещение для графика"><option value="prefix">Одна привязка по первым 60 с</option><option value="all">Совмещение по всей записи</option></select></div>
+<svg viewBox="0 0 1060 182" id="chart" role="img" aria-label="Ошибка положения во времени"></svg><small id="hint"></small>
+</article><footer>Карта использует одно жёсткое совмещение каждой траектории по всей записи. Вблизи машины видны последние 10 секунд пути. На графике показано расстояние в 3D до эталона. Изменение привязки влияет только на график и числа под ползунком. Повтор на CPU с сохранёнными выходами графа. Кадры и эталон из <a href="https://m3ed.io/sequences/">M3ED</a>, car_forest_sand_1.</footer>
+</main><script>
+const data=__DATA__,images=__IMAGES__;
+const el=id=>document.getElementById(id),fmt=(v,d=2)=>v.toFixed(d).replace('.',','),C={gt:'#163349',observer:'#9aaeb9',scale:'#296daf',combined:'#00776d'};
+const line=(points,c,w=2,dash='')=>'<polyline points="'+points.map(x=>x.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>';
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="white" stroke-width="1.5"/>';
+const text=(x,y,t)=>'<text x="'+x+'" y="'+y+'" fill="#496479" font-size="13">'+t+'</text>';
+const err=(p,k)=>p[k+(el('align').value=='all'?'_error':'_prefix_m')];
+function plot(){
+ const all=el('align').value=='all',y=(v)=>152-v*(all?5.7:11.4),x=t=>38+t*6.4;
+ let a='<rect x="422" y="12" width="192" height="140" rx="4" fill="#eef5f5"/>'+text(480,26,'Поворот');
+ for(let s=0;s<=6;s++){let v=s*(all?4:2);a+=line([[38,y(v)],[1031,y(v)]],'#dae6e9',1)+text(10,y(v)+4,v)}
+ for(let t=0;t<=150;t+=15)a+=text(x(t)-6,174,t);
+ a+=text(1032,174,'с');
+ for(let key of all?['observer','scale','combined']:['scale','combined'])a+=line(data.map(p=>[x(p.t),y(err(p,key))]),C[key],2.1);
+ el('chart').innerHTML=a+'<g id="cursor"></g>';
+ el('hint').textContent=all?'Каждая версия совмещена с эталоном по всей записи. Из-за общего совмещения разница видна и до включения поправки.':'Обе траектории привязаны к эталону одним преобразованием по первой минуте версии с поправкой масштаба. После 90-й секунды среднеквадратичная ошибка снизилась с 7,18 до 5,17 м.';
+ update();
+}
+function update(){
+ const i=+el('slider').value,p=data[i],all=el('align').value=='all',near=el('view').value=='near';
+ const pic=Object.keys(images).map(Number).reduce((a,b)=>Math.abs(i-a)<Math.abs(i-b)?a:b);
+ if(+el('photo').dataset.frame!==pic){el('photo').src='data:image/png;base64,'+images[pic];el('photo').dataset.frame=pic}
+ el('caption').textContent='Левая камера · ближайший кадр подборки · '+fmt(data[pic].t)+' с';
+ el('time').textContent=fmt(p.t)+' с';
+ el('values').textContent='Только масштаб   '+fmt(err(p,'scale'))+' м     →     с курсом   '+fmt(err(p,'combined'))+' м';
+ el('angle').textContent='Поправка по последней доступной опоре  '+fmt(p.course_deg,3)+'°';
+ const x=38+6.4*p.t;
+ el('cursor').innerHTML=line([[x,13],[x,152]],'#617f8c',1.5,'3 3')+['scale','combined'].map(k=>dot(x,152-(all?5.7:11.4)*err(p,k),4,C[k])).join('');
+ const rows=near?data.slice(Math.max(0,i-83),i+1):data;
+ let pts=rows.flatMap(r=>Object.keys(C).map(k=>r[k])),xx=pts.map(q=>q[0]),yy=pts.map(q=>q[1]);
+ const x0=Math.min(...xx),x1=Math.max(...xx),y0=Math.min(...yy),y1=Math.max(...yy),k=Math.min(682/Math.max(1,x1-x0),194/Math.max(1,y1-y0),13);
+ const xy=q=>[360+k*(q[0]-(x1+x0)/2),120-k*(q[1]-(y1+y0)/2)];
+ let a='';for(let name of ['observer','gt','scale','combined']){let c=C[name];a+=line(rows.map(r=>xy(r[name])),c,name=='gt'?3:2.5,name=='gt'?'5 3':'')+dot(...xy(p[name]),5,c)}
+ let scale=near?10:50;a+=line([[13,246],[13+k*scale,246]],'#496479',2)+text(20+k*scale,250,scale+' м');el('map').innerHTML=a;
+}
+el('slider').oninput=update;el('view').onchange=update;el('align').onchange=plot;
+for(let b of document.querySelectorAll('button'))b.onclick=()=>{el('slider').value=b.dataset.i;update()};
+el('chart').onpointerdown=el('chart').onpointermove=e=>{if(e.type=='pointermove'&&e.pointerType!='mouse'&&!e.buttons)return;const s=el('chart').getBoundingClientRect();el('slider').value=Math.round(((e.clientX-s.left)*1060/s.width-38)/(6.4*.12));update()};
+plot();
+</script></html>

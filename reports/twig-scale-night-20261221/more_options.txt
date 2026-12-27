@@ -1,0 +1,38 @@
+    s=load('metric_stereo.py')
+    s=swap(s,'def supported(guarded, relaxed, bias, threshold):','''def supported(guarded, relaxed, bias, threshold, require_motion=False):
+    if require_motion:
+        if not np.isfinite(bias) or relaxed * bias <= 0.0:
+            return 0.0
+        return relaxed * bias**4 / (bias**4 + threshold**4)''')
+    write('metric_stereo.py',s)
+    s=load('velocity_window.py')
+    s=swap(s,'        self.scale_motion = None','        self.scale_motion = None\n        self.require_motion = False')
+    s=swap(s,'            means = [supported(*n.stereo, bias, self.scale_threshold) for n in self.nodes]','''            means = [supported(*n.stereo, bias, self.scale_threshold, self.require_motion)
+                     for n in self.nodes]''')
+    write('velocity_window.py',s)
+    s=load('streaming.py')
+    s=swap(s,'band=.30, threshold=.005):','band=.30, threshold=.005,\n                            require_motion=False):')
+    s=swap(s,'        self.window.enable_acceleration_gate(threshold)','''        self.window.enable_acceleration_gate(threshold)
+        self.window.require_motion = bool(require_motion)''')
+    write('streaming.py',s)
+    s=load('run_online.py')
+    s=swap(s,'    parser.add_argument("--turn-consensus",','''    parser.add_argument("--require-motion", action="store_true",
+                        help="Require agreement with inertial scale evidence for --stereo-guard")
+    parser.add_argument("--turn-consensus",''')
+    s=swap(s,'    if a.turn_consensus and not a.stereo_guard:', '''    if a.require_motion and not a.stereo_guard:
+        parser.error("--require-motion requires --stereo-guard")
+    if a.turn_consensus and not a.stereo_guard:''')
+    s=swap(s,'    if a.turn_consensus:', '''    if a.require_motion:
+        options["require_motion"] = True
+    if a.turn_consensus:''')
+    write('run_online.py',s)
+    s=load('online_runtime.py')
+    s=swap(s,'stereo_guard=False, turn_consensus=False):','''stereo_guard=False,
+                 turn_consensus=False, require_motion=False):
+        if require_motion and not stereo_guard:
+            raise ValueError("Motion confirmation requires stereo guard")
+        self.require_motion = require_motion''')
+    s=swap(s,'                stream.enable_stereo_guard(self.stereo.fb)','''                stream.enable_stereo_guard(self.stereo.fb, require_motion=self.require_motion)
+                if self.require_motion:
+                    self.parameters["require_motion"] = True''')
+    write('online_runtime.py',s)

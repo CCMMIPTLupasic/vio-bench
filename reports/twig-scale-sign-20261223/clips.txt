@@ -1,0 +1,6 @@
+m3ed:128:40
+ponds:488:40
+long:128:40
+sand:540:40
+spot_easy:206:40
+spot_hard:206:40

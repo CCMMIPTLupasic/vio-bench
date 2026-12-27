@@ -1,0 +1,566 @@
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -5,6 +5,14 @@
+ [Единый профиль balanced](../../docs/research/2026-12-13-balanced.md) · [Сравнение с fast](../../docs/research/reports/balanced-20261213.pdf) · [Исходные замеры](../../docs/research/2026-12-13-online.md)
+ 
+ Один процесс обрабатывает одну подготовленную запись. На вход подаются синхронные выпрямленные изображения, временные метки, параметры камер и журнал IMU. Для CoTracker3 используются веса offline, окно состоит только из уже полученных кадров. Треки, глубина и позы от предыдущих запусков не требуются при наличии правой камеры. Формат входного каталога, метаданные глубины и проверенные конфигурации остаются такими же, как у native_joint. Стандартные веса и внешние исходники в этот пакет не входят.
++
++## Масштаб по коротким трекам
++
++Для проверки добавьте `--short-scale` к обычному запуску с `--right` до разделителя `--`. Без флага метод отключён. Он совместим с `--early-stereo 0.25`. Для первого сравнения рекомендуется штатная точность стерео.
++
++На каждой паре последовательных экспозиций модуль отслеживает углы KLT в обоих направлениях. Он оценивает перенос камер, малую поправку к повороту гироскопа и общий остаточный сдвиг диспаратности. Сдвиг отсчитывается от уже откалиброванной карты глубин. Указывать дополнительную поправку для Tree Tunnel здесь не нужно. Общий граф получает одну робастную невязку длины шага. Её вес учитывает неопределённость локального решения и нижнюю границу шума. Соседние строки буфера с пропущенным кадром не соединяются. В online.json поля `short_scale.pairs` и `short_scale.usable` показывают число обработанных пар и пар с ненулевым весом.
++
++На шести отложенных 40-кадровых отрезках M3ED с двухитерационным решателем на CPU среднее относительное изменение APE составило −2,35%, ошибки масштаба на хордах 2,04 с −2,16%. При восьми итерациях APE выросла на Spot Easy на 0,18%. Полная траектория CUDA с Observer и время исполнения не проверены. Дополнительный KLT считается на основном потоке. Observer может повторно использовать информацию тех же кадров, что ограничивает перенос выводов со стенда.
+ 
+ ## Мягкое ограничение ранних стереозамеров
+ 
+--- a/tools/native_joint/online_runtime.py
++++ b/tools/native_joint/online_runtime.py
+@@ -13,10 +13,12 @@
+ 
+ 
+ class Session:
++    short_input = None
++
+     def __init__(self, slam, args, camera, config, *, iterations, backward=False,
+                  triton=False, fused=False, lag=0, pace=False, start_time=-np.inf,
+                  window=12, first_estimate=False, anchor_lag=0, right=None,
+-                 stereo_prefetch=1, stream_tuning=None, disparity_bias=None):
++                 stereo_prefetch=1, stream_tuning=None, disparity_bias=None, short_scale=False):
+         if disparity_bias is not None and not right:
+             raise ValueError("Disparity bias requires rectified stereo input")
+         self.disparity_bias = disparity_bias
+@@ -60,6 +62,12 @@
+         self.parameters["stream_tuning"] = vars(tuning)
+         cpu = LivePackets(self.directory/"online.txt", np.asarray(cfg["T_imu_cam"]),
+                           K, stamps, imu[:, 1:4], imu[:, 4:7], sample_maps, tuning=tuning)
++        if short_scale:
++            if not right:
++                raise ValueError("Short scale requires stereo input and the revision model")
++            self.short_input = (slam, K, np.asarray(cfg["T_imu_cam"]),
++                                stamps, imu[:, 1:4])
++            self.parameters["short_scale"] = True
+         self.callback = LiveCallback(cpu, lag=lag, start_time=start_time,
+                                      first_estimate=first_estimate, anchor_lag=anchor_lag)
+         if tuning.propagate_scale:
+@@ -87,6 +95,14 @@
+         return rgbd.load(stamp, name)
+ 
+     def start(self, stamps, loader, pool):
++        # The prepared entry installs the revision model after Session creation.
++        if self.short_input is not None:
++            from .short_scale import ShortScale
++            slam, *inputs = self.short_input
++            model = getattr(slam, "joint_revision_model", None)
++            if model is None or self.stereo is None:
++                raise ValueError("Short scale requires stereo input and the revision model")
++            self.short = model.short = ShortScale(*inputs, self.stereo.fb)
+         if self.pace:
+             from .preview_pose import Preview, ReplayClock
+             consumer = self.callback.consumer
+@@ -122,6 +138,8 @@
+         return frame
+ 
+     def prepare(self, k, frame):
++        if self.short_input is not None:
++            self.short.push(k, self.stamps[k], frame[0], frame[1])
+         if k >= 2 and k % 2 == 0 and k-2 >= self.callback.next:
+             self.callback.consumer.precompute(k, frame)
+ 
+@@ -143,6 +161,8 @@
+                     stream = self.callback.consumer.stream
+                     stats["disparity_bias"] = stream.disparity_bias.summary(stream.K)
+             np.save(self.directory/"arrival.npy", self.times)
++            if self.short_input is not None:
++                stats["short_scale"] = dict(pairs=self.short.measured, usable=self.short.usable)
+             stats["parameters"] = self.parameters
+             stats["gpu"] = torch.cuda.get_device_name()
+             stats["peak_allocated_mib"] = torch.cuda.max_memory_allocated()/2**20
+--- a/tools/native_joint/prepare_online.py
++++ b/tools/native_joint/prepare_online.py
+@@ -2,7 +2,18 @@
+ import ast
+ 
+ 
+-def instrument(source, late=False, *, early_stereo=False):
++def with_short_scale(source):
++    """Add the same pair constraints to the Schur system and acceptance cost."""
++    anchor = "slam.gyro_bias_ba.visual_energy = revision.energy"
++    if source.count(anchor) != 1:
++        raise ValueError("Missing or ambiguous native BA objective")
++    prefix = source[:source.index(anchor)].rsplit("\n", 1)[-1]
++    result = source.replace(anchor, anchor + "\n" + prefix + "S, y = revision.short_system(S, y)")
++    ast.parse(result)
++    return result
++
++
++def instrument(source, late=False, *, early_stereo=False, short_scale=False):
+     """Fail closed on unknown entry points. Never read or edit an upstream file."""
+     def edit(old, new):
+         nonlocal source
+@@ -10,13 +21,15 @@
+             raise ValueError("Unknown native runtime at " + old)
+         source = source.replace(old, new)
+ 
++    if short_scale and not late:
++        source = with_short_scale(source)
++    if short_scale or early_stereo is not False:
++        edit("from revision_model import RevisionModel",
++             "from tools.native_joint.revision_model import RevisionModel")
+     if early_stereo is not False:
+         if early_stereo is not True and early_stereo not in (0.25, 0.5):
+             raise ValueError("Expected early stereo precision 0.25 or 0.5")
+         value = "True" if early_stereo is True else repr(float(early_stereo))
+-        # Use the project model even with a runtime prepared before this option.
+-        edit("from revision_model import RevisionModel",
+-             "from tools.native_joint.revision_model import RevisionModel")
+         edit("RevisionModel(slam,measurement_config,depth_geometry=geometry,",
+              f"RevisionModel(slam,measurement_config,depth_geometry=geometry,early_stereo={value},")
+ 
+--- a/tools/native_joint/revision_model.py
++++ b/tools/native_joint/revision_model.py
+@@ -22,6 +22,8 @@
+ 
+ class RevisionModel:
+     early_stereo_ratio = None
++    short = None
++    length_terms = None
+ 
+     def __init__(self, slam, config, *, depth_geometry, out=None, edge_relative=0.1,
+                  early_stereo=False):
+@@ -217,6 +219,15 @@
+         self.depth_retract = depth_retract
+         self.block_matmul = block_matmul
+ 
++    def short_system(self, S, y):
++        poses, _, _, fixed, *_ = self.state
++        if self.short is None:
++            raise RuntimeError("Missing short-scale input")
++        self.length_terms = self.short.active(self.slam, fixed, S.shape[1])
++        if self.length_terms is None:
++            return S, y
++        return self.length_terms.add(poses, S, y)
++
+     def energy(self, alpha, dx):
+         self.candidate_checks["evaluations"] += 1
+         poses, patches, K, fixed, E, Q, w = self.state
+@@ -264,7 +275,10 @@
+         )
+         if self.membership is not None:
+             cost = cost * self.membership
+-        return float(cost.double().sum() + birth.double().sum())
++        total = cost.double().sum() + birth.double().sum()
++        if self.length_terms is not None:
++            total += self.length_terms.evaluate(candidate)
++        return float(total)
+ 
+     def visual_step(self, dx):
+         before = self.energy(0.0, dx)
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -7,10 +7,10 @@
+ import sys
+ import tempfile
+ 
+-from .prepare_online import instrument
+-
+-
+-def render(entry, directory, *, early_stereo=False):
++from .prepare_online import instrument, with_short_scale
++
++
++def render(entry, directory, *, early_stereo=False, short_scale=False):
+     """Build an isolated launcher without changing the prepared native runtime."""
+     entry = Path(entry).resolve()
+     if entry.name not in ("entry.py", "late_entry.py"):
+@@ -26,7 +26,16 @@
+     body = body.replace("torch.backends.cudnn.benchmark = True",
+                         "torch.backends.cudnn.benchmark = False")
+     patch = directory / source.name
+-    patch.write_text(instrument(body, late=late, early_stereo=early_stereo))
++    if late and short_scale:
++        # The late entry loads BA from its own prepared module.
++        ba = directory / "revision_ba.py"
++        ba.write_text(with_short_scale((entry.parent / ba.name).read_text()))
++        token = "from revision_ba import make_ba as revision_make_ba"
++        if body.count(token) != 1:
++            raise ValueError("Expected the late revision BA import")
++        body = body.replace(token, f"import runpy\n        revision_make_ba = runpy.run_path({str(ba)!r})['make_ba']")
++    patch.write_text(instrument(body, late=late, early_stereo=early_stereo,
++                                short_scale=short_scale))
+     launcher = entry.read_text()
+     token = "H/'late-entry.py'" if late else 'here/"shared.py"'
+     if token not in launcher or launcher.count("Path(__file__).resolve().parent") != 1:
+@@ -48,7 +57,8 @@
+     sys.path.insert(0, str(entry.parent))
+     os.environ["VIO_ONLINE"] = json.dumps(settings)
+     with tempfile.TemporaryDirectory(prefix="vio-stream-") as directory:
+-        wrapper = render(entry, Path(directory), early_stereo=early_stereo)
++        wrapper = render(entry, Path(directory), early_stereo=early_stereo,
++                         short_scale=settings.get("short_scale", False))
+         sys.argv = [str(wrapper), *args]
+         runpy.run_path(str(wrapper), run_name="__main__")
+ 
+@@ -127,6 +137,8 @@
+     parser.add_argument("--torch-sampler", action="store_true")
+     parser.add_argument("--first-estimate", action="store_true")
+     parser.add_argument("--right", type=Path, help="Rectified cam1/data directory for live SGBM")
++    parser.add_argument("--short-scale", action="store_true",
++                        help="Soft adjacent camera length factors from KLT, stereo and gyro (requires --right)")
+     parser.add_argument("--early-stereo", nargs="?", type=float, const=0.5,
+                         choices=(0.25, 0.5), default=False,
+                         help="Scale stereo precision at birth and up to three frames away "
+@@ -149,6 +161,8 @@
+         parser.error("Pass native input arguments after --")
+     if a.out.exists():
+         parser.error("Choose a new output directory")
++    if a.short_scale and not a.right:
++        parser.error("--short-scale needs --right")
+     if not a.right and a.stereo_prefetch != 1:
+         parser.error("--stereo-prefetch needs --right")
+     if a.disparity_bias and (not a.right or a.profile != "balanced-observer"):
+@@ -161,6 +175,8 @@
+                    backward=a.backward, triton=not a.torch_sampler, pace=a.pace,
+                    first_estimate=a.first_estimate, anchor_lag=a.anchor_lag,
+                    right=str(a.right) if a.right else None, stereo_prefetch=a.stereo_prefetch)
++    if a.short_scale:
++        options["short_scale"] = True
+     if a.disparity_bias:
+         options["disparity_bias"] = a.disparity_bias
+     flags = {"--out": str(a.out.resolve()), "--ba-iters": str(a.ba_iters),
+--- a/tools/native_joint/test_run_online.py
++++ b/tools/native_joint/test_run_online.py
+@@ -52,6 +52,9 @@
+     backend = tmp_path/"backend"
+     revision(tmp_path/"clocked", backend)
+     standard = instrument(share_depth_maps((backend/"leap_stereo.py").read_text()))
++    short = instrument(share_depth_maps((backend/"leap_stereo.py").read_text()), short_scale=True)
++    assert short.count("revision.short_system(S, y)") == 1
++    assert "revision.short_system" not in standard
+     assert "session.frame(k)" in standard and "rgbd.validate_all(rgbd_rows)" not in standard
+     assert "early_stereo=True" not in standard
+     alternate = instrument(share_depth_maps((backend/"leap_stereo.py").read_text()),
+@@ -82,6 +85,12 @@
+     render(fast/"late_entry.py", target, early_stereo=0.25)
+     assert (target/"late-entry.py").read_text().count("early_stereo=0.25") == 1
+     assert previous == path.read_bytes()
++    old_ba = (fast/"revision_ba.py").read_bytes()
++    render(fast/"late_entry.py", target, early_stereo=0.25, short_scale=True)
++    assert (target/"revision_ba.py").read_text().count("revision.short_system(S, y)") == 1
++    assert str(target/"revision_ba.py") in (target/"late-entry.py").read_text()
++    assert old_ba == (fast/"revision_ba.py").read_bytes()
++    assert previous == path.read_bytes()
+ 
+ 
+ @pytest.mark.parametrize("flags,expected", [
+@@ -108,3 +117,15 @@
+                         lambda entry, args, settings, **kw: calls.append((args[:2], kw)))
+     run_online.main()
+     assert calls == [(["--input", "images"], dict(early_stereo=expected))]
++
++
++def test_short_scale_cli_requires_stereo(tmp_path, monkeypatch, capsys):
++    from . import run_online
++    monkeypatch.setattr("sys.argv", [
++        "run_online", "--entry", "entry.py", "--out", str(tmp_path / "out"),
++        "--gyro-config", "gyro.json", "--measurement-config", "joint.json",
++        "--short-scale", "--", "--input", "images",
++    ])
++    with pytest.raises(SystemExit):
++        run_online.main()
++    assert "--short-scale needs --right" in capsys.readouterr().err
+--- /dev/null
++++ b/tools/native_joint/short_scale.py
+@@ -0,0 +1,168 @@
++"""One displacement length per adjacent stereo pair, camera centres in metres."""
++
++import numpy as np
++
++
++def skew(x):
++    a, b, c = x.T
++    z = np.zeros_like(a)
++    return np.stack((z, -c, b, c, z, -a, -b, a, z), 1).reshape(-1, 3, 3)
++
++
++def measure(rows, K, fb, R, calibrate=False):
++    """R maps camera 1 to 0. rows contain direction, pixels and source inverse depth."""
++    if len(rows) < 8:
++        return 0.0, 0.0
++    f = np.diag(K)[:2]
++    c = K[:2, 2]
++    ray = np.c_[(rows[:, 2:4] - c) / f, np.ones(len(rows))]
++    B = np.zeros((len(rows), 2, 3))
++    B[:, :, :2] = np.diag(f)
++    B[:, :, 2] = c - rows[:, 4:6]
++    fw = rows[:, 0] == 0
++    ray[~fw] = np.einsum("ij,kj->ik", ray[~fw], R)
++    B[fw] = B[fw] @ R.T
++    y = -np.einsum("nij,nj->ni", B, ray)
++    B[fw] *= -1.0
++    J = np.concatenate([B * rows[:, 6, None, None], -B @ skew(ray)], axis=2)
++    x = np.zeros(7)
++    prior = np.diag([1e-6] * 3 + [0.0015**-2] * 3 + [0.5**-2])
++    for it in range(6):
++        # Approximate errors in variables. Whiten along the disparity derivative.
++        h = B @ x[:3] * (0.5 / fb)
++        a = np.linalg.norm(h, axis=1)
++        unit = h / np.maximum(a[:, None], 1.0e-10)
++        W = (
++            np.eye(2)
++            - (1.0 - 0.7 / np.hypot(0.7, a))[:, None, None]
++            * unit[:, :, None]
++            * unit[:, None, :]
++        ) / 0.7
++        U = np.concatenate((J, (h * 2 * calibrate)[:, :, None]), axis=2)
++        U[:, :, :3] += B * x[-1] / fb
++        target = y + 2 * h * x[-1] * calibrate
++        r = np.einsum("nij,nj->ni", W, U @ x - target)
++        weight = 1 / (1 + (r * r).sum(1) / (36.0 if it < 2 else 4.0))
++        A = (W @ U).reshape(-1, 7)
++        b = np.einsum("nij,nj->ni", W, target).ravel()
++        AT = A.T * np.repeat(weight, 2)
++        H = prior + np.einsum("ij,jk->ik", AT, A)
++        x = np.linalg.solve(H, np.einsum("ij,j->i", AT, b))
++    d = np.linalg.norm(x[:3])
++    if d < 1.0e-6:
++        return 0.0, 0.0
++    u = x[:3] / d
++    var = np.einsum("i,ij,j", u, np.linalg.inv(H)[:3, :3], u)
++    # Correlated matching errors, shared stereo input and pixel noise floor.
++    var = var * max(1.0, weight.sum() / 60.0) + (0.02 * d) ** 2 + 0.0015**2
++    return d, var**-0.5
++
++
++def corners(image, rho):
++    """Match the packet frontend's tile-independent point budget."""
++    import cv2
++
++    pts = cv2.goodFeaturesToTrack(image, 700, 0.005, 10, blockSize=5)
++    u = pts[:, 0].astype(float) if pts is not None else np.empty((0, 2))
++    u = u[(u > 14).all(1) & (u < np.array(image.shape[::-1]) - 14).all(1)]
++    depth = rho[tuple(u.astype(int).T[::-1])]
++    ok = np.isfinite(depth) & (depth > 0.0)
++    return image, u[ok], depth[ok]
++
++
++class ShortScale:
++    """One local length fit per arrival, only consecutive camera IDs are joined."""
++
++    def __init__(self, K, T_imu_cam, stamps, rates, fb):
++        self.K = K
++        self.Rbc = T_imu_cam[:3, :3]
++        self.stamps = stamps
++        self.rates = rates
++        self.fb = fb
++        self.prev = None
++        self.pairs = {}
++        self.measured = 0
++        self.usable = 0
++
++    def push(self, k, t, image, rho):
++        from .motion_bias import integrate
++        from .packet_scale import track_rows
++
++        curr = corners(image, rho)
++        if self.prev is not None:
++            last, start, prev = self.prev
++            if last + 1 != k or t <= start:
++                raise ValueError("Expected consecutive cameras in time order")
++            # Only integrate IMU samples already available at this exposure.
++            lo = max(0, self.stamps.searchsorted(start, "right") - 1)
++            hi = self.stamps.searchsorted(t, "right")
++            if lo < hi and self.stamps[lo] <= start and t - self.stamps[hi - 1] <= 0.05:
++                rot = integrate(
++                    np.array([start, t]), self.stamps[lo:hi], self.rates[lo:hi]
++                )
++                R = self.Rbc.T @ rot.as_matrix()[-1] @ self.Rbc
++                rows = np.vstack(
++                    [
++                        track_rows(l[0], r[0], l[1], l[2], i, 1 - i)
++                        for i, (l, r) in enumerate([(prev, curr), (curr, prev)])
++                    ]
++                )
++                obs = measure(rows, self.K, self.fb, R, True)
++                self.pairs[k] = obs
++                self.measured += 1
++                self.usable += int(obs[1] > 0.0)
++            self.pairs.pop(k - 64, None)
++        self.prev = k, t, curr
++
++    def active(self, slam, fixed, n):
++        start = max(0, fixed - 1)
++        ids = slam.tstamps_[start : fixed + n]
++        if hasattr(ids, "detach"):
++            ids = ids.detach().cpu().numpy()
++        ids = np.asarray(ids)
++        if (
++            ids.shape != (fixed + n - start,)
++            or ids.dtype.kind not in "iu"
++            or np.any(ids[1:] <= ids[:-1])
++        ):
++            raise ValueError("Invalid retained camera IDs")
++        obs = [
++            self.pairs.get(int(b), (0.0, 0.0)) if b == a + 1 else (0.0, 0.0)
++            for a, b in zip(ids, ids[1:])
++        ]
++        if not any(w > 0 for _, w in obs):
++            return None
++        return LengthTerms(start, fixed, n, obs)
++
++
++class LengthTerms:
++    """Cauchy loss for camera centre distances, native left updates to T_cw."""
++
++    def __init__(self, start, fixed, n, obs):
++        self.start, self.fixed, self.n = start, fixed, n
++        self.obs = obs
++
++    def evaluate(self, poses, *, system=False):
++        import torch
++
++        T = poses[:, self.start : self.fixed + self.n].inv().matrix()[0]
++        step = T[1:, :3, 3] - T[:-1, :3, 3]
++        d = torch.linalg.vector_norm(step, dim=1)
++        target, inv_sd = d.new_tensor(self.obs).unbind(1)
++        r = (d - target) * inv_sd
++        if not system:
++            return 2 * torch.log1p(r.square() / 4).sum()
++        w = torch.rsqrt(1 + r.square() / 4)
++        g = step * (w * inv_sd / d.clamp_min(1.0e-10))[:, None]
++        # d centre / d local translation = -R_wc, rotation alone keeps it fixed.
++        J = T.new_zeros((len(step), len(T), 6))
++        i = torch.arange(len(step), device=T.device)
++        J[i, i, :3] = torch.einsum("bi,bij->bj", g, T[:-1, :3, :3])
++        J[i, i + 1, :3] = -torch.einsum("bi,bij->bj", g, T[1:, :3, :3])
++        J = J[:, self.fixed - self.start :].reshape(len(step), 6 * self.n)
++        return J, w * r
++
++    def add(self, poses, S, y):
++        J, r = self.evaluate(poses, system=True)
++        H = (J.T @ J).reshape(self.n, 6, self.n, 6).permute(0, 2, 1, 3)
++        return S + H[None], y - (J.T @ r).reshape_as(y)
+--- /dev/null
++++ b/tools/native_joint/test_short_scale.py
+@@ -0,0 +1,120 @@
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++from .short_scale import measure, ShortScale
++from types import SimpleNamespace
++import torch
++
++
++def test_forward_reverse_offset():
++    rng = np.random.default_rng(42)
++    f = 310.0
++    K = np.diag([f, f, 1.0])
++    R = Rotation.from_rotvec([0.01, -0.03, 0.04]).as_matrix()
++    d = np.array([0.12, -0.05, 0.55])
++    a = rng.uniform([-0.7, -0.45, 1.0], [0.7, 0.45, 1.0], (320, 3)) * rng.uniform(
++        4.0, 25.0, (320, 1)
++    )
++    b = (a - d) @ R
++
++    def uv(p):
++        return p[:, :2] * f / p[:, 2:]
++
++    rows = np.vstack(
++        [
++            np.column_stack(
++                [np.full(len(a), i), np.full(len(a), 1 - i), uv(p), uv(q), 1 / p[:, 2]]
++            )
++            for i, p, q in [(0, a, b), (1, b, a)]
++        ]
++    )
++    truth = np.linalg.norm(d)
++    for r in (rows[:320], rows[320:], rows):
++        value, prec = measure(r, K, 63.0, R, True)
++        assert prec > 0 and value == pytest.approx(truth, abs=1.0e-6)
++    for offset in (-0.6, 0.6):
++        trial = rows.copy()
++        trial[:, 6] += offset / 63.0
++        shifted = measure(trial, K, 63.0, R, False)[0]
++        corrected = measure(trial, K, 63.0, R, True)[0]
++        assert abs(corrected - truth) < abs(shifted - truth)
++    assert measure(rows[:2], K, 63.0, R, True) == (0.0, 0.0)
++
++
++class Poses:
++    def __init__(self, mat):
++        self.mat = mat
++
++    def __getitem__(self, key):
++        return Poses(self.mat[key])
++
++    def inv(self):
++        return Poses(torch.linalg.inv(self.mat))
++
++    def matrix(self):
++        return self.mat
++
++
++@pytest.mark.parametrize("fixed", [0, 1, 3])
++def test_native_left_updates(fixed):
++    from .revision_model import RevisionModel
++
++    rng = np.random.default_rng(42)
++    T = np.tile(np.eye(4), (5, 1, 1))
++    T[:, :3, :3] = Rotation.random(5, random_state=rng).as_matrix()
++    T[:, :3, 3] = rng.normal(size=(5, 3))
++
++    def poses(A):
++        return Poses(torch.as_tensor(A[None]))
++
++    n = 5 - fixed
++    model = RevisionModel.__new__(RevisionModel)
++    model.slam = SimpleNamespace(tstamps_=torch.tensor([0, 1, 2, 4, 5]))
++    model.short = ShortScale(np.eye(3), np.eye(4), None, None, 63.0)
++    model.short.pairs = {i: (0.5, 2.0) for i in range(1, 6)}
++    model.state = poses(T), None, None, fixed
++    S = torch.zeros(1, n, n, 6, 6, dtype=torch.float64)
++    y = torch.zeros(1, n, 1, 6, 1, dtype=torch.float64)
++    H, b = model.short_system(S, y)
++    assert (0.0, 0.0) in model.length_terms.obs
++    assert torch.allclose(H, H.permute(0, 2, 1, 4, 3))
++    v = rng.normal(size=(n, 6))
++
++    def cost(h):
++        change = np.tile(np.eye(4), (n, 1, 1))
++        change[:, :3, 3] = v[:, :3] * h
++        change[:, :3, :3] = Rotation.from_rotvec(v[:, 3:] * h).as_matrix()
++        z = T.copy()
++        z[fixed:] = change @ T[fixed:]
++        return model.length_terms.evaluate(poses(z)).item()
++
++    assert (cost(1e-6) - cost(-1e-6)) / 2.0e-6 == pytest.approx(
++        -np.sum(b.numpy().reshape(n, 6) * v), abs=1.0e-7
++    )
++    model.short.pairs.clear()
++    lhs, rhs = model.short_system(S, y)
++    assert lhs is S and rhs is y and model.length_terms is None
++
++
++def test_session_installs_at_start_and_no_depth_is_neutral():
++    from .online_runtime import Session
++
++    session = Session.__new__(Session)
++    slam = SimpleNamespace()
++    t = np.arange(0.0, 0.25, 0.005)
++    session.short_input = (slam, np.eye(3), np.eye(4), t, np.zeros((len(t), 3)))
++    session.pace = False
++    session.stereo = SimpleNamespace(fb=63.0)
++    session.stereo_prefetch = 1
++    session.callback = SimpleNamespace(next=42)
++    session.futures = []
++    pool = SimpleNamespace(submit=lambda *args: None)
++    with pytest.raises(ValueError):
++        session.start([0.0, 0.12], None, pool)
++    slam.joint_revision_model = SimpleNamespace()
++    session.start([0.0, 0.12], None, pool)
++    for k in range(2):
++        session.prepare(k, (np.zeros((64, 64), np.uint8), np.zeros((64, 64)), None))
++    stream = slam.joint_revision_model.short
++    assert stream.measured == 1 and stream.usable == 0
++    assert stream.pairs[1] == (0.0, 0.0)
