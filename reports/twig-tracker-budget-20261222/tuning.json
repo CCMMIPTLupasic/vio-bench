@@ -1,0 +1,13 @@
+{
+  "bias_warmup": 25,
+  "tilt_speed_mps": 3.0,
+  "preferred_tracks": 32,
+  "reference_tau_s": 15.0,
+  "propagate_scale": true,
+  "gyro_tilt": true,
+  "turn_gain": true,
+  "ray_power": 1.0,
+  "confirm_turn": true,
+  "velocity_window": true,
+  "tilt_observer": true
+}

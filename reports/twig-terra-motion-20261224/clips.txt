@@ -1,0 +1,5 @@
+terra:344:32
+terra:1256:32
+terra:1904:32
+terra:2872:32
+terra:3264:32

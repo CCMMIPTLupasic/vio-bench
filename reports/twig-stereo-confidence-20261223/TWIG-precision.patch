@@ -1,0 +1,190 @@
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -8,11 +8,11 @@
+ 
+ ## Мягкое ограничение ранних стереозамеров
+ 
+-Флаг `--early-stereo` в `tools.native_joint.run_online` включает экспериментальный режим для стереоданных. Добавьте его к параметрам существующего запуска до разделителя `--`. Без флага расчёт прежний. Обёртка использует `RevisionModel` из проекта и не изменяет подготовленную точку входа.
++Перед разделителем `--` в запуске `tools.native_joint.run_online` можно задать множитель точности ранних стереозамеров. Без флага сохраняется штатная точность. Флаг `--early-stereo` по-прежнему эквивалентен `--early-stereo 0.5`. Экспериментальный вариант `--early-stereo 0.25` увеличивает дисперсию в четыре раза. Пример сочетания параметров — `--profile balanced-observer --early-stereo 0.25`. Обёртка использует RevisionModel из проекта и сохраняет подготовленную точку входа без изменений.
+ 
+-При рождении точки и на расстоянии от одного до трёх кадров от исходного кадра дисперсия стереозамера удваивается. Множитель точности 0,5 применяется до добавления неопределённости карты и до робастной функции потерь. Дальние связи сохраняют штатные веса. Пиксельные измерения, параметры калибровки и отбор треков остаются прежними. В сводке модели появляются `early_stereo_frames=3` и `early_stereo_precision_ratio=0.5`. Поправку +1,5 px для автомобильного M3ED по-прежнему вносит поставщик глубины.
++Множитель действует при рождении точки и на расстоянии от одного до трёх кадров от исходного кадра. Он применяется до добавления неопределённости карты и до робастной функции потерь. Дальние связи сохраняют штатные веса. Пиксельные измерения, параметры калибровки и отбор треков остаются прежними. Сводка модели содержит `early_stereo_frames=3` и фактический множитель `early_stereo_precision_ratio`. Поправку +1,5 px для автомобильного M3ED по-прежнему вносит поставщик глубины.
+ 
+-Проверено на CPU с сохранёнными окнами CT3 и стерео на шести фрагментах M3ED. При двух итерациях на окно среднее относительное изменение APE составило −5,16%. При восьми итерациях на Spot Hard APE выросла на 0,78%. Проверка полного потока с CUDA и Observer остаётся открытой.
++На шести исходных отрезках M3ED при двух итерациях на окно среднее относительное изменение APE для 0,5 составило −5,16%. На шести отложенных отрезках тех же записей получено −1,40% для 0,5 и −2,18% для 0,25 относительно штатной точности. На отложенном Spot Hard APE выросла с 18,83 до 20,92 мм при 0,25. Оценка перемещения систематически увеличивалась, поэтому режим остаётся опциональным. Проверка проведена на CPU с сохранёнными окнами CT3 и стерео. Полный поток с CUDA и Observer ещё не проверен.
+ 
+ ## Подготовка
+ 
+--- a/tools/native_joint/prepare_online.py
++++ b/tools/native_joint/prepare_online.py
+@@ -10,12 +10,15 @@
+             raise ValueError("Unknown native runtime at " + old)
+         source = source.replace(old, new)
+ 
+-    if early_stereo:
++    if early_stereo is not False:
++        if early_stereo is not True and early_stereo not in (0.25, 0.5):
++            raise ValueError("Expected early stereo precision 0.25 or 0.5")
++        value = "True" if early_stereo is True else repr(float(early_stereo))
+         # Use the project model even with a runtime prepared before this option.
+         edit("from revision_model import RevisionModel",
+              "from tools.native_joint.revision_model import RevisionModel")
+         edit("RevisionModel(slam,measurement_config,depth_geometry=geometry,",
+-             "RevisionModel(slam,measurement_config,depth_geometry=geometry,early_stereo=True,")
++             f"RevisionModel(slam,measurement_config,depth_geometry=geometry,early_stereo={value},")
+ 
+     if not late:
+         edit("rgbd_preflight = rgbd.validate_all(rgbd_rows)",
+--- a/tools/native_joint/revision_model.py
++++ b/tools/native_joint/revision_model.py
+@@ -21,11 +21,16 @@
+ 
+ 
+ class RevisionModel:
+-    early_stereo = False
++    early_stereo_ratio = None
+ 
+     def __init__(self, slam, config, *, depth_geometry, out=None, edge_relative=0.1,
+                  early_stereo=False):
+-        self.early_stereo = early_stereo
++        # True preserves the original half-precision API.
++        if early_stereo is not False:
++            ratio = 0.5 if early_stereo is True else float(early_stereo)
++            if ratio not in (0.25, 0.5):
++                raise ValueError("Expected early stereo precision 0.25 or 0.5")
++            self.early_stereo_ratio = ratio
+         c = dict(config)
+         self.nu = float(c.get("student_df", 4.0))
+         self.sigma = float(c.get("pixel_sigma_floor", 1.0))
+@@ -68,8 +73,8 @@
+             corrected_queries_fed_to_tracker=False,
+         )
+ 
+-        if early_stereo:
+-            self.summary.update(early_stereo_frames=3, early_stereo_precision_ratio=0.5)
++        if self.early_stereo_ratio is not None:
++            self.summary.update(early_stereo_frames=3, early_stereo_precision_ratio=self.early_stereo_ratio)
+ 
+     def select(self, ii, jj, kk, targets, weights):
+         o = self.buffer.canonical()
+@@ -134,11 +139,11 @@
+         pixel = (valid[0] > 0) & (self.raw > 0).all(-1)
+         depth = pixel & good & (self.precision > 0) & (self.ii != self.jj)
+         p = torch.where(depth, self.precision, torch.zeros_like(self.precision))
+-        if self.early_stereo:
++        if self.early_stereo_ratio is not None:
+             # Consecutive stereo measurements can share matching errors.
+             # Inflate only the sensor variance, before adding map uncertainty.
+             nearby = (self.jj - self.ii).abs() <= 3
+-            p = torch.where(nearby, 0.5 * p, p)
++            p = torch.where(nearby, self.early_stereo_ratio * p, p)
+         M = conditional_whitener_torch(
+             self.o.covariance_px2, self.gradient, p, self.extra
+         )
+@@ -174,10 +179,10 @@
+         )
+ 
+     def birth(self, ids, rho, prior, precision):
+-        if self.early_stereo:
++        if self.early_stereo_ratio is not None:
+             # The prior at birth is part of the same short stereo sequence.
+             # Cache the adjusted precision for the nonlinear objective too.
+-            precision = 0.5 * precision
++            precision = self.early_stereo_ratio * precision
+         self.birth_ids = ids
+         self.birth_prior = prior
+         self.birth_precision = precision
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -127,8 +127,10 @@
+     parser.add_argument("--torch-sampler", action="store_true")
+     parser.add_argument("--first-estimate", action="store_true")
+     parser.add_argument("--right", type=Path, help="Rectified cam1/data directory for live SGBM")
+-    parser.add_argument("--early-stereo", action="store_true",
+-                        help="Halve stereo precision at birth and up to three frames away in native BA")
++    parser.add_argument("--early-stereo", nargs="?", type=float, const=0.5,
++                        choices=(0.25, 0.5), default=False,
++                        help="Scale stereo precision at birth and up to three frames away "
++                             "(bare flag uses 0.5, omitted keeps full precision)")
+     parser.add_argument("--disparity-bias", choices=("observe", "apply"),
+                         help="Experimental residual stereo calibration for balanced-observer")
+     parser.add_argument("--stereo-prefetch", type=int, choices=(1, 2), default=1,
+--- a/tools/native_joint/test_revision_model.py
++++ b/tools/native_joint/test_revision_model.py
+@@ -207,9 +207,10 @@
+     assert np.isfinite(cost) and cost > m.energy(0.0, dx)
+ 
+ 
+-def test_early_stereo_birth_prior_agrees_with_acceptance_without_mutation():
++@pytest.mark.parametrize("ratio", [0.5, 0.25])
++def test_early_stereo_birth_prior_agrees_with_acceptance_without_mutation(ratio):
+     m, *_ = fixture()
+-    m.early_stereo = True
++    m.early_stereo_ratio = ratio
+     p = torch.tensor([100.0], dtype=D)
+     prior = torch.tensor([0.3], dtype=D)
+     rho = torch.tensor([0.2], dtype=D)
+@@ -218,15 +219,16 @@
+     original = m.energy(0.0, dx)
+     for _ in range(2):
+         w = m.birth(torch.tensor([0]), rho, prior, p)
+-        assert w.item() == pytest.approx(50 * 5 / (4 + 0.5))
+-        expected = 2.5 * np.log1p(0.5 / 4)
++        assert w.item() == pytest.approx(100 * ratio * 5 / (4 + ratio))
++        expected = 2.5 * np.log1p(ratio / 4)
+         assert m.energy(0.0, dx) - original == pytest.approx(expected)
+     assert p.item() == 100.0
+ 
+ 
+-def test_early_stereo_preserves_pixel_information_and_missing_depth():
++@pytest.mark.parametrize("ratio", [0.5, 0.25])
++def test_early_stereo_preserves_pixel_information_and_missing_depth(ratio):
+     m, T, P, *_ = fixture()
+-    m.early_stereo = True
++    m.early_stereo_ratio = ratio
+     m._measurements = lambda: None
+     m.map_unknown_fraction = 0.0
+     m.buffer = SimpleNamespace(summary={})
+@@ -245,6 +247,6 @@
+                torch.ones(1, 5, dtype=D))
+         torch.testing.assert_close(m.M[:, :2, :2], m.o.covariance_px2)
+         np.testing.assert_allclose(m.M[:, 2, 2].numpy(),
+-                                   [1/np.sqrt(.03), 1/np.sqrt(.03), 1/np.sqrt(.02), 0, 0])
++                                   [1/np.sqrt(.01/ratio + .01)] * 2 + [1/np.sqrt(.02), 0, 0])
+         assert m.depth_support.tolist() == [True, True, True, False, False]
+     assert m.precision.tolist() == [100., 100., 100., 0., 100.]
+--- a/tools/native_joint/test_run_online.py
++++ b/tools/native_joint/test_run_online.py
+@@ -79,3 +79,32 @@
+     assert "from tools.native_joint.revision_model import RevisionModel" in alternate
+     assert alternate.count("early_stereo=True") == 1
+     assert previous == path.read_bytes()
++    render(fast/"late_entry.py", target, early_stereo=0.25)
++    assert (target/"late-entry.py").read_text().count("early_stereo=0.25") == 1
++    assert previous == path.read_bytes()
++
++
++@pytest.mark.parametrize("flags,expected", [
++    ([], False), (["--early-stereo"], 0.5), (["--early-stereo", "0.25"], 0.25),
++    (["--early-stereo=0.5"], 0.5),
++])
++def test_early_stereo_cli(tmp_path, monkeypatch, flags, expected):
++    import torch
++    from types import SimpleNamespace
++    from . import run_online
++
++    config = tmp_path / "config.json"
++    config.write_text("{}")
++    monkeypatch.setattr("sys.argv", [
++        "run_online", "--entry", "entry.py", "--out", str(tmp_path / "out"),
++        "--gyro-config", str(config), "--measurement-config", str(config),
++        *flags, "--", "--input", "images",
++    ])
++    monkeypatch.setattr(torch.cuda, "get_device_properties",
++                        lambda device: SimpleNamespace(total_memory=2**34))
++    monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", lambda *a, **k: None)
++    calls = []
++    monkeypatch.setattr(run_online, "run",
++                        lambda entry, args, settings, **kw: calls.append((args[:2], kw)))
++    run_online.main()
++    assert calls == [(["--input", "images"], dict(early_stereo=expected))]
