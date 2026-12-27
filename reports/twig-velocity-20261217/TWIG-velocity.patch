@@ -1,0 +1,1226 @@
+diff --git a/tools/native_joint/joint_packet.py b/tools/native_joint/joint_packet.py
+--- a/tools/native_joint/joint_packet.py
++++ b/tools/native_joint/joint_packet.py
+@@ -102,7 +102,7 @@
+     return float(np.interp(.5*w.sum(), np.cumsum(w)-.5*w, values[order]))
+ 
+ 
+-def _solve(packet, gyro, rows, K, T, gain, start, noise, weights=None):
++def _solve(packet, gyro, rows, K, T, gain, start, noise, weights=None, *, normal_out=None):
+     """Robust linearized MAP in [dtheta1, dtheta2, residual body bias, dgain]."""
+     r, J, A, edge = _vision(packet, rows, K, T, gain)
+     n = len(rows)
+@@ -157,15 +157,19 @@
+         if weights is not None:
+             w *= weights
+         ht = h.T * np.repeat(w, 2)
+-        x = np.linalg.solve(prior + np.einsum('ik,kj->ij', ht, h),
+-                            rhs - np.einsum('ik,k->i', ht, r.ravel()))
++        normal = prior + np.einsum('ik,kj->ij', ht, h)
++        x = np.linalg.solve(normal, rhs - np.einsum('ik,k->i', ht, r.ravel()))
++    if normal_out is not None:
++        normal_out[:] = normal
+     return x
+ 
+ 
+ class JointStepper:
+     """Carry the scale prior and left rotation between consecutive triplets."""
+ 
+-    def __init__(self, K, T, noise, first):
++    def __init__(self, K, T, noise, first, *, keep_covariance=False):
++        self.normal = np.empty((10, 10)) if keep_covariance else None
++        self.covariance = None
+         self.K, self.T, self.noise = K, T, noise
+         self.scores = np.zeros(2)
+         self.start = np.zeros(3)
+@@ -182,6 +186,7 @@
+         scores, start = self.scores, self.start
+         offset, distance = self.offset, self.distance
+         out = packet[1:].copy()
++        self.covariance = None
+         use_bridge = False
+         count, gain = 0, 1.
+         x = np.zeros(10)
+@@ -201,11 +206,14 @@
+                     gain = _weighted_median(ratios[keep], weights)
+                 else:
+                     gain = float(np.median(ratios[keep]))
+-                dx = _solve(packet, gyro, selected, K, T, gain, start, noise, weights)
++                dx = _solve(packet, gyro, selected, K, T, gain, start, noise, weights,
++                            normal_out=self.normal)
+                 if (.3 < gain+dx[9] < 3 and np.linalg.norm(dx[:6]) <= .03
+                         and np.isfinite(dx).all()):
+                     x = dx
+                     gain += x[9]
++                    if self.normal is not None:
++                        self.covariance = np.linalg.inv(self.normal)
+         d = np.vstack([start, x[:3], x[3:6]])
+         step = np.diff(packet[:, 1:4], axis=0)
+         if noise.anchor_distance and count >= noise.min_tracks:
+diff --git a/tools/native_joint/streaming.py b/tools/native_joint/streaming.py
+--- a/tools/native_joint/streaming.py
++++ b/tools/native_joint/streaming.py
+@@ -215,6 +215,9 @@
+     turn_gain: bool = False
+     ray_power: float = 0.
+     confirm_turn: bool = False
++    velocity_window: bool = False
++    tilt_observer: bool = False
++    scale_continuity: bool = False
+ 
+ 
+ class PoseStream:
+@@ -242,6 +245,17 @@
+         if tuning.gyro_tilt:
+             from .gyro_tilt import GyroTilt
+             self.gyro_tilt = GyroTilt(speed_mps=tuning.tilt_speed_mps)
++        self.window = None
++        self.scale_continuity = tuning.scale_continuity
++        if self.scale_continuity and not tuning.velocity_window:
++            raise ValueError("Scale continuity requires velocity window")
++        if tuning.tilt_observer and not tuning.velocity_window:
++            raise ValueError("Tilt observer requires velocity window")
++        if tuning.velocity_window:
++            if self.gyro_tilt is None:
++                raise ValueError("Velocity window requires gyro tilt")
++            from .velocity_window import VelocityWindow
++            self.window = VelocityWindow(stamps, force, observer=tuning.tilt_observer)
+         self.joint = None
+         self.closed = False
+ 
+@@ -249,6 +263,11 @@
+         if self.gyro_tilt is not None:
+             row = self.gyro_tilt.advance(row, gyro, covered, self.tilt.impulse)
+         return self.tilt.advance(row)
++
++    def _window_row(self, row, gyro, valid, gain=1., *, evidence=None, flush=False):
++        post = self.gyro_tilt.advance(row, gyro, valid, self.window.impulse)
++        return self.window.advance(post, gyro, valid, gain, self.joint.covariance,
++                                   evidence=evidence, flush=flush)
+ 
+     def push(self, native, projected, image, observe):
+         if self.closed:
+@@ -258,7 +277,12 @@
+         if self.joint is None:
+             if self.turn_check is not None:
+                 self.turn_check.packet(native, self.course.raw, None)
+-            self.joint = JointStepper(self.K, self.T, self.noise, pose)
++            self.joint = JointStepper(self.K, self.T, self.noise, pose,
++                                      keep_covariance=self.window is not None)
++            if self.window is not None:
++                if self.scale_continuity:
++                    self.scale_origin = native[1:4].copy(), pose[1:4].copy()
++                return self._window_row(pose, self.queue[0][1], covered)
+             return [self._publish(pose, self.queue[0][1], covered)]
+         if len(self.queue) < 3:
+             return []
+@@ -266,8 +290,21 @@
+         points = observe() if all(covered) else None
+         if self.turn_check is not None:
+             self.turn_check.packet(native, self.course.raw, points)
+-        rows, _ = self.joint.step(np.array(poses), Rotation.from_quat(gyros), points)
++        rows, stats = self.joint.step(np.array(poses), Rotation.from_quat(gyros), points)
+         del self.queue[:2]
++        if self.window is not None:
++            evidence = None
++            if self.scale_continuity:
++                from .velocity_window import ScaleEvidence
++                graph, corrected = self.scale_origin
++                evidence = ScaleEvidence.measure(
++                    stats[1], np.linalg.norm(native[1:4] - graph),
++                    np.linalg.norm(rows[-1, 1:4] - corrected), self.joint.covariance)
++                self.scale_origin = native[1:4].copy(), rows[-1, 1:4].copy()
++            result = []
++            for row, g, ok in zip(rows, gyros[1:], covered[1:]):
++                result.extend(self._window_row(row, g, ok, stats[1], evidence=evidence))
++            return result
+         return [self._publish(row, g, ok) for row, g, ok in zip(rows, gyros[1:], covered[1:])]
+ 
+     def flush(self):
+@@ -279,4 +316,6 @@
+             return []
+         last = self.queue[1][0].copy()
+         last[1:4] += self.joint.position-self.queue[0][0][1:4]
++        if self.window is not None:
++            return self._window_row(last, self.queue[1][1], self.queue[1][2], flush=True)
+         return [self._publish(last, self.queue[1][1], self.queue[1][2])]
+diff --git a/tools/native_joint/run_online.py b/tools/native_joint/run_online.py
+--- a/tools/native_joint/run_online.py
++++ b/tools/native_joint/run_online.py
+@@ -67,9 +67,18 @@
+ PROFILES["balanced-tilt"] = PROFILES["balanced"].copy()
+ PROFILES["balanced-turn"] = PROFILES["balanced"].copy()
+ PROFILES["balanced-turn-check"] = PROFILES["balanced"].copy()
++PROFILES["balanced-velocity"] = PROFILES["balanced"].copy()
++PROFILES["balanced-observer"] = PROFILES["balanced"].copy()
++PROFILES["balanced-continuity"] = PROFILES["balanced"].copy()
+ 
+ 
+ def stream_tuning(profile):
++    if profile == "balanced-continuity":
++        return dict(stream_tuning("balanced-observer"), scale_continuity=True)
++    if profile == "balanced-observer":
++        return dict(stream_tuning("balanced-velocity"), tilt_observer=True)
++    if profile == "balanced-velocity":
++        return dict(stream_tuning("balanced-turn-check"), velocity_window=True)
+     if profile == "balanced-turn-check":
+         return dict(stream_tuning("balanced-turn"), confirm_turn=True)
+     if profile == "balanced-turn":
+@@ -98,7 +107,7 @@
+         if overrides.get("anchor_lag"):
+             raise ValueError("Choose either first-estimate or a lagged anchor")
+         settings["anchor_lag"] = 0
+-    if profile in ("balanced-horizon", "balanced-tilt", "balanced-turn", "balanced-turn-check") and not settings["anchor_lag"]:
++    if stream_tuning(profile).get("propagate_scale") and not settings["anchor_lag"]:
+         raise ValueError("The horizon profile requires a lagged anchor")
+     return settings
+ 
+diff --git a/tools/native_joint/ONLINE.md b/tools/native_joint/ONLINE.md
+--- a/tools/native_joint/ONLINE.md
++++ b/tools/native_joint/ONLINE.md
+@@ -1,4 +1,6 @@
+ # Потоковая оценка позы по стереопаре и IMU
++
++[Схема TWIG-VIO и зафиксированный профиль balanced-observer · 17.12.2026](OBSERVER.md)
+ 
+ [Единый профиль balanced](../../docs/research/2026-12-13-balanced.md) · [Сравнение с fast](../../docs/research/reports/balanced-20261213.pdf) · [Исходные замеры](../../docs/research/2026-12-13-online.md)
+ 
+@@ -98,6 +100,10 @@
+ 
+ Для работы с физическими камерами потребуется заменить источник кадров и журнал IMU на синхронизированные буферы, добавить восстановление после потери синхронизации и проверить длительную работу. В текущем адаптере размеры части структур LEAP задаются по длине подготовленной последовательности.
+ 
++## Вертикаль и скорость
++
++[Описание и результаты balanced-velocity, balanced-observer и balanced-continuity](VELOCITY.md). Все три профиля включаются явно и наследуют balanced-turn-check.
++
+ ## Экспериментальный профиль balanced-turn-check
+ 
+-Профиль наследует `balanced-turn` и перед применением поправки курса сверяет её с поворотами PnP на уже доступных парах KLT. Используется история завершённых пакетов. Если данных мало или подтверждения нет, поправка равна нулю. При согласии применяется среднее двух оценок. Калибровка и расчёт смещения нуля сохраняются. Оба визуальных решения могут ошибиться одинаково. Дополнительная нагрузка приходится на CPU. Прямой замер полной скорости на GPU для этой версии ещё нужен.
++Профиль наследует `balanced-turn` и перед применением поправки курса сверяет её с поворотами PnP на уже доступных парах KLT. Используется история завершённых пакетов. Если данных мало или подтверждения нет, поправка равна нулю. При согласии применяется среднее двух оценок. Калибровка и расчёт смещения нуля сохраняются. Оба визуальных решения могут ошибиться одинаково. Дополнительная нагрузка приходится на CPU. Измерения полного конвейера на RTX 5060 Ti для четырёх вариантов приведены в отчёте за 17–18 декабря.
+diff --git a/tools/native_joint/gravity_window.py b/tools/native_joint/gravity_window.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/gravity_window.py
+@@ -0,0 +1,205 @@
++"""Gravity observations that use only measurements up to the current exposure."""
++
++from collections import deque
++from dataclasses import dataclass
++
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++
++def _unit(a):
++    return a / max(np.linalg.norm(a), 1.e-10)
++
++
++def cap(a, limit):
++    return a * min(1., limit / max(np.linalg.norm(a), 1.e-10))
++
++
++class ForceIntegral:
++    """Hold world force between samples. Integrate force and its time integral."""
++
++    def __init__(self, times, force):
++        self.times = times
++        self.force = force
++        self.last = None
++        self.previous = None
++        self.impulse = np.zeros(3)
++        self.second = np.zeros(3)
++
++    def advance(self, t, rotation):
++        times = self.times
++        end = times.searchsorted(t, side="right")
++        if self.previous is None:
++            if end:
++                self.last = rotation.apply(self.force[end - 1])
++                dt = t - times[end - 1]
++                self.impulse = self.last * dt
++                self.second = self.impulse * (.5 * dt)
++        else:
++            t0, r0 = self.previous
++            if t <= t0:
++                raise ValueError("Non-increasing gravity clock")
++            first = times.searchsorted(t0, side="right")
++            if first and t - times[end - 1] > .05:
++                raise ValueError("Stale accelerometer sample")
++            if np.any(np.diff(times[max(first - 1, 0):end]) > .05):
++                raise ValueError("Gap in accelerometer stream")
++            self.second += self.impulse * (t - t0)
++            if self.last is not None:
++                dt = (times[first] if first < end else t) - t0
++                self.impulse += self.last * dt
++                self.second += self.last * dt * (t - t0 - .5 * dt)
++            if first < end:
++                s = times[first:end]
++                w = (s - t0) / (t - t0)
++                relative = (r0.inv() * rotation).as_rotvec()
++                q = r0 * Rotation.from_rotvec(w[:, None] * relative)
++                world = q.apply(self.force[first:end])
++                dt = np.diff(np.append(s, t))
++                self.impulse += np.einsum("i,ij->j", dt, world)
++                self.second += np.einsum("i,ij->j", dt * (t - s - .5 * dt), world)
++                self.last = world[-1]
++        self.previous = (t, rotation)
++
++
++@dataclass
++class _Snapshot:
++    time: float
++    distance: float
++    # Row 0 uses the post-graph frame, row 1 the integrated gyro frame.
++    position: np.ndarray
++    impulse: np.ndarray
++    second: np.ndarray
++    valid: bool
++
++
++class _Chord:
++    """Subtract visual velocity from the mean integrated force on a chord."""
++
++    def __init__(self, span):
++        self.span = span
++        self.history = deque()
++
++    def update(self, x):
++        while len(self.history) > 1 and self.history[0].time < x.time - self.span:
++            self.history.popleft()
++        b = self.history[0] if self.history else x
++        self.history.append(x)
++        dt = max(.001, x.time - b.time)
++        u = (x.second - b.second - x.position + b.position) / dt
++        return x.time, b.time, u, b.valid, x.distance
++
++
++class _Gravity:
++    def __init__(self, span):
++        self.span = span
++        self.history = deque()
++
++    def update(self, obs, frame):
++        t, b, u, _, distance = obs
++        self.history.append(obs)
++        while self.history[0][0] < t - self.span:
++            self.history.popleft()
++        old, left, past, usable, start = self.history[0]
++        dt = max(.001, t - old)
++        dv = (u - past) / max(.001, .5 * (dt + b - left))
++        mag = np.linalg.norm(dv, axis=1)
++        valid = usable and dt >= self.span - .3 and np.all((6 < mag) & (mag < 14))
++        speed = (distance - start) / dt
++        return _unit(dv[0]), _unit(frame.inv().apply(dv[1])), valid, speed
++
++
++class _Trend:
++    """A local linear fit with a small slope penalty during warm-up."""
++
++    def __init__(self):
++        self.points = deque()
++        self.moments = np.zeros(9)
++        self.t0 = None
++
++    def update(self, t, up, valid):
++        if self.t0 is None:
++            self.t0 = t
++        u = t - self.t0
++        while self.points and self.points[0][0] < t - 40.:
++            self.moments -= self.points.popleft()[1]
++        if valid:
++            row = np.array([1., u, u*u, *up, *(u*up)])
++            self.points.append((t, row))
++            self.moments += row
++        n = max(self.moments[0], 1.)
++        m = self.moments[1] / n
++        var = max(.01, self.moments[2] / n - m*m)
++        level = self.moments[3:6] / n
++        slope = (self.moments[6:] / n - level*m) / (var + .25)
++        return _unit(level + slope * (u - m))
++
++
++class GravityWindow:
++    """Transport a velocity-compensated gravity observation to the latest frame.
++
++    At low speed use an initial reference. At high speed suppress its slow
++    trend and use the gyro to compensate for the delay of the long average.
++    """
++
++    def __init__(self, times, force, *, observer=False):
++        self.observer = None
++        if observer:
++            from .tilt_observer import TiltObserver
++            self.observer = TiltObserver()
++        self.acc = ForceIntegral(times, force)
++        self.short = _Chord(.8)
++        self.long = _Chord(1.5)
++        self.windows = [_Gravity(span) for span in (2., 5., 8.)]
++        self.trend = _Trend()
++        self.reference = np.zeros(3)
++        self.previous = None
++        self.delta = np.zeros(3)
++
++    def advance(self, pose, gyro, valid=True):
++        t, p = pose[0], pose[1:4]
++        q = Rotation.from_quat(pose[4:])
++        self.acc.advance(t, q)
++        force = self.acc.impulse
++        frame = Rotation.from_quat(gyro) * q.inv()
++        first = self.previous is None
++        if first:
++            self.t0 = t
++            self.position = p.copy()
++            state = _Snapshot(t, 0., np.array([p, np.zeros(3)]),
++                              np.array([force.copy(), np.zeros(3)]), np.zeros((2, 3)), False)
++        else:
++            prev, old_frame = self.previous
++            dt = t - prev.time
++            step = p - prev.position[0]
++            mid = old_frame * Rotation.from_rotvec(.5 * (old_frame.inv() * frame).as_rotvec())
++            dg = mid.apply(force - prev.impulse[0])
++            dp = .5 * (old_frame.apply(step) + frame.apply(step))
++            I = np.array([force.copy(), prev.impulse[1] + dg])
++            J = prev.second + .5 * dt * (I + prev.impulse)
++            state = _Snapshot(t, prev.distance + np.linalg.norm(step),
++                              np.array([p, prev.position[1] + dp]), I, J, t >= self.acc.times[0])
++        short, long = self.short.update(state), self.long.update(state)
++        g, _, ready, speed = self.windows[0].update(short, frame)
++        u, transported, ok, avg_speed = self.windows[1].update(long, frame)
++        a, b, phase, _ = self.windows[2].update(long, frame)
++        ref = self.trend.update(t, g, ready)
++        change = np.zeros(3)
++        if ok:
++            blended = _unit(.75 * u + .25 * transported)
++            self.reference += np.exp(-(t - self.t0) / 5.) * blended
++            slow = cap(np.cross(blended, _unit(self.reference)), .05)
++            change += slow / (1. + (avg_speed / 3.)**4)
++        if self.observer is not None:
++            change = self.observer.advance(state, q, frame, valid, self.acc, avg_speed, change)
++        if ready:
++            fast = np.cross(g, ref)
++            if phase:
++                fast += np.cross(b, a)
++            ratio = (speed / 3.)**4
++            change += cap(fast, .05) * ratio / (1. + ratio)
++        if not first:
++            self.position += Rotation.from_rotvec(.5 * (self.delta + change)).apply(step)
++        self.previous = state, frame
++        self.delta = change
++        return np.r_[t, self.position, (Rotation.from_rotvec(change) * q).as_quat()]
+diff --git a/tools/native_joint/velocity_window.py b/tools/native_joint/velocity_window.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/velocity_window.py
+@@ -0,0 +1,258 @@
++"""A causal three-second window for metric steps, angular corrections and velocity.
++
++One node represents two frames. Its variables are a left rotation increment in
++world coordinates, a fractional correction to the packet distance and an additive
++world velocity error. The common variables are apparent gravity and two body
++biases. Bias estimates are local nuisance variables, never exported as calibration.
++"""
++from collections import deque
++from dataclasses import dataclass
++from typing import Optional
++
++import numpy as np
++from scipy.linalg import cholesky_banded, cho_solve_banded
++from scipy.spatial.transform import Rotation
++
++from .gravity_window import ForceIntegral, GravityWindow, cap
++
++
++def _skew(v):
++    x, y, z = v
++    return np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
++
++
++def _mul(a, b):
++    return np.einsum("ij,jk->ik", a, b)
++
++
++def _mv(a, b):
++    return np.einsum("ij,j->i", a, b)
++
++
++def _prior(covariance, gain):
++    """Project the 10D posterior onto mean rotation and relative length.
++
++    The gain uncertainty is an empirical proxy. Bound the effective length SD
++    to [0.0075, 0.12] and preserve its correlations with the rotation.
++    """
++    if covariance is None:
++        return np.diag([.003**2 + .002**2] * 3 + [.12**2])
++    proj = np.zeros((4, 10))
++    proj[:3, :3] = np.eye(3) * .5
++    proj[:3, 3:6] = np.eye(3) * .25
++    proj[3, 9] = 1.
++    C = _mul(_mul(proj, covariance), proj.T)
++    sigma = np.sqrt(max(1.e-15, C[3, 3]))
++    sd = .03 * np.clip(sigma / max(.3, gain) / .012, .5, 2.)**2
++    factors = np.array([2., 2., 2., sd / sigma])
++    C *= np.outer(factors, factors)
++    C[:3, :3] += np.eye(3) * .003**2
++    return C
++
++
++@dataclass(frozen=True)
++class ScaleEvidence:
++    """Two log scale estimates for one completed packet, before tilt updates."""
++
++    gain_log: float
++    reference: float
++
++    @classmethod
++    def measure(cls, gain, graph_length, corrected_length, covariance):
++        if (covariance is None or graph_length <= .05 or gain <= 0.
++                or not np.isfinite([gain, graph_length, corrected_length, covariance[9, 9]]).all()
++                or covariance[9, 9] < 0.):
++            return None
++        x = float(np.clip(np.log(gain), -.25, .25))
++        ratio = max(1.e-5, corrected_length) / graph_length
++        y = float(np.clip(np.log(ratio), -.25, .25))
++        return cls(x, .5 * (x + y))
++
++    def constrain(self, previous, normal, rhs):
++        """Add (s_next - s_prev + change in reference)^2 / variance."""
++        weight = 1. / (.015**2 + (self.gain_log - previous.gain_log)**2)
++        change = self.reference - previous.reference
++        normal[3, 3] += weight
++        normal[10, 10] += weight
++        normal[3, 10] -= weight
++        normal[10, 3] -= weight
++        rhs[3] += weight * change
++        rhs[10] -= weight * change
++
++
++@dataclass
++class _Node:
++    time: float
++    rotation: Rotation
++    gyro: Rotation
++    velocity: np.ndarray
++    force_mean: np.ndarray
++    normal: np.ndarray
++    scale: Optional[ScaleEvidence] = None
++
++
++def _node(t, q, gyro, velocity, force_mean, covariance, gain):
++    # dv + [v]x dtheta - v * s = 0, up to visual translation error.
++    L = np.column_stack((_skew(velocity), -velocity, np.eye(3)))
++    H = _mul(L.T, L) / (.02**2 + .002**2 * np.dot(velocity, velocity))
++    H[:4, :4] += np.linalg.inv(_prior(covariance, gain))
++    return _Node(t, q, gyro, velocity, force_mean, H)
++
++
++def _pair(left, right):
++    dt = right.time - left.time
++    a, b = left.rotation, right.rotation
++    mid = (a * Rotation.from_rotvec(.5 * (a.inv() * b).as_rotvec())).as_matrix()
++    rate = (a * left.gyro.inv() * right.gyro * b.inv()).as_rotvec()
++    change = right.force_mean - left.force_mean
++    # [x_left, x_right, up, accel_bias, gyro_bias]
++    J = np.zeros((6, 23))
++    J[:3, :3] = -np.eye(3)
++    J[:3, 7:10] = np.eye(3)
++    J[:3, 20:] = mid * dt
++    J[3:, :3] = J[3:, 7:10] = .5 * _skew(change)
++    J[3:, 4:7] = -np.eye(3)
++    J[3:, 11:14] = np.eye(3)
++    J[3:, 14:17] = np.eye(3) * dt
++    J[3:, 17:20] = mid * dt
++    target = np.concatenate((rate, change - (right.velocity - left.velocity)))
++    W = J.T.copy()
++    W[:, :3] /= .0015**2
++    W[:, 3:] /= .12**2 * dt
++    normal, rhs = _mul(W, J), _mv(W, target)
++    if left.scale is not None and right.scale is not None:
++        right.scale.constrain(left.scale, normal, rhs)
++    return normal, rhs
++
++
++# Lower band of a block tridiagonal matrix with seven unknowns per node.
++_ROW, _COL = np.tril_indices(7)
++_LROW, _LCOL = np.indices((7, 7)).reshape(2, -1)
++_SHARED = np.diag(np.repeat([1.e-6, .15**-2, .003**-2], 3))
++
++
++def _solve(nodes, pairs):
++    """Eliminate the local states before solving the shared 9 x 9 system."""
++    n = len(nodes)
++    A = np.stack([h for h, _ in pairs])
++    b = np.stack([r for _, r in pairs])
++    diag = np.stack([node.normal for node in nodes])
++    diag[:-1] += A[:, :7, :7]
++    diag[1:] += A[:, 7:14, 7:14]
++    lower = A[:, 7:14, :7]
++    U = np.zeros((n, 7, 10))
++    U[:-1, :, :9] += A[:, :7, 14:]
++    U[1:, :, :9] += A[:, 7:14, 14:]
++    U[:-1, :, 9] += b[:, :7]
++    U[1:, :, 9] += b[:, 7:14]
++    U = U.reshape(7*n, 10)
++    shared = A[:, 14:, 14:].sum(0) + _SHARED
++    rhs = b[:, 14:].sum(0)
++    band = np.zeros((14, 7*n))
++    col = 7 * np.arange(n)
++    band[(_ROW-_COL)[:, None], _COL[:, None]+col] = diag[:, _ROW, _COL].T
++    band[(7+_LROW-_LCOL)[:, None], _LCOL[:, None]+col[:-1]] = lower[:, _LROW, _LCOL].T
++    chol = cholesky_banded(band, lower=True)
++    X = cho_solve_banded((chol, True), U)
++    reduced = _mul(U[:, :9].T, X)
++    bias = np.linalg.solve(shared - reduced[:, :9], rhs - reduced[:, 9])
++    return (X[:, 9] - _mv(X[:, :9], bias)).reshape(n, 7)
++
++
++@dataclass
++class _Step:
++    displacement: np.ndarray
++    total: float
++    count: int = 1
++
++    def revise(self, sample):
++        old = np.clip(self.total / self.count, -.1, .1)
++        self.total += sample
++        self.count += 1
++        new = np.clip(self.total / self.count, -.1, .1)
++        return (new - old) * self.displacement
++
++
++class VelocityWindow:
++    """Emit immutable endpoint poses while revising four recent displacements."""
++
++    def __init__(self, stamps, force, *, observer=False):
++        self.gravity = GravityWindow(stamps, force, observer=observer)
++        self.acc = ForceIntegral(stamps, force)
++        self.nodes = deque()
++        self.pairs = deque()
++        self.recent = deque(maxlen=4)
++        self.previous = None
++        self.rotation = np.zeros(3)
++        self.pending = []
++
++    @property
++    def impulse(self):
++        return self.gravity.acc.impulse
++
++    def _anchor(self, row):
++        self.previous = row.copy()
++        self.second = self.acc.second.copy()
++
++    def _estimate(self, row, gain, covariance, evidence):
++        dt = row[0] - self.previous[0]
++        middle, gyro, valid = self.pending[0]
++        if not valid or self.previous[0] < self.acc.times[0] or dt >= 1.:
++            self.nodes.clear()
++            self.pairs.clear()
++            self.recent.clear()
++            return np.zeros((1, 7))
++        node = _node(self.previous[0] + .5 * dt, Rotation.from_quat(middle[4:]),
++                     Rotation.from_quat(gyro), (row[1:4] - self.previous[1:4]) / dt,
++                     (self.acc.second - self.second) / dt, covariance, gain)
++        node.scale = evidence
++        if self.nodes:
++            self.pairs.append(_pair(self.nodes[-1], node))
++        self.nodes.append(node)
++        while self.nodes[0].time < node.time - 3.:
++            self.nodes.popleft()
++            self.pairs.popleft()
++        if len(self.nodes) < 3:
++            return np.zeros((len(self.nodes), 7))
++        return _solve(self.nodes, self.pairs)
++
++    def advance(self, pose, gyro, valid, gain=1., covariance=None, *, evidence=None, flush=False):
++        row = self.gravity.advance(pose, gyro, valid)
++        self.acc.advance(row[0], Rotation.from_quat(row[4:]))
++        if self.previous is None:
++            self._anchor(row)
++            self.position = row[1:4].copy()
++            return [row]
++        self.pending.append((row, gyro, valid))
++        if flush:
++            result = row.copy()
++            rot = Rotation.from_rotvec(self.rotation)
++            result[1:4] = self.position + rot.apply(row[1:4] - self.previous[1:4])
++            result[4:] = (rot * Rotation.from_quat(row[4:])).as_quat()
++            self.pending.clear()
++            return [result]
++        if len(self.pending) < 2:
++            return []
++        path = self._estimate(row, gain, covariance, evidence)
++        angle = cap(path[-1, :3], .02)
++        scale = path[-1, 3]
++        # A previous packet can affect this endpoint, never a previously returned array.
++        for item, new in zip(reversed(self.recent), path[-2::-1]):
++            self.position += item.revise(new[3])
++        middle = self.pending[0][0]
++        q = Rotation.from_rotvec(angle)
++        half = Rotation.from_rotvec(.5 * (self.rotation + angle))
++        step1 = half.apply(middle[1:4] - self.previous[1:4])
++        step2 = q.apply(row[1:4] - middle[1:4])
++        self.recent.append(_Step(step1 + step2, scale))
++        self._anchor(row)
++        self.rotation = angle
++        out = []
++        for source, step in ((middle, step1), (row, step2)):
++            self.position += (1. + np.clip(scale, -.1, .1)) * step
++            result = source.copy()
++            result[1:4] = self.position
++            result[4:] = (q * Rotation.from_quat(source[4:])).as_quat()
++            out.append(result)
++        self.pending.clear()
++        return out
+diff --git a/tools/native_joint/tilt_observer.py b/tools/native_joint/tilt_observer.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/tilt_observer.py
+@@ -0,0 +1,139 @@
++"""Experimental error-state observer for the low-frequency gravity correction.
++
++The filter state is [tilt in world axes, residual body gyro bias, residual
++body accelerometer bias]. Only the tilt perpendicular to gravity is applied.
++Bias estimates never replace the independent heading calibration.
++"""
++from collections import deque
++
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++from .gravity_window import _Chord, _Gravity, _unit, cap
++
++
++def _mul(a, b):
++    return np.einsum("ij,jk->ik", a, b)
++
++
++def _mv(a, b):
++    return np.einsum("ij,j->i", a, b)
++
++
++def _skew(v):
++    x, y, z = v
++    return np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
++
++
++class TiltObserver:
++    """Transport a 6.5 s force average using the gyro, with 0.5 s chords."""
++
++    span = 6.5
++    chord = .5
++
++    def __init__(self):
++        self.velocity = _Chord(self.chord)
++        self.gravity = _Gravity(self.span)
++        self.reference = np.zeros(3)
++        self.previous = None
++        self.integral = np.zeros((3, 3))
++        self.second = np.zeros((3, 3))
++        self.short = deque()
++        self.long = deque()
++        self.x = np.zeros(9)
++        self.P = np.diag(np.repeat([.01**2, .002**2, .005**2], 3))
++        self.vibration = deque()
++        self.change_sum = 0.
++        self.weight = 0.
++
++    def _mean_rotation(self, t, dt, gyro, frame):
++        # Use the same averaging kernel as the gravity measurement for a
++        # constant bias. A body offset rotates as the robot turns.
++        now = gyro.as_matrix()
++        if self.previous is not None:
++            inc = .5 * dt * (now + self.previous[3])
++            self.second += dt * (self.integral + .5 * inc)
++            self.integral += inc
++        while len(self.short) > 1 and self.short[0][0] < t - self.chord:
++            self.short.popleft()
++        if self.short:
++            left, value = self.short[0]
++            m = (self.second - value) / max(.001, t - left)
++        else:
++            left, m = t, np.zeros((3, 3))
++        self.short.append((t, self.second.copy()))
++        self.long.append((t, left, m))
++        while self.long[0][0] < t - self.span:
++            self.long.popleft()
++        old, past, u = self.long[0]
++        duration = .5 * ((t - old) + (left - past))
++        return _mul(frame.as_matrix().T, m - u) / max(.001, duration)
++
++    def _noise(self, t, acc):
++        # Use only samples whose timestamps have already passed.
++        times = acc.times
++        start = 0 if self.previous is None else times.searchsorted(self.previous[0], "right")
++        end = times.searchsorted(t, "right")
++        if end > start:
++            changes = np.diff(acc.force[max(0, start-1):end], axis=0)
++            amount = np.minimum(5., np.linalg.norm(changes, axis=1))
++            for stamp, value in zip(times[max(1, start):end], amount):
++                self.vibration.append((stamp, value))
++                self.change_sum += value
++        while self.vibration and self.vibration[0][0] <= t - 3.:
++            self.change_sum -= self.vibration.popleft()[1]
++        return self.change_sum / max(1, end - times.searchsorted(t - 3., "right"))
++
++    def _predict(self, q, frame, dt, projection):
++        _, old_q, old_frame, _, _ = self.previous
++        mid = old_q * Rotation.from_rotvec(.5 * (old_q.inv() * q).as_rotvec())
++        innovation = (old_frame.inv() * frame).as_rotvec()
++        F = np.eye(9)
++        F[:3, :3] *= np.exp(-dt / 180.)
++        F[:3, 3:6] = -dt * _mul(projection, mid.as_matrix())
++        self.x = _mv(F, self.x)
++        self.x[:3] += _mv(projection, innovation)
++        random_walk = np.repeat([.014**2, .00002**2, .001**2], 3)
++        self.P = _mul(_mul(F, self.P), F.T) + np.diag(random_walk * dt)
++
++    def _correct(self, dt, projection, mean, ref, up):
++        delay = .5 * (self.span + self.chord)
++        H = np.column_stack((projection, delay * _mul(projection, mean),
++                             -_mul(_skew(ref), mean) / 9.81))
++        innovation = np.cross(up, ref) - _mv(H, self.x)
++        # Consecutive measurements overlap heavily. Increase their covariance
++        # and attenuate large innovations to avoid locking onto one bad turn.
++        variance = .004**2 * max(1., self.span / dt)
++        variance *= max(1., np.linalg.norm(innovation) / .012)
++        cross = _mul(self.P, H.T)
++        S = _mul(H, cross) + np.eye(3) * variance
++        K = np.linalg.solve(S, cross.T).T
++        self.x += _mv(K, innovation)
++        self.P -= _mul(K, cross.T)
++
++    def advance(self, state, q, frame, valid, acc, speed, slow):
++        t = state.time
++        if self.previous is None:
++            self.t0 = t
++        dt = t - self.previous[0] if self.previous else 0.
++        gyro = frame * q
++        mean = self._mean_rotation(t, dt, gyro, frame)
++        vibration = self._noise(t, acc)
++        _, up, ready, velocity = self.gravity.update(self.velocity.update(state), frame)
++        if ready:
++            self.reference += np.exp(-(t - self.t0) / 5.) * up
++        ref = _unit(self.reference)
++        projection = np.eye(3) - np.outer(ref, ref)
++        if self.previous and valid and self.previous[4] and dt <= 1.:
++            self._predict(q, frame, dt, projection)
++        else:
++            self.x[:3] = 0.
++        self.previous = t, q, frame, gyro.as_matrix(), valid
++        # The frozen model suppresses the slow branch until the long window
++        # supplies its first observation. Other gravity updates remain active.
++        dynamic = np.zeros(3)
++        if ready:
++            self._correct(dt, projection, mean, ref, up)
++            dynamic = cap(_mv(projection, self.x[:3]), .065) / (1. + (velocity / 3.)**4)
++        self.weight = speed**2 / (speed**2 + .5**2) / (1. + (vibration / 2.)**2)
++        return slow + self.weight * (dynamic - slow)
+diff --git a/tools/native_joint/test_velocity_window.py b/tools/native_joint/test_velocity_window.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/test_velocity_window.py
+@@ -0,0 +1,200 @@
++"""Numerical and streaming contracts for balanced-velocity."""
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++
++from .gravity_window import ForceIntegral
++from .joint_packet import JointStepper, PacketNoise
++from .run_online import parameters, stream_tuning
++from .streaming import PoseStream, StreamTuning
++from .test_packet_scale import K, observations, trajectory
++from .velocity_window import VelocityWindow, _node, _pair, _prior, _solve
++
++
++def test_velocity_is_opt_in():
++    label = "balanced-velocity"
++    assert parameters(label, {}) == parameters("balanced-turn-check", {})
++    assert stream_tuning(label) == dict(stream_tuning("balanced-turn-check"), velocity_window=True)
++    with pytest.raises(ValueError):
++        parameters(label, {"first_estimate": True})
++    with pytest.raises(ValueError):
++        parameters(label, {"anchor_lag": 0})
++
++
++def test_world_force_and_second_integral_with_irregular_exposures():
++    times = np.arange(600) * .005
++    f = np.array([.3, -.2, 9.79])
++    state = ForceIntegral(times, np.tile(f, (len(times), 1)))
++    for t in [.013, .054, .055, .056, .289, 1.26]:
++        state.advance(t, Rotation.identity())
++        # The first frame holds the most recent prior reading (t=.010).
++        np.testing.assert_allclose(state.impulse, f*(t-.01), atol=1.e-12)
++        np.testing.assert_allclose(state.second, .5*f*(t-.01)**2, atol=1.e-12)
++    with pytest.raises(ValueError, match="clock"):
++        state.advance(1.26, Rotation.identity())
++
++
++def test_no_extrapolation_past_stale_data():
++    state = ForceIntegral(np.array([0., .01, .02]), np.ones((3, 3)))
++    state.advance(.01, Rotation.identity())
++    with pytest.raises(ValueError, match="Stale"):
++        state.advance(.1, Rotation.identity())
++
++
++def test_packet_covariance_is_discarded_on_missed_fit():
++    poses = trajectory(5)
++    state = JointStepper(K, np.eye(4), PacketNoise(), poses[0], keep_covariance=True)
++    state.step(poses[:3], Rotation.identity(3), observations(poses[:3], np.eye(4), 1.03))
++    assert np.min(np.linalg.eigvalsh(state.covariance)) > 0
++    state.step(poses[2:], Rotation.identity(3), None)
++    assert state.covariance is None
++
++
++@pytest.mark.parametrize("sigma,bound", [(1.e-5, .0075), (.012, .03), (1., .12)])
++def test_relative_scale_prior_has_finite_bounds(sigma, bound):
++    c = np.eye(10)*1.e-6
++    c[-1, -1] = sigma**2
++    P = _prior(c, 1.)
++    assert np.sqrt(P[-1, -1]) == pytest.approx(bound)
++    assert np.min(np.linalg.eigvalsh(P)) > 0
++
++
++@pytest.mark.parametrize("size", [3, 5, 16])
++def test_banded_solution_matches_full_normal_equations(size):
++    rng = np.random.default_rng(411)
++    nodes = []
++    H = np.zeros((7*size+9, 7*size+9))
++    b = np.zeros(7*size+9)
++    H[-9:, -9:] = np.diag(np.repeat([1.e-6, .15**-2, .003**-2], 3))
++    pairs = []
++    for k in range(size):
++        q = Rotation.from_rotvec(rng.normal(0., .02, 3))
++        v = rng.normal(0., .15, 3)
++        f = np.array([0., 0., 9.8]) * (.2 * k) + v
++        node = _node(.2*k, q, q, v, f, None, 1.)
++        nodes.append(node)
++        sl = slice(k*7, (k+1)*7)
++        H[sl, sl] += node.normal
++        if k:
++            info, rhs = _pair(nodes[k-1], node)
++            pairs.append((info, rhs))
++            idx = np.r_[7*(k-1):7*(k+1), 7*size:7*size+9]
++            H[np.ix_(idx, idx)] += info
++            b[idx] += rhs
++    dense = np.linalg.solve(H, b)[:-9].reshape(size, 7)
++    np.testing.assert_allclose(_solve(nodes, pairs), dense, rtol=1.e-6, atol=1.e-10)
++
++
++def test_packet_prefix_and_immutable_outputs():
++    t = np.arange(5001) * .005
++    f = np.tile([0., -9.81, 0.], (len(t), 1))
++    poses = trajectory(211)
++    poses[:, 1] += .005*np.sin(np.arange(len(poses)))
++    def run(times, force, rows):
++        state = VelocityWindow(times, force)
++        snapshots, live = [], []
++        for i, p in enumerate(rows):
++            batch = state.advance(p, p[4:], True)
++            assert len(batch) == (1 if i == 0 else 0 if i % 2 else 2)
++            live.extend(batch)
++            snapshots.extend(x.copy() for x in batch)
++        np.testing.assert_array_equal(live, snapshots)
++        assert len(state.recent) == 4 and len(state.nodes) <= 16
++        return np.array(live)
++
++    x = run(t, f, poses)
++    end = poses[126, 0]
++    mask = t <= end
++    y = run(t[mask], f[mask], poses[:127])
++    np.testing.assert_array_equal(x[:127], y)
++    f[~mask] += [.4, .5, .6]
++    z = run(t, f, poses)
++    np.testing.assert_array_equal(x[:127], z[:127])
++
++
++def test_constant_motion_no_tracks_and_odd_tail():
++    t = np.arange(900) * .005
++    f = np.tile([0., -9.81, 0.], (len(t), 1))
++    poses = trajectory(40)
++    stream = PoseStream(np.eye(4), K, t, f*0, f,
++                        tuning=StreamTuning(**stream_tuning("balanced-velocity")))
++    stream.course._observe = lambda *_: None
++    out = []
++    for p in poses:
++        out.extend(stream.push(p, p, None, lambda: None))
++    out.extend(stream.flush())
++    assert stream.flush() == []
++    np.testing.assert_allclose(out, poses, atol=1.e-9)
++
++
++def test_observer_has_independent_opt_in():
++    assert parameters("balanced-observer", {}) == parameters("balanced-velocity", {})
++    assert stream_tuning("balanced-observer") == dict(
++        stream_tuning("balanced-velocity"), tilt_observer=True)
++    with pytest.raises(ValueError):
++        parameters("balanced-observer", {"anchor_lag": 0})
++
++
++@pytest.mark.parametrize("epoch", [0., 1_730_000_000.])
++def test_observer_prefix_with_unaligned_clock_and_gravity(epoch):
++    # The final available IMU sample precedes each camera timestamp.
++    stamps = np.arange(4600) * .005 + epoch
++    force = np.tile([0., -9.81, 0.], (len(stamps), 1))
++    poses = trajectory(201)
++    poses[:, 0] += epoch + .002
++    poses[:, 4:] = Rotation.from_euler("x", .02*np.sin(.07*np.arange(len(poses)))).as_quat()
++
++    def feed(t, f, rows):
++        stream = VelocityWindow(t, f, observer=True)
++        result = []
++        for p in rows:
++            result.extend(stream.advance(p, np.array([0., 0., 0., 1.]), True))
++        state = stream.gravity.observer
++        assert np.isfinite(state.x).all()
++        assert 0. < state.weight < 1.
++        assert len(state.vibration) <= 602
++        assert len(state.long) <= 67
++        return np.array(result)
++
++    u = feed(stamps, force, poses)
++    mask = stamps <= poses[140, 0]
++    v = feed(stamps[mask], force[mask], poses[:141])
++    np.testing.assert_array_equal(u[:141], v)
++    assert np.isfinite(u).all()
++    np.testing.assert_allclose(np.linalg.norm(u[:, 4:], axis=1), 1., atol=1.e-10)
++
++
++def test_scale_continuity_requires_a_velocity_window():
++    label = "balanced-continuity"
++    assert parameters(label, {}) == parameters("balanced-observer", {})
++    assert stream_tuning(label) == dict(stream_tuning("balanced-observer"), scale_continuity=True)
++    t = np.arange(500) * .01
++    with pytest.raises(ValueError, match="Scale continuity"):
++        PoseStream(np.eye(4), K, t, np.zeros((500, 3)), np.zeros((500, 3)),
++                   tuning=StreamTuning(scale_continuity=True))
++
++
++def test_scale_observation_rejects_short_or_missing_geometry():
++    from .velocity_window import ScaleEvidence
++    assert ScaleEvidence.measure(1., .05, .1, np.eye(10)) is None
++    assert ScaleEvidence.measure(1., .1, .1, None) is None
++    assert ScaleEvidence.measure(np.nan, .1, .1, np.eye(10)) is None
++    assert ScaleEvidence.measure(1., .1, np.inf, np.eye(10)) is None
++    good = ScaleEvidence.measure(1.05, .2, .22, np.eye(10))
++    assert good.reference == pytest.approx(.5*np.log(1.05*1.1))
++
++
++def test_scale_continuity_penalizes_differences_not_a_constant_offset():
++    from .velocity_window import ScaleEvidence
++    a = ScaleEvidence(.01, .04)
++    b = ScaleEvidence(.03, .07)
++    normal, rhs = np.zeros((23, 23)), np.zeros(23)
++    b.constrain(a, normal, rhs)
++    direction = np.eye(23)[10]-np.eye(23)[3]
++    weight = 1./(.015**2 + .02**2)
++    np.testing.assert_allclose(normal, weight*np.outer(direction, direction))
++    np.testing.assert_allclose(rhs, -.03*weight*direction)
++    x = np.zeros(23)
++    x[3], x[10] = .05, .02
++    np.testing.assert_allclose(normal @ x, rhs, atol=1.e-12)
++    np.testing.assert_allclose(normal @ np.ones(23), 0.)
+diff --git a/tools/native_joint/test_observer_profile.py b/tools/native_joint/test_observer_profile.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/test_observer_profile.py
+@@ -0,0 +1,20 @@
++"""Protect the explicit Observer preset independently of experimental profile additions."""
++from pathlib import Path
++import json
++
++from .run_online import parameters, stream_tuning
++from .streaming import StreamTuning
++
++
++def test_observer_settings_match_recorded_runs():
++    contract = json.loads(Path(__file__).with_name("observer_profile.json").read_text())
++    name = contract["profile"]
++    assert name == "balanced-observer"
++    p = contract["parameters"]
++    assert parameters(name, {}) == dict(
++        iterations=p["iterations"], window=p["window"], patches=p["points"],
++        ba_iters=p["ba_iterations"], backward=p["backward"], anchor_lag=contract["anchor_lag"],
++    )
++    assert stream_tuning(name) == p["stream_tuning"]
++    tuning = StreamTuning(**stream_tuning(name))
++    assert tuning.tilt_observer and tuning.velocity_window and not tuning.scale_continuity
+diff --git a/tools/native_joint/OBSERVER.md b/tools/native_joint/OBSERVER.md
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/OBSERVER.md
+@@ -0,0 +1,47 @@
++# TWIG-VIO · зафиксированная архитектура Observer
++
++Версия для разбора и базовая точка сравнения за 17 декабря 2026 года — **`balanced-observer`**. Для запуска укажите `--profile balanced-observer` в [команде онлайн-обработки](ONLINE.md#запуск). Без этого параметра CLI по-прежнему использует `fast`. [Настройки](observer_profile.json) сверены с 18 запусками полного конвейера. SHA-256 в файле относится к исходному снимку модулей запуска. В рабочем дереве отдельно доступен эксперимент Continuity, здесь его вклад отключён.
++
++## Как читать схему
++
++```mermaid
++flowchart TD
++    A["Кадры камеры"] --> SP["SuperPoint и CoTracker3"]
++    A --> K["Короткие соответствия KLT"]
++    D["Глубина из RGB-D или стерео"] --> G
++    SP --> G["Граф поз, обратных глубин и смещения гироскопа"]
++    W["Угловая скорость"] --> G
++    G --> C["Уточнение перемещения и курса"]
++    W --> C
++    C --> J["Три позы, два шага, один масштаб"]
++    D --> J
++    K --> J
++    W --> J
++    J --> T["Наклон и вертикаль"]
++    F["Удельная сила"] --> T
++    W --> T
++    T --> V["Окно скорости за 3 с"]
++    J -->|Ковариация| V
++    W --> V
++    F --> V
++    V -->|Уточнённая опора| P["Перенос поправки на текущую позу"]
++    G -->|Текущая поза| P
++```
++
++**Первое чтение.** В [LivePackets._advance](live_packets.py) найдите вызов [PoseStream.push](streaming.py). Проследите три кадра A, B и C. После первой позы система запоминает опору. Вторая остаётся в очереди. При получении третьей уточняются два шага. Следующий пакет начинается с C.
++
++**Второе чтение.** В [JointStepper.step](joint_packet.py) посмотрите, как отбираются короткие соответствия и оценивается общий масштаб. В [VelocityWindow](velocity_window.py) проследите, как обратная матрица предыдущей задачи становится весом для следующей. В [Anchor.apply](anchor_stream.py) найдите место, где поправка влияет на выдаваемую позу.
++
++## Какие данные использует каждый этап
++
++1. **Граф.** При очередном выборе SuperPoint предлагает 100 точек. CoTracker3 ведёт их в окне из десяти уже доступных кадров за четыре итерации. [Модель наблюдений](revision_model.py) использует последнюю оценку каждой пары «точка — кадр» и учитывает разброс предыдущих уточнений. Глубина связывает проекции с метрами. Ошибка пикселя связана с ошибкой глубины через локальный градиент. Выбросы ослабляет функция потерь Стьюдента. В графе совместно уточняются позы, обратные глубины и смещение гироскопа. Участвуют две итерации графа. Сетевой confidence выключен.
++2. **Перемещение и курс.** [Проверка групп](native_translation.py) ищет движение, подтверждаемое точками из разных частей изображения. [MotionBias](motion_bias.py) сравнивает вращения по изображениям и IMU на блоках движения. Оценка смещения доступна с 25-го подходящего блока при достаточном числе измерений, пересмотр возможен каждые 10 блоков. [CheckedTurn](turn_check.py) сверяет поправку поворота с оценкой по 3D-точкам и их проекциям. Постоянное смещение нуля и ошибка, зависящая от поворота, оцениваются раздельно.
++3. **Локальная геометрия.** [KLT](packet_scale.py) отслеживает углы между соседними изображениями с обратной проверкой. Для трёх поз есть четыре направления A→B, B→A, B→C и C→B. У точек в исходном кадре должна быть глубина. Оптимизатор ищет два малых поворота, остаточное смещение гироскопа и изменение длины сразу обоих шагов. В примере M3ED Tree Tunnel на метках 34,08–34,32 с из 207 соответствий остаётся 35. Длина двух шагов в локальной задаче меняется с 1,9065 до 2,0013 м.
++4. **Наклон и скорость.** [GravityWindow](gravity_window.py) вычитает из накопленной удельной силы изменение скорости по позам. [TiltObserver](tilt_observer.py) отслеживает остаточные ошибки наклона и смещения датчиков. В течение трёх секунд [решатель скорости](velocity_window.py) согласует длины перемещений, малые повороты и скорости с IMU. Подробные уравнения собраны в [VELOCITY.md](VELOCITY.md). Оценка неопределённости относится ко всему пакету. Согласованную ошибку глубины она способна пропустить.
++5. **Выдача.** Уточнённая опора отстаёт на 14 кадров. Поворот и сдвиг переносятся с опоры на текущую позу, [масштаб](horizon_scale.py) оценивается на последней секунде. Опубликованные позы остаются неизменными. Отдельно возможен [краткосрочный прогноз](preview_pose.py).
++
++## Ориентиры для проверки
++
++В сравнении с `balanced-turn-check` среднее снижение APE при равном весе 12 записей составило 9,92%, медиана — 4,31%. Для Observer на Tree Tunnel получено 1,286 м, на FoMo зимой 0,625 м, на Grass01 1,488 м. Настройки выбирались на части этих же поездок. На UCity поперечная ошибка за 10 секунд выросла с 0,29 до 0,59 м. Подробности и ограничения собраны в [описании эксперимента](VELOCITY.md).
++
++На RTX 5060 Ti весь конвейер обработал 12,25–14,95 кадра/с при входе до 10 Гц. В шести прогонах с воспроизведением времён камеры 95-й процентиль задержки подтверждения составил 328–401 мс. Перенос на бортовой компьютер Scout требует отдельной проверки.
+diff --git a/tools/native_joint/observer_profile.json b/tools/native_joint/observer_profile.json
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/observer_profile.json
+@@ -0,0 +1,37 @@
++{
++  "profile": "balanced-observer",
++  "date": "2026-12-17",
++  "source_sha256": "7fca693abf8fe2230ad38bcd278aa33232f436913c1e86bbdd048d02cd730ae5",
++  "parameters": {
++    "window": 10,
++    "iterations": 4,
++    "backward": false,
++    "points": 100,
++    "ba_iterations": 2,
++    "triton": true,
++    "first_estimate": false,
++    "stream_tuning": {
++      "bias_warmup": 25,
++      "tilt_speed_mps": 3.0,
++      "preferred_tracks": 32,
++      "reference_tau_s": 15.0,
++      "propagate_scale": true,
++      "gyro_tilt": true,
++      "turn_gain": true,
++      "ray_power": 1.0,
++      "confirm_turn": true,
++      "velocity_window": true,
++      "tilt_observer": true
++    }
++  },
++  "anchor_lag": 14,
++  "measurement": {
++    "model": "latest unique tracker revisions + correlated pixel/depth Student-t",
++    "student_df": 4.0,
++    "confidence_used": false,
++    "corrected_queries_fed_to_tracker": false,
++    "nominal_sigma_floor_px": 1.0,
++    "gyro_active": true,
++    "dispersion_is_calibrated": false
++  }
++}
+diff --git a/tools/native_joint/VELOCITY.md b/tools/native_joint/VELOCITY.md
+new file mode 100644
+--- /dev/null
++++ b/tools/native_joint/VELOCITY.md
+@@ -0,0 +1,81 @@
++# TWIG-VIO · вертикаль и скорость
++
++В команде из [инструкции для потокового запуска](ONLINE.md) укажите новый каталог вывода и один из профилей.
++
++- `--profile balanced-turn-check` задаёт исходный вариант для сравнения.
++- `--profile balanced-velocity` уточняет наклон, скорость и длину шага.
++- `--profile balanced-observer` дополнительно использует фильтр наклона и остаточных смещений IMU.
++- `--profile balanced-continuity` добавляет к Observer ограничение изменения масштаба между пакетами.
++
++У всех четырёх профилей совпадают настройки получения точек, глубины и визуального графа. Без флага по-прежнему запускается `fast`. Для этого эксперимента нужны гироскоп, акселерометр и согласованные метки времени. При пропуске показаний акселерометра более 50 мс интегратор может остановить обработку. Автоматическое восстановление после потери синхронизации на роботе не проверено.
++
++## Откуда берётся вертикаль
++
++В [GravityWindow](gravity_window.py) приращение визуальной скорости вычитается из интеграла удельной силы в мировой системе координат. Оба конца интервала усредняются на коротких отрезках. Это позволяет учитывать разгон без численного дифференцирования положения два раза.
++
++Медленная поправка сравнивает вертикаль за 5 с с начальным направлением вверх. Для её оценки смешиваются два результата с весами 75% и 25%. Первый переносит силу по позам после графа, второй учитывает относительное вращение гироскопа. Вес медленной поправки равен `1 / (1 + (v/3)^4)` для скорости v в м/с. На высокой скорости больше вес быстрой ветви. Она сравнивает вертикаль за 2 с с локальным трендом за 40 с и учитывает отставание по относительному вращению за 8 с.
++
++Дополнительный [TiltObserver](tilt_observer.py) ведёт ошибки наклона и смещения двух датчиков в девятимерном фильтре. Он интегрирует измерения за 6,5 с и подмешивает только поправку поперёк вертикали. Вес равен `v²/(v²+0.5²)/(1+(n/2)²)`. Здесь v — средняя скорость за 5 с, n — средняя норма разности соседних отсчётов ускорения за 3 с с ограничением каждого вклада до 5 м/с². Величина n зависит от частоты IMU. Для другой камеры и IMU вес нужно проверить заново.
++
++## Как уточняется шаг
++
++[JointStepper](joint_packet.py) сохраняет обратную матрицу нормальных уравнений последней итерации по KLT-соответствиям и гироскопу. В [VelocityWindow](velocity_window.py) из неё извлекается совместная оценка разброса среднего поворота и масштаба. При известном коэффициенте длины шага g и ковариации C для десяти параметров используется
++
++```text
++r = sqrt(C[9,9]) / max(g, 0.3)
++σ_s = 0.03 × clip(r / 0.012, 0.5, 2)²
++```
++
++Эта эмпирическая шкала разрешает больший пересмотр сомнительных шагов. Диапазон составляет от 0,75% до 12%. Это оценка для всего пакета. Она не характеризует вероятность правильного трекинга отдельной точки и может пропустить одинаковое смещение глубины у всех точек.
++
++На каждый пакет из двух перемещений приходится семь неизвестных — малый поворот θ, относительная поправка длины s и поправка скорости δv. Общие для трёх секунд переменные — вектор кажущейся гравитации и смещения акселерометра и гироскопа. Решается линейная задача взвешенных наименьших квадратов. Основные невязки приведены ниже. Символ [x]× означает матрицу векторного произведения.
++
++```text
++поза         [θ_i, s_i] с весом из совместной ковариации
++шаг          δv_i + [v_i]× θ_i − v_i s_i
++гироскоп     θ_j − θ_i + R_mid b_g Δt − log(R_i G_i⁻¹ G_j R_j⁻¹)
++ускорение    δv_j − δv_i + [ΔF]× (θ_i + θ_j)/2
++             + (u + R_mid b_a) Δt − ΔF + (v_j − v_i)
++```
++
++Здесь R и G — ориентации по позе и гироскопу. ΔF — разность средних накопленных импульсов удельной силы для соседних пакетов. Вектор u задаёт вклад вертикали. Смещения b_a и b_g регуляризованы и локальны для окна. Параметры калибровки ими не перезаписываются. Узлы исключаются ленточным разложением Холецкого. Для общих параметров решается система 9 × 9.
++
++Поправка поворота ограничена 0,02 рад, длины шага — 10%. Новая оценка может уточнить вклад четырёх предыдущих пакетов в текущую позицию. Опубликованные позы остаются неизменными.
++
++## Проверка 17 декабря 2026 года
++
++На шести сохранённых записях сопоставлялись уже опубликованные позы с эталоном после единого совмещения SE(3) без подбора масштаба. В основной конфигурации 100 точек. В каждой строке ниже значения APE RMSE указаны в метрах в порядке turn-check → velocity → observer.
++
++- M3ED Tree Tunnel — 1,519 → 1,284 → 1,286.
++- FoMo зима — 0,772 → 0,628 → 0,625.
++- FoMo лето — 0,262 → 0,237 → 0,216.
++- Rosario 03 — 0,177 → 0,176 → 0,176.
++- ROVER Park — 0,292 → 0,290 → 0,288.
++- ROVER Garden — 0,1861 → 0,1868 → 0,1860.
++
++Расчёт начинался с сохранённых выходов визуального графа, наблюдений KLT, данных для оценки смещения и журнала IMU. Настройки выбирались на этих поездках. Для проверки переноса нужны новые записи. На CPU медиана времени обработки после графа составила 1,11, 1,40 и 1,54 мс на кадр соответственно. Результаты полного прогона на GPU приведены ниже.
++
++Проверка кода из корня проекта выполняется командой `python -m pytest -q tools/native_joint`.
++
++## Ограничение изменения масштаба
++
++Профиль `balanced-continuity` использует два измерения из уже обработанного пакета. Величина x равна логарифму коэффициента длины g из совместного решения KLT и гироскопа. Величина y равна логарифму отношения длины хорды после этого решения к хорде исходного графа. Обе величины ограничены интервалом от −0,25 до 0,25. Коррекция наклона ещё не применена.
++
++Для двух соседних пакетов i и j добавляется слагаемое
++
++```text
++m_i = (x_i + y_i) / 2
++E_ij = ((s_j − s_i) + (m_j − m_i))² / (0.015² + (x_j − x_i)²)
++```
++
++Так ограничивается скачок относительной поправки длины. При резком изменении исходного коэффициента связь становится слабее. Нужны две хорды графа длиннее 5 см и две доступные оценки ковариации. Слагаемое действует на разности и не обнаруживает постоянную общую ошибку масштаба. Коэффициент 0,015 эмпирический. Вариант исследовательский.
++
++## Полный запуск на RTX 5060 Ti
++
++Работали SuperPoint, CoTracker3, визуальный граф и инерциальная обработка. Для стерео глубина вычислялась из кадров в потоке, для M3DGR использована зарегистрированная глубина. На всех 12 записях применялись 100 точек за выбор, 4 итерации CoTracker3, окно из 10 кадров, 2 итерации графа и отставание опорной позы на 14 кадров.
++
++У Observer пропускная способность от 12,25 до 14,95 кадра/с при входной частоте от 5,14 до 10 Гц. Пик выделенной памяти PyTorch от 720 до 1113 МиБ. Резерв аллокатора до 1336 МиБ. Контекст CUDA и сторонние библиотеки требуют дополнительной памяти.
++
++В отдельном прогоне с `--pace` на шести исходных записях 95-й процентиль задержки подтверждения составил от 328 до 401 мс. Для предварительного прогноза по гироскопу и последней скорости этот показатель от 0,86 до 1,40 мс. Прогноз не подаётся обратно в оптимизатор. После старта прогнозов пропущен один прогноз на зимнем FoMo. В Tree Tunnel первые 34 кадра исключены из выходной траектории согласно исходному протоколу. На Park опубликовано 3900 поз, у 746 из них есть сопоставленная эталонная позиция.
++
++На трёх RGB-D записях M3DGR коэффициенты масштаба оказались важнее нового фильтра наклона. Нулевое плечо антенны на этих маршрутах принято как допущение. На M3ED использована прежняя поправка диспаратности +1,5 пикселя с собственной калибровкой камер каждой записи. Зависимость результатов от этой поправки остаётся ограничением. На роботе Scout эти профили пока не измерялись.

@@ -1,0 +1,458 @@
+[
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000013.npz",
+    "sha256": "378be75a60f1d03d495c46d2fb30f3fa5b2d9503af473f8b838479459a3d6a10"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000015.npz",
+    "sha256": "a41bb8a2042480f2b94200364fa703295721d00679cc8b7384d1d31189922cb7"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000017.npz",
+    "sha256": "1b63f3a826a020152cf36ae14a9d66eb94791c67adeec2c1d09dfec2f0c04fe0"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000019.npz",
+    "sha256": "4313e6abcb79395fb6b240cbb2ba5af1363f0b144075c386612ea03077512d68"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000021.npz",
+    "sha256": "9ab8d800519821a756609e23d426c5df7ae3da89647630afadd944c868323477"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000023.npz",
+    "sha256": "b468ce573d3b3842179c585135533af456578c1d0fa8a86305d19b765006eb12"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000025.npz",
+    "sha256": "032e8adadbe4dd11be55a07608f1071de113517eaacc54916452d0ca2c167a37"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000027.npz",
+    "sha256": "cd7553816e83373837091d23686feeb06fa27310c0f79b2681644d5ab9dcf7d8"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000029.npz",
+    "sha256": "65e7b083979f2066ff91e3c9d574a87e89c26cb6c07685c3c9e1104062f7f39c"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000031.npz",
+    "sha256": "5a9205608056811130944d926a627eb52765051b7b916fcab126a2bf9376d1b5"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000033.npz",
+    "sha256": "49be572c4c1b267eb9cea02abc4b6c688fa6141cc023738d10d129b02211dcc0"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000035.npz",
+    "sha256": "ad214d7af5b1889d15909f54f9f403895d121a87feb6c528918756e158387853"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000037.npz",
+    "sha256": "7124e488d96dd99b93d6a5d8c9e4bc1836302c420f4212da72c67bbb40bbc96b"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000039.npz",
+    "sha256": "cc1a8592b1ea3d09897750fba90c425dd0696f5e04b4f243814ae21f91fefffc"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000041.npz",
+    "sha256": "f5a843b7fc17ff502aa40f36bd7d645e8ddad767af3f49b593e2230dffc7c494"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000043.npz",
+    "sha256": "19cdeff6f8acbf0b895682dbc9cfb3c9f7a26c94d4ea89d86049c7e205a5d12a"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000045.npz",
+    "sha256": "1bde773cf89e7ebbcf95cf8d7387094a7ad2770a8b67a09c31d6ab0469bc3747"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000047.npz",
+    "sha256": "fac62c39a0a88a15eb59c76e291c7026af2816741e7691d49a84a0157829ba2d"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000049.npz",
+    "sha256": "b87c6e7b81db571bfa953d3d70d34c36e24058a13c9d8fd0c592d301b8fe1607"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000051.npz",
+    "sha256": "268d12d49bfba9e72f6ed9ae954528c1a5e2d8fe15851220091eab1ec465fec6"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000053.npz",
+    "sha256": "c780a6be343f836739d7f5a661d529405d7463f6094409a733e050036ef5a1f2"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000055.npz",
+    "sha256": "6daca630423d33385ae504f264a0567e29a3975613fb1f9a56b548a8eeb828d9"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000057.npz",
+    "sha256": "55fd803a04c030fe801c1e50bff6db7909f23b7b78d1df5bc98cee752013f688"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000059.npz",
+    "sha256": "1b39ff5ec583e1a43aaa4ccaf998546618d389524c57ab0e6fe6f3f4c5e722e9"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000061.npz",
+    "sha256": "bf62be5bd07287c6af48a52c8601c95a6fb9b95035446b24e9296bc8068cfe98"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000063.npz",
+    "sha256": "1cfba90a4f2a9d3b4a84786b5d1aca1d3031df075dc9546957395b0d74495c32"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000065.npz",
+    "sha256": "9a197a5763dcc9879f3fababd832fe0c8cfc5601ee8fb4db9b8ca647d57ca276"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000067.npz",
+    "sha256": "4b31065a627886f141ac824111eee43bc8ebd5cc7fb4e3981cae144f9c885a14"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000069.npz",
+    "sha256": "6b709880936fd9ade554f33d938fd191e1b8373d9b133ab5321352420a7f4e23"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000071.npz",
+    "sha256": "f9c86cba1630c5cb2b045fad319b390595816ea0f54a61148a472b4167d22cad"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000073.npz",
+    "sha256": "df064877cf5ce17d35913ef18ae10b7401dbe648e7b951d0601ab43d3b58251c"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000075.npz",
+    "sha256": "79fbeb23d35d5600e436a5abb613534df0ad1144ee1ea35f3d4221047e7126b8"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000077.npz",
+    "sha256": "bfb15c0c1e2eda235ac7d0ce3048aeb662b81c9eabe807402d153aab330e3fcf"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000079.npz",
+    "sha256": "29fcae28cad3405323389810e463899983d28ef7c357cccd7bda128237a651f2"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000081.npz",
+    "sha256": "c8d743777babc5017d79788ae759805d667d1d62a54d640b6dbfa806ebb8ca4f"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000083.npz",
+    "sha256": "72a9638985d860f79c69a4ac884b23ca8ea29b60e7f2bd1667f16951c0f9a094"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000085.npz",
+    "sha256": "e414035905a9cdb6f2423756c28cb38b337fb5043327f8a30c52456de905b362"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000087.npz",
+    "sha256": "154f53a97f30243190b3aac69037c6d1bd57e3d3924aef08c1e8520a4b73e368"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000089.npz",
+    "sha256": "7208fd36e75778e93538c550973491a0b52f2eb84b410053b5cd53d38bb70bd6"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000091.npz",
+    "sha256": "1b150ebd3bee8c9963361637b6002b4cbab92cb201c9e14fa7c3ac28f58d449c"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000093.npz",
+    "sha256": "618ef52bbc48660261f1afc3e7226c041728e97c0bf508b30acf9c936f635cf8"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000095.npz",
+    "sha256": "6163216ed9c391c9cbab5ab4cb27ad4463d59ff0952d9c3f19d101d8edadbe88"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000097.npz",
+    "sha256": "d649e87d760c258133fe9aecf14bf882d1a449f8dcf838bdd3a3241ca0d81195"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000099.npz",
+    "sha256": "cb67889f81a8bd74101f07e4c9a4355e1dd5dcb60c2fb88204556b63da527499"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000101.npz",
+    "sha256": "47c0a640d43175fc76e21c2a5f09a41815910508fb849254478b542d790bd3a4"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000103.npz",
+    "sha256": "7f70af86df73b8c805f3c1607087e5024e1719cfb1e442486fccfbdfb9fb070f"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000105.npz",
+    "sha256": "45d25fb3858baa6d0ccf552cc2381bf6583cf1f4e0ed41236d51ccba9f931e71"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000107.npz",
+    "sha256": "7c9be7da953ef8387a241198409692560359f48c56546a5e10eb9c536b24e2b0"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000109.npz",
+    "sha256": "c907f2e738a3a8f1e6c4e94796e136d9fce0c667e45950c54e8a7d847b015637"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000111.npz",
+    "sha256": "2836b53fa8e82d9e32a5e122be9b15138c39f46195a318b73c2c438a90661b7f"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000113.npz",
+    "sha256": "470851c784761065dd56120841a0538bb7e970df0cd7bbccef2d8b2521f2bbe0"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000115.npz",
+    "sha256": "ab6b421e4654bff5ff87fb950acd2472e26d95ef5822bdeabd1a069659879c0e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000117.npz",
+    "sha256": "891e74f52c409012c7302f33d53fe5045e37d95255aa42e40d49080a0ccced6e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000119.npz",
+    "sha256": "79672731d4788fab200d24aa2c487428f63118fbed15eecaeefc0318152f10cf"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000121.npz",
+    "sha256": "6124e60005c0bfb0c967b70518dea77a30af452b78b9866e04981c009c098afc"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000123.npz",
+    "sha256": "30d035cb9b5a3126e05ca8d14d1d8c05c9edc758078dae7e33a6090068a84281"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000125.npz",
+    "sha256": "146c1ab34ee0e1934139c49fd5cc708ba6c88426fdefd54233f4252b7fc4b93a"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000127.npz",
+    "sha256": "39b89fee81a29d4aa4e7f21249cbed5e9cc614de3ae784bc79d7c734dc714878"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000129.npz",
+    "sha256": "12e00fb790433ecbb9bf1f6f589003da05f9b1deeb39e2376c3b17a20d7d280e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000131.npz",
+    "sha256": "0ff09cd57cf8c102bc771e643b6e44773f46b635e34d48adc2ec6a980294ab76"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000133.npz",
+    "sha256": "dc7aa64c2cc81b0327b8fc1503b68cbda977d0b4cfb7eca12b9b7d6e55f67561"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000135.npz",
+    "sha256": "dbad3ea0d6286042c7925a89ec088a04e581fe2cf0a55ba4f2996ad23b3e98d9"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000137.npz",
+    "sha256": "db5fff79151cf7f169108122f97e53a0984905438a6d07a0e75cc91b17ab38d8"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000139.npz",
+    "sha256": "f599cab3dcfd66835165968c82e19ca965cd106d2ba23f31648a7aab27b4e12a"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000141.npz",
+    "sha256": "739911838b3885a840235d968519b82d8b1b4488c82769ed42876e9da5ed9a84"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000143.npz",
+    "sha256": "708de115262c7bd07bd39ccc8445546baa72c0047124438b72313cda9cec3d74"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000145.npz",
+    "sha256": "b813c0bf115897071fc20221a7a955f42cef20d3bc1621fe9267dafd3c61d68c"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000147.npz",
+    "sha256": "439edce4192780a21976536441c44da8585c6985a052eb4066f6d4037357d10c"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000149.npz",
+    "sha256": "9ed2aa6b020b7c536c90b32145d59098683b19a9a86f8f39bce928eb0838c031"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000151.npz",
+    "sha256": "f51e503ff4c83f00d42a5ea6462c7f70c573abc325e7089803bec4ff00ea50d4"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000153.npz",
+    "sha256": "0c6b1c51a96586ba66866bab85d9b27abc6718668e79f959ee38057eee7dbfe3"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000155.npz",
+    "sha256": "640c6585f47b73702d380ee344f42da0c8b22f07053135be7d6803e46dcc07f8"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000157.npz",
+    "sha256": "e852036248e9518a9c20b070257ec1b390927029cb84d0459e43589d76c2c1e1"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000159.npz",
+    "sha256": "02881b3f5167806bef207ba9a7075e85bd1fea714e4b545f324acb76665e30bd"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000161.npz",
+    "sha256": "d0e4735eecee86d9474d7c0dcae6fe839b22fe807e37c7e48e79b2a7ed94163d"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000163.npz",
+    "sha256": "94cc80f3e3fb48f74520525a89175d68b74d95b37eb9c10afd90c57f40973c6a"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000165.npz",
+    "sha256": "d1ceef855599636f4c69906538c38e8307f32f2aebbf47f4ff268c4e7bc03c2e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000167.npz",
+    "sha256": "0bd81f72b5f7583f1c75014e7dd8395ee3f55f4d349da2aa89ac0f87fd05eeb4"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000169.npz",
+    "sha256": "96999242ac4752a45ace5ce0e5a434038b464f854ce09c333f0f67edd6b38c2e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000171.npz",
+    "sha256": "394f44ea9ee947f89f370cca2b2dbf9b584cfeff3022f11af2f6f85bd08d0405"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000173.npz",
+    "sha256": "0de3603206eb5fb068b621e1243b2cd744c98c1d840c26a18ec9430f1e7e80d2"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000175.npz",
+    "sha256": "4ebea14960104e1c3c692e9727191cbf0e663ab9c9353ca76a12cf8c8e77c542"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000177.npz",
+    "sha256": "4b8fb92f3f1f5680fe2e474e4a3345ecf31b3c5f5e6a0103584353e5769490ef"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000179.npz",
+    "sha256": "110c1bcdee1eaa5f72dd8cbcbdfaf650de91de41a429fccdfbd4245cf2d7cbe3"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000181.npz",
+    "sha256": "3cfc4f864b74dcb68a3b03db183abfc20de677d4fe0932c0703a331acbee0398"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000183.npz",
+    "sha256": "361b30466fa9614dc17cd53b5542e6136919084645dcbae249b3fb91d32b5506"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000185.npz",
+    "sha256": "b6b4203d60d04c40801dda587518f35aa79a9c9cc22e2d4f552645c6e52b84a7"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000187.npz",
+    "sha256": "6bcb89c0cf727466e60a1df06dff98524174530be47e2b3e66826cef001fe31e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000189.npz",
+    "sha256": "84ca67ed2bc8161da53daef3b7554ed6114ef5c32bed4bb56a79ce097a5c1fc1"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000191.npz",
+    "sha256": "4db067d07903411c9c8a33667d2b7a0bb84117f6dd6aaa12d25a5d8fb8f1b441"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000193.npz",
+    "sha256": "2091ccf1d82ab9ee3764f3350c212a4057a231f198ab1e8691fc86f33cf27b8d"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000195.npz",
+    "sha256": "4f72249710c28340cf69019faeeec867542927e1cd246a8eaea9d53bbd9f5103"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000197.npz",
+    "sha256": "5aae7b5e9def290ab08b064aa396e894b4268a007fb3fa28aa87c5adb86c8afd"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000199.npz",
+    "sha256": "8d0bf5418e5192fc21b8345eee50ba7d790e4eba388add4347039b02f66b29f0"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000201.npz",
+    "sha256": "3c35757b1500b2152bd045897a13472465fe6721c8783e29561d47ca984b537d"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000203.npz",
+    "sha256": "0eb2bf8a576b47bfd069b7a267eab661fba5f0a3ffe71c0aa0fc044ff0e13a06"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000205.npz",
+    "sha256": "6c9908a7c11021c46bdd45c8ce230e366cfdd257e53801648888a5bf7946d8d1"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000207.npz",
+    "sha256": "062b5f30f700b617607190ea4f00e084945bfe74bd2beb9a7df6b1356805144a"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000209.npz",
+    "sha256": "97e6abc321b975ad3d40d6aa663bf1bb0e384eaca862b590e0fc6ae67811a266"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000211.npz",
+    "sha256": "f9221d8b256dd2c93eca345e8ccfc9827ac607ed1ed05b173459a0bc70c4e66c"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000213.npz",
+    "sha256": "ea4acbeb517c4c3e89b49f349cc6c4c0ba978b79747f630c14210d9bccca8eeb"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000215.npz",
+    "sha256": "f57591725120a459813ce956738b7511a86662d45f3689f4c731f240d85c7851"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000217.npz",
+    "sha256": "97ae35a4baad5fd7d19f39219e116a403839a0834e656f1331ee504da54809f6"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000219.npz",
+    "sha256": "ce06193bd442847c1a8a522cda7716dec46ece19f000cb49995d47a0afac8ef2"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000221.npz",
+    "sha256": "27af31324cf0df755814e5520e085824e2cc2a3d1bb6ffc6bf23dee9069e968b"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000223.npz",
+    "sha256": "50c3c4ad103ee7e8d7081d191624ea550055362af81278b494b6c2d2b9561d27"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000225.npz",
+    "sha256": "7fc63abbd2fb54d36fe19821f29e6e5546263cb09bc43eb6aec46dee663ab83e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000227.npz",
+    "sha256": "dbe3422826821a4bcf8244d445380071d822d1fa85d26a620f34a1a0ee6a9307"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000229.npz",
+    "sha256": "ec06f763a0baa868ce9e43d3458637139b44c630a3f4f2c57cdb71573c16708e"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000231.npz",
+    "sha256": "990b78fbad7665fcecf49f508322f042e1b6d149f0886049454aa8109d7d2060"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000233.npz",
+    "sha256": "6af8567821a00a8e9ee04bf32ce1f6abddf570cd86f5ae7faaa1f626e525c86d"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000235.npz",
+    "sha256": "1bcec860aa988115557c3ff9c03fdaf7bef3f1e827d9e03a2c0edb8e498b0592"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000237.npz",
+    "sha256": "9902573e6dc4efcae6a64174bd53d207b240057d88454337b615fca8bb239f30"
+  },
+  {
+    "path": "/Users/higz/higz/reports/vio-native-joint-20261211-131557/snapshot-final/input-reference/m3ed-original-cache/track_cache/frame_000239.npz",
+    "sha256": "6a65cab5223c80111586e5150b66c7c634d8ad15b28f2dd957564a20b40a0fd0"
+  }
+]

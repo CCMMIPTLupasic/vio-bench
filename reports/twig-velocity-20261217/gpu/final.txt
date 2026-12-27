@@ -1,0 +1,52 @@
+observer 7680
+[('vgain', np.float64(7.588), 6413), ('ogain', np.float64(8.503), 6468), ('change', np.float64(1.002), 5319)]
+garden [('vgain', np.float64(1.85), 810), ('ogain', np.float64(1.178), 662), ('change', np.float64(-0.716), 609)]
+m3ed [('vgain', np.float64(11.62), 1255), ('ogain', np.float64(11.506), 1255), ('change', np.float64(-0.132), 13)]
+park [('vgain', np.float64(3.173), 1136), ('ogain', np.float64(3.31), 1168), ('change', np.float64(0.111), 1046)]
+rosario [('vgain', np.float64(2.203), 842), ('ogain', np.float64(2.326), 888), ('change', np.float64(0.128), 1091)]
+summer [('vgain', np.float64(8.349), 1090), ('ogain', np.float64(14.036), 1215), ('change', np.float64(6.221), 1280)]
+winter [('vgain', np.float64(18.334), 1280), ('ogain', np.float64(18.661), 1280), ('change', np.float64(0.4), 1280)]
+observer-start 1504
+[('vgain', np.float64(0.415), 707), ('ogain', np.float64(0.213), 712), ('change', np.float64(-0.194), 641)]
+garden [('vgain', np.float64(0.026), 250), ('ogain', np.float64(-0.498), 239), ('change', np.float64(-0.509), 202)]
+m3ed [('vgain', np.float64(0.557), 47), ('ogain', np.float64(0.507), 47), ('change', np.float64(-0.049), 21)]
+park [('vgain', np.float64(-0.209), 193), ('ogain', np.float64(-0.269), 211), ('change', np.float64(-0.061), 256)]
+rosario [('vgain', np.float64(-2.281), 82), ('ogain', np.float64(-2.774), 72), ('change', np.float64(-0.469), 36)]
+summer [('vgain', np.float64(2.14), 51), ('ogain', np.float64(3.377), 59), ('change', np.float64(1.225), 64)]
+winter [('vgain', np.float64(11.619), 84), ('ogain', np.float64(11.684), 84), ('change', np.float64(0.077), 62)]
+coherent 20736
+('flow', '1.0', 'observer') 180 0.3768 1.0108
+('flow', '12.0', 'observer') 288 0.3851 1.016
+('flow', '30.0', 'observer') 288 0.404 1.0157
+('flow', '4.0', 'observer') 280 0.3883 1.0142
+('patch', '1.0', 'observer') 180 0.4022 1.0112
+('patch', '12.0', 'observer') 288 0.3897 1.0139
+('patch', '30.0', 'observer') 288 0.4022 1.0146
+('patch', '4.0', 'observer') 280 0.3985 1.0133
+('whole', '1.0', 'observer') 180 1.0154 1.0
+('whole', '12.0', 'observer') 288 0.9976 1.0
+('whole', '30.0', 'observer') 288 0.9969 1.0
+('whole', '4.0', 'observer') 280 0.9995 1.0
+shift 2304
+('whole', '1.0', 'graph') 90 0.896 1.0
+('whole', '1.0', 'observer') 90 1.0119 1.0
+('whole', '1.0', 'packet') 90 0.9985 1.0
+('whole', '12.0', 'graph') 144 0.98 1.0
+('whole', '12.0', 'observer') 144 0.9974 1.0
+('whole', '12.0', 'packet') 144 0.9923 1.0
+('whole', '30.0', 'graph') 144 0.9888 1.0
+('whole', '30.0', 'observer') 144 0.997 1.0
+('whole', '30.0', 'packet') 144 0.9957 1.0
+('whole', '4.0', 'graph') 140 0.9614 1.0
+('whole', '4.0', 'observer') 140 0.9989 1.0
+('whole', '4.0', 'packet') 140 0.9959 1.0
+linkwhole 2304
+('whole', '1.0', 'continuity') 180 1.0217 1.0
+('whole', '1.0', 'observer') 180 1.016 1.0
+('whole', '12.0', 'continuity') 288 0.9949 1.0
+('whole', '12.0', 'observer') 288 0.9976 1.0
+('whole', '30.0', 'continuity') 288 0.9963 1.0
+('whole', '30.0', 'observer') 288 0.9969 1.0
+('whole', '4.0', 'continuity') 280 0.9985 1.0
+('whole', '4.0', 'observer') 280 0.9995 1.0
+continuity 1920 0.43004882742450606 8.700182252999717 1142

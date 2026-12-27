@@ -1,0 +1,430 @@
+{
+  "draft": true,
+  "GPU_jobs": 0,
+  "pair_test": {
+    "cases": {
+      "m3ed": {
+        "packets": 17,
+        "split_packets": 14,
+        "intervals_seconds": [
+          1.56,
+          28.560000000000002
+        ],
+        "all_mean_abs_step_length_error_m": 0.8018015224807877,
+        "all_median_abs_step_length_error_m": 0.5736882920842046,
+        "weighted_mean_abs_step_length_error_m": 0.8200224656426093,
+        "weighted_median_abs_step_length_error_m": 0.6408263562142746,
+        "remove25_mean_abs_step_length_error_m": 0.8089746630320587,
+        "remove25_median_abs_step_length_error_m": 0.606968178631722,
+        "random25_median_mean_abs_step_length_error_m": 0.8037181727729446,
+        "random25_median_median_abs_step_length_error_m": 0.5759813821467255,
+        "split_weighted_better_than_all": 4,
+        "individual_deletion_tracks": 25,
+        "sensitivity_spearman": 0.9723076923076923,
+        "badness_vs_actual_error_reduction_spearman": 0.3515384615384615
+      },
+      "winter": {
+        "packets": 49,
+        "split_packets": 23,
+        "intervals_seconds": [
+          1738249095.2156172,
+          1738249157.907217
+        ],
+        "all_mean_abs_step_length_error_m": 0.011891124831625138,
+        "all_median_abs_step_length_error_m": 0.007779517276721437,
+        "weighted_mean_abs_step_length_error_m": 0.01620998981329907,
+        "weighted_median_abs_step_length_error_m": 0.010538275010011144,
+        "remove25_mean_abs_step_length_error_m": 0.01673062035560025,
+        "remove25_median_abs_step_length_error_m": 0.009152715344254103,
+        "random25_median_mean_abs_step_length_error_m": 0.011677693983760269,
+        "random25_median_median_abs_step_length_error_m": 0.007806261388059534,
+        "split_weighted_better_than_all": 10,
+        "individual_deletion_tracks": 38,
+        "sensitivity_spearman": 0.9925593609804136,
+        "badness_vs_actual_error_reduction_spearman": null
+      },
+      "summer": {
+        "packets": 45,
+        "split_packets": 34,
+        "intervals_seconds": [
+          1750948305.350038,
+          1750948363.881813
+        ],
+        "all_mean_abs_step_length_error_m": 0.04316194913103639,
+        "all_median_abs_step_length_error_m": 0.032388710043034896,
+        "weighted_mean_abs_step_length_error_m": 0.050323467500416934,
+        "weighted_median_abs_step_length_error_m": 0.031333996762696215,
+        "remove25_mean_abs_step_length_error_m": 0.053291631445358055,
+        "remove25_median_abs_step_length_error_m": 0.03701954348417913,
+        "random25_median_mean_abs_step_length_error_m": 0.04394404441165824,
+        "random25_median_median_abs_step_length_error_m": 0.031993257441844336,
+        "split_weighted_better_than_all": 11,
+        "individual_deletion_tracks": 39,
+        "sensitivity_spearman": 0.993927125506073,
+        "badness_vs_actual_error_reduction_spearman": null
+      },
+      "garden": {
+        "packets": 17,
+        "split_packets": 4,
+        "intervals_seconds": [
+          1716995608.1146922,
+          1716995630.6137242
+        ],
+        "all_mean_abs_step_length_error_m": 0.02740119272716559,
+        "all_median_abs_step_length_error_m": 0.010470084855323247,
+        "weighted_mean_abs_step_length_error_m": 0.02950373129574305,
+        "weighted_median_abs_step_length_error_m": 0.01421118872660998,
+        "remove25_mean_abs_step_length_error_m": 0.03132822846699829,
+        "remove25_median_abs_step_length_error_m": 0.017588378889650813,
+        "random25_median_mean_abs_step_length_error_m": 0.02770447915761657,
+        "random25_median_median_abs_step_length_error_m": 0.00882539568910376,
+        "split_weighted_better_than_all": 0,
+        "individual_deletion_tracks": 28,
+        "sensitivity_spearman": 0.9967159277504104,
+        "badness_vs_actual_error_reduction_spearman": null
+      },
+      "park": {
+        "packets": 11,
+        "split_packets": 3,
+        "intervals_seconds": [
+          1690795732.804177,
+          1690795750.503791
+        ],
+        "all_mean_abs_step_length_error_m": 0.031125917315410045,
+        "all_median_abs_step_length_error_m": 0.010737944124028648,
+        "weighted_mean_abs_step_length_error_m": 0.03536553032147889,
+        "weighted_median_abs_step_length_error_m": 0.02583157843148884,
+        "remove25_mean_abs_step_length_error_m": 0.03248529422919066,
+        "remove25_median_abs_step_length_error_m": 0.025214872757244905,
+        "random25_median_mean_abs_step_length_error_m": 0.031080044254673877,
+        "random25_median_median_abs_step_length_error_m": 0.010028504389815174,
+        "split_weighted_better_than_all": 2,
+        "individual_deletion_tracks": 20,
+        "sensitivity_spearman": 0.9894736842105262,
+        "badness_vs_actual_error_reduction_spearman": null
+      },
+      "rosario": {
+        "packets": 18,
+        "split_packets": 15,
+        "intervals_seconds": [
+          1514557406.999,
+          1514557450.8030002
+        ],
+        "all_mean_abs_step_length_error_m": 0.4162270216781347,
+        "all_median_abs_step_length_error_m": 0.48405218152737906,
+        "weighted_mean_abs_step_length_error_m": 0.4240898087900835,
+        "weighted_median_abs_step_length_error_m": 0.44365104867547545,
+        "remove25_mean_abs_step_length_error_m": 0.4139676309534963,
+        "remove25_median_abs_step_length_error_m": 0.445289325180788,
+        "random25_median_mean_abs_step_length_error_m": 0.41349403162557025,
+        "random25_median_median_abs_step_length_error_m": 0.4728865592625347,
+        "split_weighted_better_than_all": 9,
+        "individual_deletion_tracks": 22,
+        "sensitivity_spearman": 0.8870694522868439,
+        "badness_vs_actual_error_reduction_spearman": 0.3088650479954828
+      }
+    },
+    "skipped": [
+      {
+        "case": "m3ed",
+        "packet": "w0168.npz",
+        "reason": "No valid visual rotation proposal"
+      },
+      {
+        "case": "m3ed",
+        "packet": "w0192.npz",
+        "reason": "No eligible interval with twenty depth anchors"
+      },
+      {
+        "case": "summer",
+        "packet": "w0024.npz",
+        "reason": "No valid visual rotation proposal"
+      },
+      {
+        "case": "summer",
+        "packet": "w0036.npz",
+        "reason": "No valid visual rotation proposal"
+      },
+      {
+        "case": "summer",
+        "packet": "w0060.npz",
+        "reason": "No valid visual rotation proposal"
+      },
+      {
+        "case": "summer",
+        "packet": "w0516.npz",
+        "reason": "No valid visual rotation proposal"
+      },
+      {
+        "case": "garden",
+        "packet": "w0024.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "garden",
+        "packet": "w0144.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0012.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0024.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0084.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0132.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0144.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0156.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0216.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "park",
+        "packet": "w0228.npz",
+        "reason": "GT interpolation gap"
+      },
+      {
+        "case": "rosario",
+        "packet": "w0108.npz",
+        "reason": "No valid visual rotation proposal"
+      }
+    ],
+    "random_trials": 30,
+    "scope": "Offline local translation diagnostic; visual rotation frozen; GT sensor step-length error, not APE or pure tracker GT"
+  },
+  "revision_test": {
+    "rows": 31262,
+    "source_cache_packets": 114,
+    "unique_points": 7561,
+    "revision_spearman": 0.4782672306330856,
+    "confidence_spearman": null,
+    "revision_auc_3px": 0.8376213639910784,
+    "auc_threshold_sensitivity": {
+      "1": 0.765898995267638,
+      "2": 0.8141447826010405,
+      "3": 0.8376213639910784,
+      "5": 0.8601925601416535
+    },
+    "bootstrap_blocks": 14,
+    "bootstrap_block_seconds": 2.0,
+    "bootstrap_auc_95pct": [
+      0.799952646943898,
+      0.8815485019586281
+    ],
+    "bootstrap_spearman_95pct": [
+      0.43729635460265354,
+      0.4920635126290635
+    ],
+    "controlled_age_revision_strata": [
+      {
+        "age_frames": 1,
+        "revisions": 2,
+        "observations": 188,
+        "spearman": 0.47588345460685877
+      },
+      {
+        "age_frames": 1,
+        "revisions": 3,
+        "observations": 170,
+        "spearman": 0.5773279352226721
+      },
+      {
+        "age_frames": 1,
+        "revisions": 4,
+        "observations": 185,
+        "spearman": 0.5389484856525529
+      },
+      {
+        "age_frames": 1,
+        "revisions": 5,
+        "observations": 271,
+        "spearman": 0.47799363287750524
+      },
+      {
+        "age_frames": 1,
+        "revisions": 6,
+        "observations": 6204,
+        "spearman": 0.4131942833379882
+      },
+      {
+        "age_frames": 2,
+        "revisions": 2,
+        "observations": 154,
+        "spearman": 0.5094802730476355
+      },
+      {
+        "age_frames": 2,
+        "revisions": 3,
+        "observations": 161,
+        "spearman": 0.3665085116172073
+      },
+      {
+        "age_frames": 2,
+        "revisions": 4,
+        "observations": 322,
+        "spearman": 0.28714249231846983
+      },
+      {
+        "age_frames": 2,
+        "revisions": 5,
+        "observations": 4093,
+        "spearman": 0.4163641030799683
+      },
+      {
+        "age_frames": 3,
+        "revisions": 2,
+        "observations": 130,
+        "spearman": 0.45835666197817804
+      },
+      {
+        "age_frames": 3,
+        "revisions": 3,
+        "observations": 129,
+        "spearman": 0.08772920393559931
+      },
+      {
+        "age_frames": 3,
+        "revisions": 4,
+        "observations": 173,
+        "spearman": 0.43887758365742535
+      },
+      {
+        "age_frames": 3,
+        "revisions": 5,
+        "observations": 3607,
+        "spearman": 0.46538525680826975
+      },
+      {
+        "age_frames": 4,
+        "revisions": 2,
+        "observations": 82,
+        "spearman": 0.28054766491440014
+      },
+      {
+        "age_frames": 4,
+        "revisions": 3,
+        "observations": 89,
+        "spearman": 0.30999319033026906
+      },
+      {
+        "age_frames": 4,
+        "revisions": 4,
+        "observations": 2946,
+        "spearman": 0.5050923107530407
+      },
+      {
+        "age_frames": 5,
+        "revisions": 2,
+        "observations": 92,
+        "spearman": 0.4899588490051323
+      },
+      {
+        "age_frames": 5,
+        "revisions": 3,
+        "observations": 157,
+        "spearman": 0.29865603234949356
+      },
+      {
+        "age_frames": 5,
+        "revisions": 4,
+        "observations": 2807,
+        "spearman": 0.4890923503168728
+      },
+      {
+        "age_frames": 6,
+        "revisions": 2,
+        "observations": 152,
+        "spearman": 0.27178971972197735
+      },
+      {
+        "age_frames": 6,
+        "revisions": 3,
+        "observations": 2591,
+        "spearman": 0.5029524652015969
+      },
+      {
+        "age_frames": 7,
+        "revisions": 2,
+        "observations": 96,
+        "spearman": 0.4187059142702116
+      },
+      {
+        "age_frames": 7,
+        "revisions": 3,
+        "observations": 2242,
+        "spearman": 0.46092413884459515
+      },
+      {
+        "age_frames": 8,
+        "revisions": 2,
+        "observations": 2102,
+        "spearman": 0.4536092654939361
+      },
+      {
+        "age_frames": 9,
+        "revisions": 2,
+        "observations": 2119,
+        "spearman": 0.4723860645941387
+      }
+    ],
+    "confidence_available_rows": 0,
+    "confidence_auc_3px": null,
+    "error_median_px": 0.629816024316995,
+    "quintiles": [
+      {
+        "n": 6253,
+        "median_uncertainty_px": 1.4166179558257466,
+        "median_epipolar_error_px": 0.3078553403418856,
+        "fraction_above_3px": 0.0017591556053094515
+      },
+      {
+        "n": 6253,
+        "median_uncertainty_px": 1.4271550212328268,
+        "median_epipolar_error_px": 0.437725799846619,
+        "fraction_above_3px": 0.006077083000159923
+      },
+      {
+        "n": 6252,
+        "median_uncertainty_px": 1.4702063956677969,
+        "median_epipolar_error_px": 0.6901912147661502,
+        "fraction_above_3px": 0.03390914907229686
+      },
+      {
+        "n": 6252,
+        "median_uncertainty_px": 1.646910289160307,
+        "median_epipolar_error_px": 0.9741619595733004,
+        "fraction_above_3px": 0.09932821497120921
+      },
+      {
+        "n": 6252,
+        "median_uncertainty_px": 2.64439702638849,
+        "median_epipolar_error_px": 1.4389182214274152,
+        "fraction_above_3px": 0.23032629558541268
+      }
+    ],
+    "scope": "GT epipolar inconsistency, not full 2D tracking error. Cached offline CT3; no depth and no GT in uncertainty score."
+  },
+  "CPU_wall_seconds": 8.710926458
+}
