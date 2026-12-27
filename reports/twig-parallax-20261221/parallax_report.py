@@ -1,0 +1,111 @@
+from summary import *
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+plt.rcParams.update({'font.family':'DejaVu Sans','pdf.fonttype':42,'axes.spines.top':False,'axes.spines.right':False,'axes.spines.left':False,'axes.spines.bottom':False,'xtick.color':'#50677b','ytick.color':'#29445b','xtick.labelsize':10,'ytick.labelsize':10})
+navy='#142D42'; green='#007565';rust='#B54D22'; gray='#50677B';blue='#3269AB'
+names=['Tree Tunnel','Ponds','Sand','UCity¹','FoMo лето','FoMo зима','Rosario 03']
+y=np.arange(7)
+def t(y,s,size=11.4,c=navy,b=False,x=.067):
+    fig.text(x,y,s,ha='left',va='top',fontsize=size,color=c,fontweight='bold' if b else 'normal',linespacing=1.38)
+def page(i,title,tag):
+    global fig
+    fig=plt.figure(figsize=(9.4,11.8))
+    t(.954,'TWIG-VIO    /    '+tag.upper(),10,green,True)
+    t(.954,'21.12.2026',10,gray,x=.832)
+    t(.909,title,20.5,navy,True)
+    t(.043,'CPU    /    TWIG-VIO    /    KLT    /    ¹ UCity — фрагмент 216–335,88 с',9,gray)
+    t(.043,f'{i}    /    4',9,gray,x=.858)
+def finish():
+    fig.canvas.draw()
+    for a in fig.texts:
+        bb=a.get_window_extent().transformed(fig.transFigure.inverted())
+        assert bb.x1<.955 and bb.y0>.015,(a.get_text(),bb)
+    doc.savefig(fig);plt.close(fig)
+def h(y,s): t(y,s,13,green,True)
+def fmt(v,k=2):return f'{float(v):.{k}f}'.replace('.',',')
+def style(ax):
+    ax.tick_params(length=0,pad=6);ax.set_axisbelow(True);ax.grid(axis='x',color='#dce6ec')
+d=matrix("paths")
+def addbar(ax,series,labels,nd=2):
+    yy=np.arange(len(labels))
+    step=.77/len(series)
+    mx=max(max(vals) for vals,_,_ in series)
+    for i,(vals,label,c) in enumerate(series):
+        pos=yy+step*(i-(len(series)-1)/2)
+        ax.barh(pos,vals,height=step*.91,label=label,color=c)
+        for yi,v in zip(pos,vals):ax.text(v+mx*.015,yi,fmt(v,nd),va='center',color=c,fontsize=9.6)
+    ax.set_yticks(yy,labels);ax.set_xlim(0,mx*1.22);ax.invert_yaxis()
+    style(ax);ax.legend(loc='lower left',bbox_to_anchor=(-.05,1.),frameon=False,ncol=len(series),fontsize=9.5)
+def grids(ax):
+    ax.tick_params(length=0,pad=6);ax.set_axisbelow(True);ax.grid(axis='y',color='#dce6ec')
+from matplotlib.colors import LinearSegmentedColormap
+cm=LinearSegmentedColormap.from_list('track',['#f34d18','#ffc546','#00deab'])
+def points(k,left):
+    ax=fig.add_axes([left,.507,.423,.217])
+    ax.imshow(plt.imread(f'{k:05d}-0.png'),cmap='gray')
+    rows=[r for r in read('region_tracks') if int(r['source'])==k and int(r['step'])==k]
+    xy=np.array([[float(r[j])for j in ('x','y','weight')]for r in rows])
+    ax.scatter(*xy[:,:2].T,c=xy[:,2],s=13,cmap=cm,vmin=0,vmax=1,edgecolors='#102234',linewidths=.32)
+    ax.set_axis_off()
+with PdfPages('TWIG-parallax.pdf',metadata={'Title':'TWIG-VIO. Продольная ошибка треков и оценка поворота'}) as doc:
+    page(1,'Как треки на машине повлияли на поворот','Диагностика  /  UCity¹')
+    t(.847,'На перекрёстке камера повернулась на 2,16°. Треки дали 4,14°. Новый вес\nсократил ошибку до 0,10° без разметки объектов и эталонной траектории.',11.4,green,True)
+    h(.766,'Вклад точек в оценку угла  •  M3ED, UCity')
+    points(790,.067);points(796,.51)
+    t(.498,'310,80 с',10,gray,x=.247);t(.498,'311,52 с',10,gray,x=.687)
+    ax=fig.add_axes([.313,.45,.37,.012]);ax.imshow(np.linspace(0,1,100)[None,:],aspect='auto',cmap=cm);ax.axis('off')
+    t(.466,'Вес 0',9.5,navy,x=.25);t(.466,'Вес 1',9.5,navy,x=.701)
+    h(.405,'Абсолютная ошибка за 1,2 с, °')
+    ax=fig.add_axes([.395,.201,.49,.185])
+    r=read('region_results')
+    v=[float(r[0]['angle']),np.median([abs(float(q['angle']))for q in r[3:]]),float(r[2]['angle']),float(r[1]['angle'])]
+    ax.barh(range(4),v,color=[gray,gray,blue,green],height=.62)
+    for i,val in enumerate(v):ax.text(val+.045,i,fmt(val,3),va='center',color=navy,fontsize=10)
+    ax.set_yticks(range(4),['Исходный KLT','Случайное удаление точек','Удаление области машины','Автоматический вес'])
+    ax.invert_yaxis();style(ax);ax.set_xlim(0,2.52)
+    t(.145,'Область белой машины справа выделили вручную только для диагностики. В каждом\nиз 100 контрольных повторов удаляли столько же случайных точек. Медиана ошибки\nсоставила 1,895°, минимум — 1,45°. Сам гироскоп дал ошибку 0,099°.',10.25,gray)
+    finish()
+    page(2,'Как уменьшить влияние ошибочного трека','Модель измерения')
+    t(.846,'Сначала прогнозируем, куда сместится неподвижная точка. Для этого нужны\nвращение по гироскопу, предварительная оценка перемещения камеры\nи глубина из стереопары. Сравниваем прогноз с наблюдением KLT.',11.25)
+    ax=fig.add_axes([.089,.534,.818,.207]);ax.set_xlim(0,10);ax.set_ylim(-.35,3.55);ax.axis('off')
+    ax.plot([.8,9.2],[.4,.4],'--',color='#a1b4c3',lw=1)
+    def arrow(p,q,c):ax.annotate('',xy=q,xytext=p,arrowprops=dict(arrowstyle='->',lw=2.3,color=c,shrinkA=1,shrinkB=1))
+    arrow((.8,.4),(4.3,.4),blue);arrow((4.3,.4),(8.2,.4),rust)
+    arrow((4.3,.4),(8.2,2.5),gray);ax.plot([8.2,8.2],[.4,2.5],':',color=gray)
+    for x,z,s,c in [(.8,.4,'После вращения',navy),(4.3,.4,'Прогноз',blue),(8.2,2.5,'Точка KLT',gray)]:
+        ax.scatter(x,z,s=53,color=c);ax.text(x,z+.33,s,ha='center',color=c,fontsize=10.4,fontweight='bold')
+    ax.text(6.26,-.15,'Продольная ошибка',ha='center',color=rust,fontsize=10.6)
+    ax.text(5.05,1.08,'Отклонение',color=gray,fontsize=10.5,rotation=23)
+    ax.text(2.6,-.15,'Сдвиг от переноса',ha='center',color=blue,fontsize=10.6)
+    h(.495,'Вес применяется к обеим координатам точки')
+    t(.445,r'$s_i^2=\sigma_{flow}^2+\sigma_d^2\Vert u_i\Vert^2,\qquad w_i=\frac{\sigma_{flow}^2}{\sigma_{flow}^2+\max(0, e_{\parallel,i}^2-s_i^2)}$',15.7,blue)
+    t(.35,'Здесь u показывает, как меняется прогноз при изменении диспаратности\nна пиксель. Для потока взяли прежнюю σ = 0,6 пикселя, для диспаратности\n0,3 пикселя. Пока ошибка укладывается в s, вес равен единице.',10.9)
+    t(.244,'При превышении s вес плавно убывает. У машины на UCity медиана веса\nсоставила 0,002, за пределами её области — 0,514. Если снижать вес только\nвдоль сдвига, ошибка поворота вырастает с 1,97° до 2,46°.',10.9)
+    t(.133,'Сигнал чувствителен и к ошибке глубины. На Sand взяли четверть точек с наибольшим\nотклонением среди точек с данными лидара. При замене стереоглубины на лидарную\nмедиана продольной ошибки при эталонном движении упала с 1,67 до 0,99 пикселя.',10.15,gray)
+    finish()
+    page(3,'Ошибка угловой скорости снизилась на 25%','Проверка  /  M3ED')
+    t(.845,'На 3 850 шагах с доступными треками RMSE снизилась с 0,267 до 0,200°/с.\nПри перестановке весов между точками получили 0,250°/с.',11.4,green,True)
+    h(.763,'Ошибка поворота между соседними кадрами, °/с')
+    f=matrix('all_angles')
+    ax=fig.add_axes([.24,.441,.663,.254])
+    addbar(ax,[(np.array([float(f[n,m]['rmse'])for n in ROUTES[:4]]),l,c)for m,l,c in [('base','Исходный KLT',gray),('softpoint','Вес точки',green),('gyro','Гироскоп',blue)]],names[:4],3)
+    t(.396,'Вращение KLT оценивается с опорой на гироскоп. Сам гироскоп точнее на коротких\nшагах. На UCity без десяти шагов с машиной ошибка KLT снизилась с 0,271 до 0,165°/с.',10.15,gray)
+    h(.315,'Что повторилось на других данных')
+    t(.274,'На восьми дополнительных отрезках M3ED по 2 981 паре кадров\nполучили 1,226 → 1,197°/с. Для 309 пар вернулись к исходному решению.\nНа одном ночном отрезке было всего 12 валидных пар.',10.85)
+    t(.168,'В искусственной проверке сместили на 3 пикселя соседнюю группу из 20% точек.\nМедиана изменения угловой скорости упала с 0,403 до 0,092°/с на 3 688 парах,\nгде оба метода дали оценку. Предварительная поза в этом опыте фиксирована.',10.4,gray)
+    finish()
+    page(4,'Влияние на траекторию оказалось слабым','Точность положения')
+    t(.846,'По семи записям среднее относительное снижение APE составило 0,06%.\nПри повторных стартах выигрыш меньше 0,01%. Текущую конфигурацию\nTWIG оставляем без изменений.',11.4,green,True)
+    h(.739,'Изменение APE с новым весом, %')
+    ax=fig.add_axes([.252,.432,.605,.277])
+    v=100*(col(d,'softpoint','ape')/col(d,'continuous','ape')-1)
+    ax.barh(y,v,.56,color=[rust if u>0 else green for u in v])
+    for i,u in enumerate(v):ax.text(u+.023*np.sign(u),i,fmt(u,3),color=navy,ha='right' if u<0 else 'left',va='center',fontsize=9.6)
+    ax.axvline(0,color=gray,lw=.8);ax.set_xlim(-1.40,1.21);ax.set_yticks(y,names);ax.invert_yaxis();style(ax)
+    t(.384,'Левее нуля — меньше ошибка. На Sand получили 1,626 → 1,610 м, на Ponds —\n2,733 → 2,755 м. Числа усреднены по восьми разбиениям KLT на каждой записи.',10.35,gray)
+    h(.308,'Что ограничивает результат')
+    t(.263,'Треки уточняют курс вместе с графом и гироскопом. Кратковременные ошибки\nуже частично подавляются. При замене сигнала KLT гироскопом на Sand\nошибка пути выросла до 3,06 м, хотя на одном шаге гироскоп точнее.',10.7)
+    t(.152,'Проверка после сохранённого графа на CPU. Пересчитаны углы KLT, курс, вертикаль,\nмасштаб и выходные позы. APE — среднеквадратичная ошибка положения после SE(3)\nсовмещения без изменения масштаба. Восемь дополнительных отрезков использовали\nтолько для проверки угла.',10.05,gray)
+    finish()
