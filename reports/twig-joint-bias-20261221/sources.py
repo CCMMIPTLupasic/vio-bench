@@ -1,0 +1,15 @@
+sources=[
+('Schneider et al.  ·  Observability-aware Self-Calibration','https://arxiv.org/abs/1901.07242',
+'Авторы выбирают информативные отрезки движения для калибровки. В TWIG мы\nоценили, сколько информации о чувствительности осталось после исключения bias.'),
+('Yang et al.  ·  Online Self-Calibration for Visual-Inertial Navigation','https://arxiv.org/abs/2201.09170',
+'Работа разбирает, при каких движениях параметры камеры и IMU неразличимы.\nНаш скалярный расчёт относится только к вращению вокруг вертикали.'),
+('Buchanan et al.  ·  Deep IMU Bias Inference','https://arxiv.org/abs/2211.04517',
+'Сеть предсказывает изменение смещения IMU для графа факторов. Для TWIG\nинтересен независимый прогноз bias на время ухудшения визуальной оценки.'),
+('Qiu et al.  ·  AirIMU','https://arxiv.org/abs/2310.04874',
+'Поправка IMU и её неопределённость обучаются совместно. Для нас это аргумент\nпроверять отдельно размер ошибки и соответствие прогноза её разбросу.'),
+('Muhle et al.  ·  The Probabilistic Normal Epipolar Constraint','https://openaccess.thecvf.com/content/CVPR2022/papers/Muhle_The_Probabilistic_Normal_Epipolar_Constraint_for_Frame-to-Frame_Rotation_Optimization_Under_CVPR_2022_paper.pdf',
+'У каждой точки своя неопределённость по направлениям. Она влияет на оценку\nповорота. В TWIG мы оценили неопределённость уже после подгонки движения.'),
+('Qiu et al.  ·  MAC-VO','https://arxiv.org/abs/2409.09479',
+'Авторы используют неопределённость соответствий при выборе точек и оценке\nпозы. В наших прогонах набор треков фиксирован. Менялся вес оценки угла.'),
+('Kerl, Sturm, Cremers  ·  Robust Odometry Estimation for RGB-D Cameras','https://cvai.cit.tum.de/_media/spezial/bib/kerl13icra.pdf',
+'Авторы используют распределение Стьюдента для фотометрических ошибок.\nДля ошибок угловой скорости мы отдельно проверили эту гипотезу на M3ED.')]
