@@ -1,0 +1,266 @@
+--- a/tools/native_joint/joint_packet.py
++++ b/tools/native_joint/joint_packet.py
+@@ -30,7 +30,11 @@
+ 
+     ray_power: float = 0.     # relative precision based on off-axis distance
+ 
++    directional: str = "base"
++
+     def __post_init__(self):
++        if self.directional not in ("base", "split", "mean", "trace", "perp"):
++            raise ValueError("Invalid visual weighting")
+         if type(self.min_tracks) is not int or self.min_tracks < 1:
+             raise ValueError("min_tracks must be a positive integer")
+         if type(self.preferred_tracks) is not int or (self.preferred_tracks and
+@@ -38,7 +42,7 @@
+             raise ValueError("preferred_tracks must be zero or at least min_tracks")
+         optional = {'depth_rel', 'anchor_distance', 'preferred_tracks', 'ray_power'}
+         if not all(np.isfinite(v) and (v >= 0 if k in optional else v > 0)
+-                   for k, v in vars(self).items() if not (k == "camera_y_angle" and v is None)):
++                   for k, v in vars(self).items() if k != "directional" and not (k == "camera_y_angle" and v is None)):
+             raise ValueError("Noise and support parameters must be finite and positive")
+ 
+ 
+@@ -133,7 +137,7 @@
+         for i, weight in enumerate((1., noise.end_weight)):
+             block = slice(3*i, 3*i+3)
+             prior[block, block] += weight*diff*np.outer(directions[i], directions[i])
+-    if noise.depth_rel:
++    if noise.depth_rel or noise.directional != "base":
+         # Whiten along the image displacement caused by inverse depth.
+         # For nonzero camera lever arm the full translation matters.
+         i, j = rows[:, 0].astype(int), rows[:, 1].astype(int)
+@@ -149,14 +153,27 @@
+         W = np.eye(2)-shrink[:, None, None]*unit[:, :, None]*unit[:, None, :]
+         H = W @ H
+         r = (W @ r[:, :, None])[:, :, 0]
++    if noise.directional != "base":
++        from .directional import basis, row_weights
++        B, valid = basis(par)
++        r = np.einsum("nij,nj->ni", B, r)
++        H = np.einsum("nij,njk->nik", B, H)
+     h = H.reshape(-1, 10)
+     x = np.zeros(10)
+     for _ in range(5):
+         e = r + H @ x
+-        w = min(1., noise.max_tracks/n) / (noise.pixel**2 + (e*e).sum(1))
+-        if weights is not None:
+-            w *= weights
+-        ht = h.T * np.repeat(w, 2)
++        if noise.directional == "base":
++            w = min(1., noise.max_tracks/n) / (noise.pixel**2 + (e*e).sum(1))
++            if weights is not None:
++                w *= weights
++            ht = h.T * np.repeat(w, 2)
++        else:
++            w = min(1., noise.max_tracks/n) * row_weights(
++                e, noise.pixel, noise.directional, valid
++            )
++            if weights is not None:
++                w *= weights[:, None]
++            ht = h.T * w.ravel()
+         normal = prior + np.einsum('ik,kj->ij', ht, h)
+         x = np.linalg.solve(normal, rhs - np.einsum('ik,k->i', ht, r.ravel()))
+     if normal_out is not None:
+--- a/tools/native_joint/revision_model.py
++++ b/tools/native_joint/revision_model.py
+@@ -21,8 +21,21 @@
+ 
+ 
+ class RevisionModel:
++    directional = 0.0
++    axis_control = 0
++
+     def __init__(self, slam, config, *, depth_geometry, out=None, edge_relative=0.1):
+         c = dict(config)
++        self.axis_rule = c.get("directional_rule", "split")
++        if self.axis_rule not in ("split", "protect_cross", "protect_along"):
++            raise ValueError("Invalid directional rule")
++        self.directional_min_age = int(c.get("directional_min_age", 0))
++        if self.directional_min_age < 0:
++            raise ValueError("Invalid minimum age")
++        self.directional = float(c.get("directional_fraction", 0.0))
++        self.axis_control = int(c.get("directional_control", 0))
++        if not (0 <= self.directional <= 1) or self.axis_control not in (0, 45):
++            raise ValueError("Invalid directional configuration")
+         self.nu = float(c.get("student_df", 4.0))
+         self.sigma = float(c.get("pixel_sigma_floor", 1.0))
+         self.backtracks = int(c.get("backtracking_steps", 12))
+@@ -64,6 +77,14 @@
+             corrected_queries_fed_to_tracker=False,
+         )
+ 
++        if self.directional:
++            self.summary.update(
++                directional_fraction=self.directional,
++                directional_min_age=self.directional_min_age,
++                directional_rule=self.axis_rule,
++                directional_control=self.axis_control,
++            )
++
+     def select(self, ii, jj, kk, targets, weights):
+         o = self.buffer.canonical()
+         idx = o.indices
+@@ -118,6 +139,18 @@
+         self.extra = make(extra)
+         self.map_unknown_fraction = float(unknown[valid].mean()) if valid.any() else 0.0
+         self.data_version = self.buffer.version
++
++    def _visual_loss(self, res, dims):
++        if not self.directional:
++            cost, w = student_t_torch(res, dims, degrees_of_freedom=self.nu)
++            return cost, w[:, None].expand_as(res)
++        if __package__:
++            from .directional_torch import separated
++        else:
++            from directional_torch import separated
++        return separated(
++            res, dims, self.nu, self.directional_mask, self.directional, self.axis_rule
++        )
+ 
+     def rows(self, poses, patches, intrinsics, r, Ji, Jj, Jz, valid):
+         self._measurements()
+@@ -131,6 +164,13 @@
+             self.o.covariance_px2, self.gradient, p, self.extra
+         )
+         M = M * pixel[:, None, None]
++        if self.directional:
++            if __package__:
++                from .directional_torch import rotate
++            else:
++                from directional_torch import rotate
++            M, self.directional_mask = rotate(M, Jz, self.axis_control)
++            self.directional_mask &= (self.jj - self.ii).abs() >= self.directional_min_age
+         raw_r = torch.cat((r[0], (self.rho - pred)[:, None]), dim=1)
+         raw_r = torch.where(pixel[:, None], raw_r, torch.zeros_like(raw_r))
+         res = (M @ raw_r[:, :, None])[:, :, 0]
+@@ -140,10 +180,10 @@
+             D = torch.where(depth[:, None], D, torch.zeros_like(D))
+             matrices.append(M @ torch.cat((P, D[:, None, :]), dim=1))
+         dims = pixel.to(torch.int64) * 2 + depth.to(torch.int64)
+-        cost, weight = student_t_torch(res, dims, degrees_of_freedom=self.nu)
++        cost, weight = self._visual_loss(res, dims)
+         if self.membership is not None:
+             cost = cost * self.membership
+-            weight = weight * self.membership
++            weight = weight * self.membership[:, None]
+         self.M = M
+         self.pixel_support = pixel
+         self.depth_support = depth
+@@ -158,7 +198,7 @@
+         return (
+             res[None, :, :, None],
+             *[J[None] for J in matrices],
+-            weight[None, :, None, None].expand(1, len(weight), 3, 1),
++            weight[None, :, :, None],
+         )
+ 
+     def birth(self, ids, rho, prior, precision):
+@@ -232,7 +272,7 @@
+         r = torch.cat((self.targets[0] - xy, (self.rho - pred)[:, None]), dim=1)
+         r = torch.where(self.pixel_support[:, None], r, torch.zeros_like(r))
+         white = (self.M @ r[:, :, None])[:, :, 0]
+-        cost, _ = student_t_torch(white, self.dims, degrees_of_freedom=self.nu)
++        cost, _ = self._visual_loss(white, self.dims)
+         center = P.shape[-1] // 2
+         actual = P[0, self.birth_ids, 2, center, center]
+         br = (self.birth_prior - actual) * self.birth_precision.clamp_min(0).sqrt()
+--- a/tools/native_joint/prepare_revision.py
++++ b/tools/native_joint/prepare_revision.py
+@@ -163,6 +163,7 @@
+     (out / "gyro_bias_ba.py").write_text(gyro)
+     for name in [
+         "revision_model.py",
++        "directional_torch.py",
+         "packet_motion.py",
+         "motion_groups.py",
+         "short_window.py",
+--- /dev/null
++++ b/tools/native_joint/directional.py
+@@ -0,0 +1,31 @@
++"""Frame-aligned robust weights. Basis rows follow disparity derivative and its normal."""
++
++import numpy as np
++
++
++def basis(par):
++    length = np.linalg.norm(par, axis=-1)
++    along = par / np.maximum(length[..., None], 1.0e-10)
++    along[length < 1.0e-10] = [1.0, 0.0]
++    across = np.stack([-along[..., 1], along[..., 0]], axis=-1)
++    return np.stack([along, across], axis=-2), length >= 1.0e-10
++
++
++def row_weights(e, pixel, kind, valid):
++    s = pixel**2
++    joint = 1 / (s + np.sum(e * e, axis=-1, keepdims=True))
++    raw = 1 / (s + e * e)
++    avg = raw.mean(axis=-1, keepdims=True)
++    if kind == "split":
++        w = raw
++    elif kind == "mean":
++        w = np.broadcast_to(avg, e.shape)
++    elif kind == "trace":
++        w = raw * (joint / avg)
++    elif kind == "perp":
++        w = np.broadcast_to(raw[..., 1:], e.shape)
++    elif kind == "base":
++        w = np.broadcast_to(joint, e.shape)
++    else:
++        raise ValueError(kind)
++    return np.where(valid[..., None], w, joint)
+--- /dev/null
++++ b/tools/native_joint/directional_torch.py
+@@ -0,0 +1,52 @@
++"""Whitened image axes, frozen during one nonlinear line search."""
++
++import torch
++
++
++def rotate(M, Jz, angle=0.0):
++    d = (M[:, :2, :2] @ Jz[0])[..., 0]
++    mag = torch.linalg.vector_norm(d, dim=1, keepdim=True)
++    mask = torch.isfinite(d).all(1) & (mag[:, 0] > 1.0e-8)
++    d = torch.where(mask[:, None], d / mag.clamp_min(1.0e-8), torch.zeros_like(d))
++    u, v = d.unbind(1)
++    if angle:
++        if angle != 45:
++            raise ValueError("only the 45-degree control is supported")
++        u, v = (u - v) * (0.5**0.5), (u + v) * (0.5**0.5)
++    R = torch.stack([u, v, -v, u], dim=-1).reshape(-1, 2, 2)
++    B = M.clone()
++    B[:, :2] = torch.where(mask[:, None, None], R @ M[:, :2], M[:, :2])
++    return B, mask
++
++
++def separated(res, dims, nu, mask, fraction, kind="split"):
++    # Same quadratic curvature at zero as the default radial Student loss.
++    sq = res.square()
++    total = sq.sum(1, keepdim=True)
++    scale = (nu + dims.to(res.dtype))[:, None]
++    mix = mask.to(res.dtype)[:, None] * fraction
++    if kind in ("protect_cross", "protect_along"):
++        # The extra term is bounded by u. A large v can no longer
++        # restore the full small-residual precision of the other axis.
++        i, j = (0, 1) if kind == "protect_cross" else (1, 0)
++        u = sq[:, i : i + 1] / nu
++        v = sq[:, j : j + 1] / nu
++        val = total / nu + u * (v / (1 + v))
++        grad = torch.ones_like(res)
++        grad[:, i : i + 1] += v / (1 + v)
++        grad[:, j : j + 1] += u / (1 + v).square()
++        cost = (
++            0.5 * scale * ((1 - mix) * torch.log1p(total / nu) + mix * torch.log1p(val))
++        )
++        weight = scale * ((1 - mix) / (nu + total) + mix * grad / (nu * (1 + val)))
++        return cost[:, 0], weight
++    cost = (
++        0.5
++        * scale
++        * (
++            (1 - mix) * torch.log1p(total / nu)
++            + mix * torch.log1p(sq / nu).sum(1, keepdim=True)
++        )
++    )
++    weight = scale * ((1 - mix) / (nu + total) + mix / (nu + sq))
++    return cost[:, 0], weight

@@ -1,0 +1,21 @@
+from drift import quality
+import json
+"""Circularly shift only the signed visual contribution. Diagnostic, never used online."""
+from stress import policy
+from blend import Replay,read,np,spin,save,ProcessPoolExecutor
+def one_route(n):
+    w=Replay(n,[421]);rows=read('signals/'+n+'.csv')
+    p,dg,dv=policy(rows)
+    p=p*quality(rows,json.load(open("prior.json")))[0]
+    valid=np.flatnonzero(dg!=0)
+    rng=np.random.default_rng(4137)
+    shifts=np.r_[0,rng.choice(np.arange(1,len(valid)),size=min(len(valid)-1,39),replace=False)]
+    for shift in shifts:
+        x=dv.copy()
+        x[valid]=np.roll(dv[valid],shift)
+        w.evaluate('rotate'+str(shift),spin(w.b,rows,p*(dg+x)))
+        w.results[-1].update(offset=int(shift))
+        save('trace/'+n+'-timing.csv',w.results)
+    return w.results
+if __name__=='__main__':
+    with ProcessPoolExecutor(max_workers=2)as pool:save('timing.csv',sum(pool.map(one_route,['sand','ponds','m3ed','city']),[]))

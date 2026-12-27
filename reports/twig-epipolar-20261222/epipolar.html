@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWIG · Геометрия одного трека</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f7;color:#152f43;font:16px/1.45 system-ui,sans-serif;margin:0}main{max-width:1070px;margin:auto;padding:28px 24px}h1{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.7px;margin:9px 0 12px}p{margin:6px 0 13px}header{font-weight:750;color:#006b5d;letter-spacing:1.2px;font-size:12px}
+section{background:white;border:1px solid #dfe6ea;border-radius:14px;padding:18px 22px;margin-top:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 32px}h2{font-size:17px;margin:0 0 6px}
+small,.hint{color:#4b6172;font-size:14px}svg{display:block;width:100%;height:auto}text{font-family:system-ui;fill:#152f43;font-size:13px}.label{font-weight:bold;font-size:13.5px}
+.controls{margin-top:12px}label{font-size:14px;font-weight:600;display:block}input{width:100%;accent-color:#006c5f;cursor:pointer;margin:8px 0 2px}
+output{float:right;font-weight:700;font-variant-numeric:tabular-nums;color:#006c5f}
+button{color:#155445;border:1px solid #8db4ae;background:white;padding:8px 13px;border-radius:8px;cursor:pointer;font:600 14px system-ui}
+button:first-child{color:white;background:#006c5f;border-color:#006c5f}button:hover{box-shadow:0 0 0 2px #b1dbd4}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;font-size:15px}
+.blue{color:#2555ac}.red{color:#b03b18}.green{color:#006c5f}strong{font-variant-numeric:tabular-nums}
+#readout{border-left:3px solid #007565;padding-left:13px;margin:12px 0 0}#formula{font-size:15px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:10px}main{padding:15px 10px}section{padding:12px}svg{max-width:440px;margin:auto}}
+</style>
+<main><header>TWIG-VIO &nbsp; / &nbsp; ИНТЕРАКТИВНАЯ СХЕМА</header>
+<h1>Куда может попасть точка во втором кадре?</h1>
+<p>Камера сдвинулась вправо без поворота. В первом кадре точка была в центре. Её истинная глубина в этом примере — 5 м. Попробуйте объяснить результат трекера, меняя только предполагаемую глубину.</p>
+<section><div class="grid"><div>
+<h2>1 &nbsp; Вид сверху</h2>
+<svg viewBox="0 0 450 250" aria-label="Две камеры и три возможных положения точки на одном луче">
+<path d="M142 209 V12" stroke="#2555ac" stroke-width="2" stroke-dasharray="5 4"/>
+<path id="rays" stroke="#adbcc6" stroke-dasharray="4 4" fill="none"/>
+<path id="sight" stroke="#007565" stroke-width="2.3" fill="none"/>
+<path d="M142 210 H400" stroke="#d1dce4"/>
+<g id="marks"></g>
+<circle id="candidate" cx="142" r="7" stroke="#007565" fill="none" stroke-width="3"/>
+<path d="M132 205 L142 190 L152 205 V215 H132Z" fill="#2555ac"/>
+<g id="cam"><path d="M-10 205 L0 190 L10 205 V215 H-10Z" fill="#007565"/><text y="237" text-anchor="middle" class="label" id="c2">Кадр 2</text></g>
+<text x="125" y="237" class="label" text-anchor="end" id="c1">Кадр 1</text>
+<text x="183" y="20" class="label">Луч из первой камеры</text>
+<text id="chosen" x="290" y="60" style="fill:#007565" class="label"></text>
+</svg><div class="hint">Все точки на синем луче дают один пиксель в первом кадре. Для наглядности сдвиг камеры увеличен.</div></div>
+<div>
+<h2>2 &nbsp; Увеличенный фрагмент второго кадра</h2>
+<svg viewBox="0 0 450 250" aria-label="Проекция и трекер с продольной и поперечной составляющими ошибки">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" x="364" y="130"><path d="M32 0H0V32" fill="none" stroke="#e1e8ed"/></pattern></defs>
+<rect x="3" y="5" width="443" height="230" rx="8" fill="#fafcfd"/>
+<rect x="4" y="6" width="441" height="228" fill="url(#grid)"/>
+<path id="epi" d="M12 130 H438" stroke="#2555ac" stroke-width="1.8"/>
+<text id="epilabel" x="223" y="25" text-anchor="middle" class="label" style="fill:#2555ac">Эпиполярная линия</text>
+<g id="samples"></g>
+<path id="parallel" stroke="#007565" stroke-width="5" fill="none"/>
+<path id="perp" stroke="#bc411e" stroke-width="4" fill="none"/>
+<circle id="pred" r="7" stroke="#007565" stroke-width="3" fill="white"/>
+<g id="tracked" stroke="#bc411e" stroke-width="3.5"><path d="M-7 -7 L7 7 M7 -7 L-7 7"/></g>
+<path d="M24 216h32" stroke="#556979" stroke-width="2"/><text x="65" y="220">10 пикселей</text>
+</svg>
+<div class="hint"><b class="green">○ Прогноз</b> по выбранной глубине &nbsp; <b class="red">× Трекер</b><br>Синие точки показывают проекции для разных глубин.</div>
+</div></div>
+<div class="grid controls">
+<label>Предполагаемая глубина Z <output id="zv"></output><input type="range" min="3" max="20" step=".1" value="5" id="z"></label>
+<label>Сдвиг камеры B <output id="bv"></output><input type="range" min="0" max=".6" step=".01" value=".30" id="b"></label>
+<label>Ошибка трекера вправо <output id="xv"></output><input type="range" min="-15" max="15" value="10" id="x"></label>
+<label>Ошибка трекера вверх <output id="yv"></output><input type="range" min="-15" max="15" value="6" id="y"></label>
+</div>
+<div class="buttons"><button id="fit">Подогнать глубину</button><button id="pure">Только вдоль</button><button id="rot">Нет переноса</button><button id="reset">Сбросить</button></div>
+</section>
+<section><div class="row"><strong class="green" id="along"></strong><strong class="red" id="across"></strong><span id="formula"></span></div>
+<p id="readout" aria-live="polite"></p></section>
+<p class="hint">Модель камеры без дисторсии, фокусное расстояние 500 пикселей. В общем случае линия может идти под любым углом. Отклонения измеряются относительно прогноза при выбранной глубине. В реальной записи истинное положение точки неизвестно.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),fmt=(x,p=1)=>Number(x).toFixed(p).replace('.',','),dep=z=>203-9*z;
+function update(){
+const z=+$('z').value,b=+$('b').value,x=+$('x').value,y=+$('y').value,
+proj=z=>364-3.2*500*b/z,c=142+b*405,ux=proj(5)+x*3.2,uy=130-y*3.2,px=proj(z),miss=(ux-px)/3.2;
+$('zv').value=fmt(z)+' м';$('bv').value=fmt(b,2)+' м';$('xv').value=x+' пикс.';$('yv').value=y+' пикс.';
+$('cam').setAttribute('transform','translate('+c+' 0)');$('c1').textContent=b?'Кадр 1':'Кадры 1 и 2';$('c2').textContent=b?'Кадр 2':'';
+let rays='',marks='',samples='';
+for(const d of [3,5,10,20]){
+rays+='M'+c+' 205 L142 '+dep(d);
+marks+='<circle cx="142" cy="'+dep(d)+'" r="3.6" fill="#2555ac"/><text x="128" y="'+(dep(d)+4)+'" text-anchor="end">'+d+' м'+(d==5?' · истина':'')+'</text>';
+samples+='<circle r="4" cx="'+proj(d)+'" cy="130" fill="#2555ac"/>';
+if(b>=.25)samples+='<text x="'+proj(d)+'" y="'+(d==20?195:175)+'" text-anchor="middle">'+d+' м</text>';
+}
+$('marks').innerHTML=marks;$('samples').innerHTML=samples;$('rays').setAttribute('d',rays);
+$('candidate').setAttribute('cy',dep(z));$('sight').setAttribute('d','M'+c+' 205 L142 '+dep(z));$('chosen').textContent='Z = '+fmt(z)+' м';
+$('epi').style.display=b?'':'none';$('epilabel').textContent=b?'Эпиполярная линия':'Одна проекция для всех глубин';
+$('tracked').setAttribute('transform','translate('+ux+' '+uy+')');$('pred').setAttribute('cx',px);$('pred').setAttribute('cy','130');
+$('parallel').setAttribute('d',b?'M'+px+' 130 H'+ux:'');$('perp').setAttribute('d',b?'M'+ux+' 130 V'+uy:'M364 130 L'+ux+' '+uy);
+$('along').textContent=b?'Вдоль линии   '+fmt(Math.abs(miss))+' пикс.':'Глубина не наблюдается';
+$('across').textContent=b?'Поперёк   '+fmt(Math.abs(y),0)+' пикс.':'Промах   '+fmt(Math.hypot(x,y))+' пикс.';
+$('formula').textContent='Сдвиг проекции влево   500 × B / Z = '+fmt(500*b/z)+' пикс.';
+$('readout').textContent=!b?'Центр камеры не перемещается. Глубина не меняет проекцию. При чистом вращении тоже останется одна проекция, которую можно определить по повороту.':Math.abs(miss)<.08?
+(Math.abs(z-5)>.05?'Продольный промах исчез, хотя глубина неверна. Именно так ошибка трекера может маскироваться под ошибку глубины. ':'По горизонтали прогноз совпадает с трекером. ')+(y?'Вертикальный промах глубиной убрать нельзя.':'По вертикали промаха нет.'):
+'Зелёный отрезок можно менять, двигая точку по лучу. '+(y?'Красный отрезок при этом останется той же длины.':'Даже когда трекер попал на линию, он мог ошибиться вдоль неё.');
+}
+function set(z,b,x,y){for(const [i,v]of Object.entries({z,b,x,y}))$(i).value=v;update()}
+$('fit').onclick=()=>{const b=+$('b').value,den=100*b-(+$('x').value);if(!b)return;const val=den>0?500*b/den:Infinity;$('z').value=Math.min(20,Math.max(3,val));update();if(val<3||val>20)$('readout').textContent='Точного совпадения по горизонтали в пределах 3–20 м нет. Выбрана ближайшая граница диапазона.'};
+$('reset').onclick=()=>set(5,.3,10,6);$('pure').onclick=()=>set(5,.3,10,0);$('rot').onclick=()=>set(5,0,10,6);
+document.querySelectorAll('input').forEach(e=>e.oninput=update);update();
+</script></html>
